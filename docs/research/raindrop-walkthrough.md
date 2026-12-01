@@ -78,9 +78,31 @@ The export held 2,381 Bookmarks and 189 folders. Checked against [import-formats
 - **Unsorted** is a top-level `<H3>Unsorted</H3>` (`ADD_DATE="0"`) in HTML and folder `Unsorted` in CSV. **Trash is not exported.**
 - Not exported: groups, Collection icons, view and sort settings, Highlight colour (`COLOR="undefined"` in HTML).
 
+## Pro features in v1 scope (from official docs)
+
+The free account can't show these, so this comes from [help.raindrop.io/reminders](https://help.raindrop.io/reminders.md), [help.raindrop.io/duplicates](https://help.raindrop.io/duplicates.md) and the [raindrops API](https://developer.raindrop.io/v1/raindrops.md), read 2026-12-01.
+
+**Reminders**
+
+- **Set:** in the web edit panel or the extension popup, click the bell and pick a date and time. In the popup, Save a new Bookmark, or just close the window for one that's already saved. The bell sits next to the favourite heart in both forms (`13`, `24`).
+- **Find:** a **"Reminder" filter** in the sidebar/search filters lists Bookmarks with active reminders.
+- **Fires:** as a push notification if the mobile app is installed, otherwise email, at the picked time in the user's **local timezone**. One-time only; no recurring.
+- **API:** `reminder: { data: "YYYY-MM-DDTHH:mm:ss.sssZ" }` (UTC).
+- **Not documented:** the picker's presets or layout, how a set reminder shows on a Bookmark, the email or push wording, what happens after it fires (cleared or kept), editing or removing one, snooze, limits.
+
+**Duplicate finder**
+
+- **Open:** a **"Duplicates" filter** in the sidebar/search filters. Applied from All bookmarks, it scans the whole library.
+- **Shows:** only the extra copies, never the original, so deleting everything listed loses nothing.
+- **Act:** the usual bulk selection (hover checkbox or Select all, then Delete in the toolbar). There's no dedicated action.
+- **Match:** exact URL after stripping protocol (http/https), `www`, trailing slash, tracking query params and the hash fragment. Titles and content are ignored.
+- **Not documented:** which copy counts as the original, the full list of tracking params, case sensitivity, whether detection is live or scheduled.
+
+Hoardly has to design the undocumented parts itself; they aren't parity gaps.
+
 ## Not covered
 
-- **Reminders UI:** Pro-gated on a free account.
+- **Reminders UI:** Pro-gated on a free account. See the docs summary above.
 - **Keyboard shortcuts:** the app shows no shortcut list. Only Ctrl+F (search) and Shift+click `+` (nested Collection) were found. The full set can be read from the MIT `raindropio/app` source when building.
 - **Drag and drop:** not exercised, to avoid moving the owner's real Bookmarks. The help-center behaviour is in the feature-list research.
 
