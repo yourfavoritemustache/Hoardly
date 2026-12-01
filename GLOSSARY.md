@@ -12,6 +12,10 @@ _Avoid_: Raindrop, item, link, save
 A named group of Bookmarks.
 _Avoid_: Folder, board, list
 
+**Group**:
+A named heading that holds top-level Collections in the sidebar. It holds no Bookmarks itself.
+_Avoid_: Section, space, workspace
+
 **Tag**:
 A free-form label on a Bookmark that cuts across Collections.
 _Avoid_: Label, keyword
