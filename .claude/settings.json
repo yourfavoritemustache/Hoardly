@@ -1,0 +1,41 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/format.mjs"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": ["mcp__supabase__apply_migration"],
+    "allow": [
+      "Bash(node *)",
+      "Bash(gh issue create *)",
+      "Bash(gh issue close *)",
+      "Bash(gh issue edit *)",
+      "Bash(gh issue comment *)",
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(npm run check:fast)",
+      "Bash(npm view *)",
+      "mcp__supabase__list_migrations",
+      "mcp__supabase__list_projects",
+      "mcp__supabase__query_logs",
+      "Bash(gh repo view *)",
+      "Bash(gh issue view *)",
+      "Bash(git add:*)",
+      "Bash(git status:*)",
+      "Bash(git commit:*)",
+      "Bash(git checkout *)",
+      "Bash(npx tsc:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run check)"
+    ]
+  }
+}
