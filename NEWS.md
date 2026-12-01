@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Add Group to glossary (2026-12-01)
+
+Added Group to `GLOSSARY.md`: a named sidebar heading that holds top-level Collections, decided in "Cut the v1 feature list" (#8).
+
 ## Add core domain glossary (#16, 2026-12-01)
 
 Filled `GLOSSARY.md` with Hoardly's core terms: Bookmark, Collection, Tag and Note.
