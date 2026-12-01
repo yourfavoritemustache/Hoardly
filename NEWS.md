@@ -4,7 +4,7 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
-## Add Unsorted, Trash, Reminder, Duplicate to glossary (#PR, 2026-12-01)
+## Add Unsorted, Trash, Reminder, Duplicate to glossary (#18, 2026-12-01)
 
 Added Unsorted, Trash, Reminder and Duplicate to `GLOSSARY.md`, decided in "Data model for Bookmark, Collection, Tag, Note and Reminder" (#9).
 
