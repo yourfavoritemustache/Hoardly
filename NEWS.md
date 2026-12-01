@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Add core domain glossary (#16, 2026-12-01)
+
+Filled `GLOSSARY.md` with Hoardly's core terms: Bookmark, Collection, Tag and Note.
+
 ## Configure agent skills (#1, 2026-12-01)
 
 Added `docs/agents/` (GitHub issue tracker, default triage labels, single-context domain docs), linked them from the `## Agent skills` block in `CLAUDE.md`, and started `NEWS.md`.
