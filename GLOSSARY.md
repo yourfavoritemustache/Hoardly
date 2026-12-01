@@ -23,3 +23,19 @@ _Avoid_: Label, keyword
 **Note**:
 The user's own text attached to a Bookmark.
 _Avoid_: Comment, description, excerpt
+
+**Unsorted**:
+Where a Bookmark sits when it belongs to no Collection. It is not a Collection itself.
+_Avoid_: Inbox, default collection
+
+**Trash**:
+Where deleted Bookmarks wait until restored or deleted forever.
+_Avoid_: Bin, archive
+
+**Reminder**:
+A one-time point in time at which the user is reminded of a Bookmark.
+_Avoid_: Alarm, notification, due date
+
+**Duplicate**:
+A Bookmark whose address matches an older Bookmark's after both are normalized. The oldest copy is the original; the others are Duplicates.
+_Avoid_: Copy, double
