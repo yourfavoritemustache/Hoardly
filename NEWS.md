@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## ADR: Hoardly is a copy of Raindrop's MIT web app (2026-12-02)
+
+Added `docs/adr/0001-copy-raindrop-app.md`, decided in "Build fresh or start from Raindrop's MIT web app?" (#13): Hoardly copies `raindropio/app` once, rewrites only its API module as a Supabase adapter, keeps its toolchain for v1, and drops upstream merges.
+
 ## Add Unsorted, Trash, Reminder, Duplicate to glossary (#18, 2026-12-01)
 
 Added Unsorted, Trash, Reminder and Duplicate to `GLOSSARY.md`, decided in "Data model for Bookmark, Collection, Tag, Note and Reminder" (#9).
