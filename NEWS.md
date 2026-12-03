@@ -4,7 +4,7 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
-## Add Personal token to glossary (2026-12-03)
+## Add Personal token to glossary (#20, 2026-12-03)
 
 Added Personal token to `GLOSSARY.md`: a revocable secret that lets the user's scripts use Hoardly, decided in "Hoardly API: shape and personal tokens" (#15).
 
