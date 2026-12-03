@@ -39,3 +39,7 @@ _Avoid_: Alarm, notification, due date
 **Duplicate**:
 A Bookmark whose address matches an older Bookmark's after both are normalized. The oldest copy is the original; the others are Duplicates.
 _Avoid_: Copy, double
+
+**Personal token**:
+A secret the user creates so their own scripts can use Hoardly without signing in. It can be revoked at any time.
+_Avoid_: API key, access token, password
