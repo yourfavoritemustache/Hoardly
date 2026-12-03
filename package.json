@@ -7,7 +7,7 @@
 	"main": "index.js",
 	"sideEffects": false,
 	"scripts": {
-		"check": "vitest run && npm run build",
+		"check": "npm test && npm run build",
 		"test": "vitest run",
 		"local": "webpack serve --config build/web.js",
 		"local:extension:chrome": "webpack serve --config build/extension.js --env vendor=chrome",
