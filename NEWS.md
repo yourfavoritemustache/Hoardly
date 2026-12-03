@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Add Personal token to glossary (#20, 2026-12-03)
+
+Added Personal token to `GLOSSARY.md`: a revocable secret that lets the user's scripts use Hoardly, decided in "Hoardly API: shape and personal tokens" (#15).
+
 ## ADR: Hoardly is a copy of Raindrop's MIT web app (#19, 2026-12-02)
 
 Added `docs/adr/0001-copy-raindrop-app.md`, decided in "Build fresh or start from Raindrop's MIT web app?" (#13): Hoardly copies `raindropio/app` once, rewrites only its API module as a Supabase adapter, keeps its toolchain for v1, and drops upstream merges.
