@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## ADR: Hoardly's only API is Postgres functions (#21, 2026-12-03)
+
+Added `docs/adr/0002-api-is-postgres-functions.md`, decided in "Hoardly API: shape and personal tokens" (#15): the app, the extension and scripts all call Postgres functions in a hidden `api` schema, tables are not exposed, and there is no API versioning.
+
 ## Add Personal token to glossary (#20, 2026-12-03)
 
 Added Personal token to `GLOSSARY.md`: a revocable secret that lets the user's scripts use Hoardly, decided in "Hoardly API: shape and personal tokens" (#15).
