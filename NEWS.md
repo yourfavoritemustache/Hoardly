@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Import Raindrop app copy (#45, 2026-12-03)
+
+Copied `raindropio/app` at commit `54c7ea43f21c27ac80bbcabbdfee6b2549c4fe24` (MIT) unchanged to the repo root in one commit. Then renamed `LICENSE.md` to `LICENSE` with Hoardly's copyright line added, restored Hoardly's `README.md` with dev commands, added Vitest and Prettier (set to Raindrop's style: single quotes, no semicolons, tabs) and formatted the whole repo once, added `npm run check` (format check, tests, web build) and `npm run check:fast` (formats changed files), set `.node-version` to 24, ignored `.env`, removed Raindrop's `deploy:prod` script, release workflow and `vercel.json`, and added the `check` CI workflow (runs `npm run check`, and fails a PR that leaves `NEWS.md` untouched).
+
 ## ADR: Hoardly's only API is Postgres functions (#21, 2026-12-03)
 
 Added `docs/adr/0002-api-is-postgres-functions.md`, decided in "Hoardly API: shape and personal tokens" (#15): the app, the extension and scripts all call Postgres functions in a hidden `api` schema, tables are not exposed, and there is no API versioning.
