@@ -8,7 +8,6 @@ import Rename from './rename'
 import Contextmenu from './contextmenu'
 
 import DropBookmarks from '~co/bookmarks/dnd/drop'
-import Sharing from '../sharing'
 import ChangeIcon from '../changeIcon'
 import OpenAllBookmarks from '~co/bookmarks/openAll'
 
@@ -24,7 +23,6 @@ export default class CollectionsItem extends React.PureComponent {
 	state = {
 		rename: false,
 		menu: false,
-		sharing: false,
 		openAll: false,
 	}
 
@@ -108,10 +106,6 @@ export default class CollectionsItem extends React.PureComponent {
 
 		onContextMenuClose: () => this.setState({ menu: false }),
 
-		onSharing: () => this.setState({ sharing: true }),
-
-		onSharingClose: () => this.setState({ sharing: false }),
-
 		onCreateNewChildClick: async () => {
 			this.props.actions.addBlank(this.props.item._id, true)
 		},
@@ -162,8 +156,6 @@ export default class CollectionsItem extends React.PureComponent {
 				</DropBookmarks>
 
 				{this.state.menu ? <Contextmenu {...item} {...props} {...this.handlers} to={to} /> : null}
-
-				{this.state.sharing ? <Sharing _id={item._id} onClose={this.handlers.onSharingClose} /> : null}
 
 				{this.state.icon ? <ChangeIcon _id={item._id} onClose={this.handlers.onIconClose} /> : null}
 

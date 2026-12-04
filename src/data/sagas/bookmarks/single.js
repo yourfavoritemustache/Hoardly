@@ -18,8 +18,6 @@ import {
 	BOOKMARK_REMOVE_ERROR,
 	BOOKMARK_UPLOAD_REQ,
 	BOOKMARK_REORDER,
-	BOOKMARK_SUGGEST_FIELDS,
-	BOOKMARK_SUGGESTED_FIELDS,
 	BOOKMARK_RECOVER,
 	BOOKMARK_IMPORTANT,
 	BOOKMARK_SCREENSHOT,
@@ -29,8 +27,6 @@ import {
 } from '../../constants/bookmarks'
 
 import { getBookmark, getBookmarkScreenshotIndex, getMeta } from '../../helpers/bookmarks'
-
-import { isPro } from '../../selectors/user'
 
 //Requests
 export default function* () {
@@ -48,7 +44,6 @@ export default function* () {
 	yield takeEvery(BOOKMARK_UPDATE_REQ, updateBookmark)
 	yield takeEvery(BOOKMARK_REMOVE_REQ, removeBookmark)
 	yield takeEvery(BOOKMARK_UPLOAD_REQ, uploadBookmark)
-	yield takeEvery(BOOKMARK_SUGGEST_FIELDS, suggestFields)
 
 	//many
 	yield takeEvery(BOOKMARKS_CREATE_REQ, createBookmarks)
@@ -390,31 +385,6 @@ function* reorder({ _id, ignore, order, collectionId }) {
 			collectionId,
 		},
 	})
-}
-
-function* suggestFields({ obj, ignore }) {
-	if (ignore) return
-	if (!obj?.link && !obj?._id) return
-
-	try {
-		const state = yield select()
-		const pro = isPro(state)
-		if (!pro) return
-
-		const { item } = obj._id
-			? yield call(Api.get, `raindrop/${obj._id}/suggest`)
-			: yield call(Api.post, 'raindrop/suggest', obj)
-
-		yield put({
-			type: BOOKMARK_SUGGESTED_FIELDS,
-			link: obj.link,
-			collections: (item.collections || []).map(({ $id }) => $id),
-			tags: item.tags || [],
-			new_tags: item.new_tags || [],
-		})
-	} catch (error) {
-		console.error(error)
-	}
 }
 
 function* reparseInplace({ items, ignore }) {

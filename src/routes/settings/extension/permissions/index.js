@@ -41,13 +41,7 @@ function Permission({ required, title }) {
 }
 
 export default function SettingsExtensionFeatures() {
-	const list = useMemo(
-		() => [
-			[{ permissions: ['tabs'] }, { title: t.s('highlightSavedPages') }],
-			[{ permissions: ['tabs'], origins: ['*://*/*'] }, { title: t.s('highlights') }],
-		],
-		[],
-	)
+	const list = useMemo(() => [[{ permissions: ['tabs'] }, { title: t.s('highlightSavedPages') }]], [])
 
 	return (
 		<>

@@ -9,12 +9,6 @@ import {
 	COLLECTION_DRAFT_LOAD_REQ,
 	COLLECTION_DRAFT_CHANGE,
 	COLLECTION_DRAFT_COMMIT,
-	SHARING_LOAD_REQ,
-	SHARING_UPDATE_USER_REQ,
-	SHARING_REMOVE_USER_REQ,
-	SHARING_UNSHARE_REQ,
-	SHARING_SEND_INVITES_REQ,
-	SHARING_JOIN,
 	COLLECTION_ADD_BLANK,
 	COLLECTION_CREATE_FROM_BLANK,
 	COLLECTION_REMOVE_BLANK,
@@ -132,46 +126,6 @@ export const draftChange = (_id, changed) => ({
 export const draftCommit = (_id) => ({
 	type: COLLECTION_DRAFT_COMMIT,
 	_id: parseInt(_id),
-})
-
-//Sharing
-export const sharingLoad = (collectionId) => ({
-	type: SHARING_LOAD_REQ,
-	collectionId,
-})
-
-export const sharingUpdateUser = (collectionId, userId, set = {}) => ({
-	type: SHARING_UPDATE_USER_REQ,
-	collectionId,
-	userId,
-	set, //{role}
-})
-
-export const sharingRemoveUser = (collectionId, userId) => ({
-	type: SHARING_REMOVE_USER_REQ,
-	collectionId,
-	userId,
-})
-
-export const sharingUnshare = (collectionId) => ({
-	type: SHARING_UNSHARE_REQ,
-	collectionId,
-})
-
-//onSuccess(link: string)
-export const sharingSendInvites = (collectionId, role, onSuccess, onFail) => ({
-	type: SHARING_SEND_INVITES_REQ,
-	collectionId,
-	role,
-	onSuccess: wrapFunc(onSuccess),
-	onFail: wrapFunc(onFail),
-})
-
-export const sharingJoin = (token, onSuccess, onFail) => ({
-	type: SHARING_JOIN,
-	token,
-	onSuccess: wrapFunc(onSuccess),
-	onFail: wrapFunc(onFail),
 })
 
 //Groups

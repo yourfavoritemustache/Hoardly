@@ -16,7 +16,6 @@ export default class CollectionsItemContextmenu extends React.Component {
 			onRenameClick,
 			onIconClick,
 			onRemoveClick,
-			onSharing,
 			onOpenAllClick,
 			onSelectClick,
 		} = this.props
@@ -45,21 +44,14 @@ export default class CollectionsItemContextmenu extends React.Component {
 					{_id > 0 && onSelectClick ? <MenuItem onClick={onSelectClick}>{t.s('select')}</MenuItem> : null}
 
 					{/* Have write access */}
-					{_id > 0 ? (
-						access && access.level >= 3 ? (
-							<>
-								{onRenameClick ? <MenuItem onClick={onRenameClick}>{t.s('rename')}</MenuItem> : null}
+					{_id > 0 && access && access.level >= 3 ? (
+						<>
+							{onRenameClick ? <MenuItem onClick={onRenameClick}>{t.s('rename')}</MenuItem> : null}
 
-								{onIconClick ? <MenuItem onClick={onIconClick}>{t.s('changeIcon')}</MenuItem> : null}
+							{onIconClick ? <MenuItem onClick={onIconClick}>{t.s('changeIcon')}</MenuItem> : null}
 
-								{onSharing ? <MenuItem onClick={onSharing}>{t.s('share')}</MenuItem> : null}
-
-								<MenuItem onClick={onRemoveClick}>{t.s('remove')}</MenuItem>
-							</>
-						) : (
-							//Just a viewer
-							<MenuItem onClick={onRemoveClick}>{t.s('leave')}</MenuItem>
-						)
+							<MenuItem onClick={onRemoveClick}>{t.s('remove')}</MenuItem>
+						</>
 					) : null}
 
 					{_id == -99 ? <MenuItem onClick={onRemoveClick}>{t.s('emptyTrash')}</MenuItem> : null}

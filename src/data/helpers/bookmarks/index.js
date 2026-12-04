@@ -115,15 +115,9 @@ export const normalizeBookmarks = (items = [], options) => {
 
 export const normalizeMeta = (item = {}) => {
 	return Immutable({
-		creatorRef: item.creatorRef || emptyObject,
 		tags: item.tags || emptyArray, //_.sortBy(item.tags||emptyArray, tag=>tag.toLowerCase()),
 		media: item.media || emptyArray,
-		highlights: _.map(item.highlights || emptyArray, normalizeHighlight),
 	})
-}
-
-export const normalizeHighlight = (highlight) => {
-	return _.pick(highlight || {}, ['_id', 'text', 'note', 'color', 'created', 'position'])
 }
 
 export const blankSelectMode = Immutable({

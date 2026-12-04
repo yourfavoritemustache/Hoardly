@@ -51,11 +51,6 @@ export default function BookmarkItemActions(props) {
 				<Icon name='duplicates' />
 			</Button>
 
-			{/* ask */}
-			<Button data-button='ask' as={Link} to={`item/${_id}/ask`} variant='outline' title={t.s('ask')}>
-				<Icon name='ai' />
-			</Button>
-
 			{access && access.level >= 3 ? (
 				<>
 					{/* important */}

@@ -5,7 +5,6 @@ import sessionStorage from '~modules/sessionStorage'
 
 import * as Reader from '~co/screen/splitview/reader'
 import Toolbar from './toolbar'
-import Highlights from './highlights'
 
 export default function PageMyItemLayout({ tabs, item, webViewRef }) {
 	const { '*': tab } = useParams()
@@ -36,8 +35,6 @@ export default function PageMyItemLayout({ tabs, item, webViewRef }) {
 			<Reader.Content>
 				<Outlet />
 			</Reader.Content>
-
-			<Highlights item={item} tab={tab} webViewRef={webViewRef} />
 		</Reader.default>
 	)
 }

@@ -5,12 +5,8 @@ const HtmlWebpackPlugin = require('html-webpack-plugin')
 const TerserJSPlugin = require('terser-webpack-plugin')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const CssMinimizerPlugin = require('css-minimizer-webpack-plugin')
-const SentryCliPlugin = require('@sentry/webpack-plugin')
 
-//defaults
-process.env.SENTRY_RELEASE = String(new Date().getTime())
-
-module.exports = ({ production, filename = '[name].[contenthash]', sentry = {} }, { profile }) => ({
+module.exports = ({ production, filename = '[name].[contenthash]' }, { profile }) => ({
 	mode: production ? 'production' : 'development',
 	context: path.resolve(__dirname, '../src'),
 	devtool: production ? 'source-map' : 'eval-cheap-module-source-map',
@@ -65,7 +61,8 @@ module.exports = ({ production, filename = '[name].[contenthash]', sentry = {} }
 	resolve: {
 		symlinks: true,
 		extensions: ['.js'],
-		modules: [path.resolve(__dirname, '../node_modules')],
+		//'node_modules' also finds nested deps, e.g. downshift's own tslib 2
+		modules: [path.resolve(__dirname, '../node_modules'), 'node_modules'],
 		alias: {
 			lodash: 'lodash-es',
 			'~assets': path.resolve(__dirname, '../src/assets'),
@@ -84,29 +81,9 @@ module.exports = ({ production, filename = '[name].[contenthash]', sentry = {} }
 		//pre plugins
 		...(production ? [] : []),
 
-		//Sentry
-		...(production && process.env.SENTRY_AUTH_TOKEN && !sentry?.disabled
-			? [
-					new SentryCliPlugin({
-						org: 'oblako-corp',
-						project: 'app',
-						authToken: process.env.SENTRY_AUTH_TOKEN, //required in CI environment
-						release: process.env.SENTRY_RELEASE,
-
-						include: './src',
-						ignore: ['node_modules', 'build', 'dist'],
-						configFile: path.resolve(__dirname, 'sentry.properties'),
-						...sentry,
-					}),
-				]
-			: []),
-
 		new webpack.DefinePlugin({
 			'process.env.NODE_ENV': JSON.stringify(production ? 'production' : 'development'),
 			RAINDROP_ENVIRONMENT: JSON.stringify('browser'),
-			'process.env.SENTRY_RELEASE': JSON.stringify(
-				production && !sentry?.disabled ? process.env.SENTRY_RELEASE : undefined,
-			),
 		}),
 
 		//HTML

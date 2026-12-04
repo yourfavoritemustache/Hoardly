@@ -5,13 +5,12 @@ import t from '~t'
 import { ShortDate } from '~modules/format/date'
 import SafeHtml from '~co/common/safeHtml'
 import { Link } from 'react-router-dom'
-import Icon, { Avatar } from '~co/common/icon'
+import Icon from '~co/common/icon'
 import Path from './path'
 
 export default function BookmarkItemInfo(props) {
 	const {
 		className = '',
-		creatorRef,
 		domain,
 		type,
 		link,
@@ -22,22 +21,12 @@ export default function BookmarkItemInfo(props) {
 		important,
 		broken,
 		duplicate,
-		cache,
 		highlight,
 		fileType,
 	} = props
 
 	return (
 		<div className={s.info + ' ' + className}>
-			{creatorRef && creatorRef._id ? (
-				<>
-					<section data-inline>
-						<Avatar src={creatorRef.avatar} size='micro' />
-					</section>
-					<section>{creatorRef.name}</section>
-				</>
-			) : null}
-
 			{spaceId != collectionId && spaceId != collectionId + 's' ? (
 				<section>
 					<Path {...props} />
@@ -75,12 +64,6 @@ export default function BookmarkItemInfo(props) {
 			{reparse ? (
 				<section data-inline>
 					<Icon name='progress' size='micro' />
-				</section>
-			) : null}
-
-			{!fileType && cache && cache != 'ready' && cache != 'retry' ? (
-				<section data-inline>
-					<Icon name='cache_failed' size='micro' />
 				</section>
 			) : null}
 

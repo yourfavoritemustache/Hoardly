@@ -11,21 +11,6 @@ import CollectionIcon from './icon'
 import CollectionTitle from './title'
 
 export default class CollectionsItemView extends React.PureComponent {
-	renderStatus = () => {
-		let status
-
-		if (this.props.public) status = 'public'
-		else if (this.props.collaborators) status = 'user'
-
-		if (!status) return
-
-		return (
-			<ItemInfo>
-				<Icon name={status} size='micro' />
-			</ItemInfo>
-		)
-	}
-
 	render() {
 		const { _id, title, count, color, cover, level, active, expanded, expandable, to, multiselect } = this.props
 		const { innerRef, isDragging, isDropping, dropHandlers = {} } = this.props
@@ -54,8 +39,6 @@ export default class CollectionsItemView extends React.PureComponent {
 				<ItemTitle>
 					<CollectionTitle {...this.props} />
 				</ItemTitle>
-
-				{this.renderStatus()}
 
 				{count ? <ItemInfo className={s.count}>{compact(count)}</ItemInfo> : null}
 

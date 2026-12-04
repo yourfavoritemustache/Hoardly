@@ -139,7 +139,6 @@ export const normalizeCollection = (item = {}) => {
 		parentId: parseInt(item.parentId || (item.parent ? item.parent['$id'] : 0)) || null,
 
 		color: item.color /*||(!cover?getColorForString(item.title):'')*/ || '',
-		collaborators: item.collaborators,
 		loading: false,
 	})
 }
@@ -210,11 +209,6 @@ export const blankDraft = Immutable({
 })
 
 export const blankCollection = normalizeCollection()
-
-export const blankSharing = Immutable({
-	status: 'idle',
-	items: [],
-})
 
 export const blankSelectMode = Immutable({
 	enabled: false,

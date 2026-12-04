@@ -46,7 +46,7 @@ class ImportFile extends React.Component {
 						<br />
 						<span>
 							{count.folders} {t.s('folders').toLowerCase()}, {count.bookmarks} {t.s('bookmarks')}, {count.tags}{' '}
-							{t.s('tags').toLowerCase()}, {count.highlights} {t.s('highlights').toLowerCase()}
+							{t.s('tags').toLowerCase()}
 						</span>
 
 						{count.duplicates ? (

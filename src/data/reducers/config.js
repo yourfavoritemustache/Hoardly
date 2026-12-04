@@ -89,9 +89,6 @@ const initialState = Immutable({
 	browser_extension_mode: 'clipper',
 
 	acknowledge: [],
-
-	ai_suggestions: true,
-	ai_assistant: true,
 })
 
 //this keys can be kept untouched on reset

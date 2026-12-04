@@ -10,7 +10,6 @@ import Account from './account'
 import Add from './add'
 import Extension from './extension'
 import My from './my'
-import Join from './join'
 import Settings from './settings'
 
 const Router = target == 'web' ? BrowserRouter : HashRouter
@@ -27,7 +26,6 @@ export default function Pages() {
 				<Route element={<Protected redirect />}>
 					<Route path='add' element={<Add />} />
 					<Route path='my'>{My()}</Route>
-					<Route path='join/:token' element={<Join />} />
 					<Route path='settings'>{Settings()}</Route>
 				</Route>
 

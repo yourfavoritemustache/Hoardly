@@ -1,8 +1,6 @@
 import { call, put, takeLatest, all } from 'redux-saga/effects'
-import { load as loadRecaptcha } from 'recaptcha-v3'
 import Api from '../modules/api'
 import ApiError from '../modules/error'
-import { RECAPTCHA_SITE_KEY } from '../constants/app'
 import {
 	USER_LOAD_REQ,
 	USER_LOAD_SUCCESS,
@@ -22,10 +20,6 @@ import {
 	USER_LOST_PASSWORD,
 	USER_LOST_PASSWORD_SUCCESS,
 	USER_RECOVER_PASSWORD,
-	USER_SUBSCRIPTION_LOAD_REQ,
-	USER_SUBSCRIPTION_LOAD_SUCCESS,
-	USER_SUBSCRIPTION_LOAD_ERROR,
-	USER_BACKUP,
 	USER_TFA_CONFIGURE,
 	USER_TFA_VERIFY,
 	USER_TFA_REVOKE,
@@ -51,13 +45,9 @@ export default function* () {
 
 	yield takeLatest(USER_LOGOUT_REQ, logout)
 
-	yield takeLatest(USER_BACKUP, backup)
-
 	yield takeLatest(USER_TFA_CONFIGURE, tfaConfigure)
 	yield takeLatest(USER_TFA_VERIFY, tfaVerify)
 	yield takeLatest(USER_TFA_REVOKE, tfaRevoke)
-
-	yield takeLatest(USER_SUBSCRIPTION_LOAD_REQ, loadSubscription)
 
 	yield takeLatest(USER_SEND_EMAIL_CONFIRM, sendEmailConfirm)
 	yield takeLatest(USER_CONFIRM_EMAIL, confirmEmail)
@@ -118,16 +108,7 @@ function* loginWithPassword({ email, password, onSuccess, onFail }) {
 
 function* registerWithPassword({ name, email, password, onSuccess, onFail }) {
 	try {
-		let recaptcha
-		if (RAINDROP_ENVIRONMENT == 'browser')
-			try {
-				const inst = yield call(loadRecaptcha, RECAPTCHA_SITE_KEY, { useRecaptchaNet: true })
-				recaptcha = yield call([inst, inst.execute], 'signup')
-			} catch (e) {
-				throw new ApiError({ error: 'Recaptcha', errorMessage: 'recaptcha failed' })
-			}
-
-		yield call(Api.post, 'auth/email/signup', { name, email: email || '0', password, recaptcha })
+		yield call(Api.post, 'auth/email/signup', { name, email: email || '0', password })
 		yield call(Api.post, 'auth/email/login', { email, password })
 
 		yield put({ type: USER_REFRESH_REQ, way: 'register', onSuccess })
@@ -208,18 +189,6 @@ function* logout({ ignore = false, all = false }) {
 	}
 }
 
-function* backup({ ignore = false, onSuccess, onFail }) {
-	if (ignore) return
-
-	try {
-		yield call(Api.get, 'backup')
-
-		if (typeof onSuccess == 'function') onSuccess()
-	} catch (error) {
-		if (typeof onFail == 'function') onFail(error)
-	}
-}
-
 function* tfaConfigure({ ignore = false, onSuccess, onFail }) {
 	if (ignore) return
 
@@ -257,18 +226,6 @@ function* tfaRevoke({ ignore = false, code, token, onSuccess, onFail }) {
 		}
 	} catch (error) {
 		onFail(error)
-	}
-}
-
-function* loadSubscription({ ignore = false }) {
-	if (ignore) return
-
-	try {
-		const { ...subscription } = yield call(Api.get, 'user/subscription')
-
-		yield put({ type: USER_SUBSCRIPTION_LOAD_SUCCESS, subscription })
-	} catch (error) {
-		yield put({ type: USER_SUBSCRIPTION_LOAD_ERROR, error })
 	}
 }
 

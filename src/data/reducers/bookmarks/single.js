@@ -14,8 +14,6 @@ import {
 	BOOKMARK_UPLOAD_PROGRESS,
 	BOOKMARK_IMPORTANT,
 	BOOKMARK_REORDER,
-	BOOKMARK_SUGGEST_FIELDS,
-	BOOKMARK_SUGGESTED_FIELDS,
 } from '../../constants/bookmarks'
 
 import { TAG_RENAME_SUCCESS, TAG_REMOVE_SUCCESS } from '../../constants/tags'
@@ -187,25 +185,6 @@ export default function (state, action) {
 			action.collectionId = to
 
 			return state.setIn(['elements', action._id, 'collectionId'], to).setIn(['spaces', from, 'ids'], source)
-		}
-
-		//Suggestions
-		case BOOKMARK_SUGGEST_FIELDS: {
-			const { obj } = action
-			const link = obj?.link
-
-			if (!link || state.suggestedFields[link]) {
-				action.ignore = true
-				return state
-			}
-
-			return state.setIn(['suggestedFields', link], {})
-		}
-
-		case BOOKMARK_SUGGESTED_FIELDS: {
-			const { link, collections = [], tags = [], new_tags = [] } = action
-
-			return state.setIn(['suggestedFields', link], { collections, tags, new_tags })
 		}
 
 		//Update tags

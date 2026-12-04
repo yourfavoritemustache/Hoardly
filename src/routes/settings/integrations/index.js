@@ -6,9 +6,7 @@ import { Layout } from '~co/common/form'
 import { Header } from '~co/screen/splitview/main'
 import { Title } from '~co/common/header'
 
-import Connections from './connections'
 import Ready from './ready'
-import Dev from './dev'
 
 export default (props) => (
 	<>
@@ -21,10 +19,6 @@ export default (props) => (
 
 		<Layout type='grid'>
 			<Ready {...props} />
-
-			<Connections {...props} />
-
-			<Dev {...props} />
 		</Layout>
 	</>
 )

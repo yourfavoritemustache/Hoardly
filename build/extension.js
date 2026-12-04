@@ -12,14 +12,10 @@ module.exports = (env = {}, args = {}) => {
 
 	env.filename = '[name]'
 
-	//prevent mv3 review issues with remote code
-	env.sentry = { disabled: true }
-
 	return merge(common(env, args), {
 		//prevent mv3 review issues with remote code
 		resolve: {
 			alias: {
-				'recaptcha-v3': false,
 				//Replace lodash-es/_root.js that uses `Function('return this')()`
 				[path.resolve(__dirname, '../node_modules/lodash-es/_root.js')]: path.resolve(__dirname, 'polyfills/_root.js'),
 				[path.resolve(__dirname, '../node_modules/core-js/internals/global.js')]: path.resolve(

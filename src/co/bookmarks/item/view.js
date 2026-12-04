@@ -8,7 +8,6 @@ import SafeHtml from '~co/common/safeHtml'
 import SafeMarkdown from '~co/common/safeMarkdown'
 import Cover from './cover'
 import Tags from './tags'
-import Highlights from './highlights'
 import Reminder from './reminder'
 import Info from './info'
 import Actions from './actions'
@@ -16,22 +15,7 @@ import { PreloadPreviewLink } from '~routes/my/item/tab/preview'
 
 export default function BookmarkItemView(props) {
 	const { innerRef, isDragging } = props
-	const {
-		_id,
-		link,
-		title,
-		excerpt,
-		highlight,
-		cover,
-		domain,
-		tags,
-		note,
-		highlights,
-		reminder,
-		view,
-		access,
-		spaceId,
-	} = props
+	const { _id, link, title, excerpt, highlight, cover, domain, tags, note, reminder, view, access, spaceId } = props
 	const { active, selected, selectModeEnabled, selectDisabled, important, broken, coverSize } = props
 	const { onClick, onDoubleClick, onSelectClick, onContextMenu, onKeyUp } = props
 
@@ -68,7 +52,6 @@ export default function BookmarkItemView(props) {
 								<SafeHtml className={s.excerpt} html={excerpt} />
 							) : null}
 							<Reminder reminder={reminder} />
-							<Highlights className={s.highlights} highlights={highlights} />
 							<Tags tags={tags} spaceId={spaceId} />
 						</div>
 

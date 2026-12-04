@@ -40,7 +40,6 @@ export default {
 		return Promise.resolve(state && state._persist && state._persist.version != version ? {} : state)
 	},
 	whitelist: [
-		'backups',
 		'config',
 		'collections',
 		'bookmarks',

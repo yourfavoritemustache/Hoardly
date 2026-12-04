@@ -25,39 +25,23 @@ export default function BookmarksExportPopover({ spaceId = 0, pin, onClose }) {
 	return (
 		<Popover pin={pin} onClose={onClose}>
 			<Menu style={{ maxWidth: '250px' }}>
-				{spaceId == 0 && !query.search && !selectMode.ids.length ? (
-					<>
-						<MenuSection>{t.s('exportBackupDescription')}</MenuSection>
+				<MenuItem href={`${prefix}/export.html${suffix}`} download>
+					HTML
+				</MenuItem>
 
-						<br />
+				<MenuItem href={`${prefix}/export.csv${suffix}`} download>
+					CSV
+				</MenuItem>
 
-						<MenuItem to='/settings/backups'>{t.s('getBackup')}</MenuItem>
+				<MenuItem href={`${prefix}/export.txt${suffix}`} download>
+					TXT
+				</MenuItem>
 
-						<MenuItem href={`${prefix}/export.zip${suffix}`} download>
-							{t.s('downloadUploadedFiles')}
-						</MenuItem>
-					</>
-				) : (
-					<>
-						<MenuItem href={`${prefix}/export.html${suffix}`} download>
-							HTML
-						</MenuItem>
+				<MenuItem href={`${prefix}/export.zip${suffix}`} download>
+					ZIP
+				</MenuItem>
 
-						<MenuItem href={`${prefix}/export.csv${suffix}`} download>
-							CSV
-						</MenuItem>
-
-						<MenuItem href={`${prefix}/export.txt${suffix}`} download>
-							TXT
-						</MenuItem>
-
-						<MenuItem href={`${prefix}/export.zip${suffix}`} download>
-							ZIP
-						</MenuItem>
-
-						<MenuSection>{t.s('exportZipHint')}</MenuSection>
-					</>
-				)}
+				<MenuSection>{t.s('exportZipHint')}</MenuSection>
 			</Menu>
 		</Popover>
 	)

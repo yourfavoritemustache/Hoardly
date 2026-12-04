@@ -6,11 +6,8 @@ import { collection } from '~data/selectors/collections'
 import { refresh as userRefresh } from '~data/actions/user'
 import { load as collectionsLoad } from '~data/actions/collections'
 
-import { Link } from 'react-router-dom'
 import { Label, Progress } from '~co/common/form'
 import { LongDate } from '~modules/format/date'
-
-const isMobile = navigator.userAgent.includes('RaindropMobile')
 
 class SettingsAccountUsage extends React.Component {
 	componentDidMount() {
@@ -20,25 +17,16 @@ class SettingsAccountUsage extends React.Component {
 
 	render() {
 		const {
-			user: { _id, registered, files, pro },
+			user: { _id, registered, files },
 			allBookmarksCollection,
 		} = this.props
 
 		return (
 			<>
-				{/* Type */}
-				<Label>{t.s('accountType')}</Label>
-				<div>{pro ? <Link to='/settings/pro'>PRO {t.s('subscription')}</Link> : t.s('free')}</div>
-
 				{/* Space */}
 				<Label>{t.s('usedSpace')}</Label>
 				<Progress display='file_size' min='0' max={files.size} value={files.used}>
 					{t.s('usedForUploads')}
-					{!isMobile && !pro ? (
-						<>
-							. <Link to='/settings/pro'>{t.s('upgradeToPro')}</Link>
-						</>
-					) : null}
 				</Progress>
 
 				<div />
