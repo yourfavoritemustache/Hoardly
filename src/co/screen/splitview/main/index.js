@@ -7,26 +7,17 @@ import Content from './content'
 import Footer from './footer'
 
 export default class SplitViewMain extends React.Component {
-    ref = React.createRef()
-    
-    render() {
-        const { children, className='', ...other } = this.props
+	ref = React.createRef()
 
-        return (
-            <Small 
-                ref={this.ref}
-                as='main'
-                className={'svMain '+className}
-                minWidth={600}
-                {...other}>
-                {children}
-            </Small>
-        )
-    }
+	render() {
+		const { children, className = '', ...other } = this.props
+
+		return (
+			<Small ref={this.ref} as='main' className={'svMain ' + className} minWidth={600} {...other}>
+				{children}
+			</Small>
+		)
+	}
 }
 
-export {
-    Header,
-    Content,
-    Footer,
-}
+export { Header, Content, Footer }

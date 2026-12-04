@@ -8,57 +8,55 @@ import html from './html'
 import recent from './recent'
 import highlights from './highlights'
 
-import {
-	blankSelectMode
-} from '../../helpers/bookmarks'
+import { blankSelectMode } from '../../helpers/bookmarks'
 
-export default function(state = initialState, action={}){
+export default function (state = initialState, action = {}) {
 	//Single
-	const caseSingle = single(state,action);
-	if (caseSingle) state = caseSingle;
+	const caseSingle = single(state, action)
+	if (caseSingle) state = caseSingle
 
 	//Space
-	const caseSpace = space(state,action);
-	if (caseSpace) state = caseSpace;
+	const caseSpace = space(state, action)
+	if (caseSpace) state = caseSpace
 
 	//Drafts
-	const caseDraft = draft(state,action);
-	if (caseDraft) state = caseDraft;
+	const caseDraft = draft(state, action)
+	if (caseDraft) state = caseDraft
 
 	//Select Mode
-	const caseSelectMode = selectMode(state,action);
-	if (caseSelectMode) state = caseSelectMode;
+	const caseSelectMode = selectMode(state, action)
+	if (caseSelectMode) state = caseSelectMode
 
 	//Sort
-	const caseSort = sort(state,action)
+	const caseSort = sort(state, action)
 	if (caseSort) state = caseSort
-	
+
 	//Html
-	const caseHtml = html(state,action)
+	const caseHtml = html(state, action)
 	if (caseHtml) state = caseHtml
 
 	//Recent
-	const caseRecent = recent(state,action)
+	const caseRecent = recent(state, action)
 	if (caseRecent) state = caseRecent
 
 	//Highlights
-	const caseHighlights = highlights(state,action)
+	const caseHighlights = highlights(state, action)
 	if (caseHighlights) state = caseHighlights
 
 	switch (action.type) {
-		case 'RESET':{
+		case 'RESET': {
 			return initialState
 		}
 
 		default:
-			return state;
+			return state
 	}
 }
 
 const initialState = Immutable({
 	spaces: {},
 	recent: {
-		search: [] //{_id, collectionRef}
+		search: [], //{_id, collectionRef}
 	},
 
 	drafts: {}, //{ number|string: {} }
@@ -68,5 +66,5 @@ const initialState = Immutable({
 	html: {},
 	suggestedFields: {}, //{ urlString: { collections: [], tags: [], new_tags: [] } }
 
-	selectMode: blankSelectMode
+	selectMode: blankSelectMode,
 })

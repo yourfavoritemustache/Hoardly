@@ -7,18 +7,13 @@ import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 
 export default function ExtensionTabsHeader() {
-    return (
-        <Header data-no-shadow data-static>
-            <Button 
-                as={Link}
-                to='/'
-                title={t.s('back')}>
-                <Icon name='back' />
-            </Button>
+	return (
+		<Header data-no-shadow data-static>
+			<Button as={Link} to='/' title={t.s('back')}>
+				<Icon name='back' />
+			</Button>
 
-            <Title>
-                {t.s('saveTabs')}
-            </Title>
-        </Header>
-    )
+			<Title>{t.s('saveTabs')}</Title>
+		</Header>
+	)
 }

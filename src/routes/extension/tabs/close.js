@@ -3,14 +3,12 @@ import t from '~t'
 import { Checkbox } from '~co/common/form'
 
 export default function ExtensionTabsClose({ close, setClose }) {
-    return (
-        <>
-            <div />
-            <Checkbox
-                checked={close}
-                onChange={e=>setClose(e.target.checked)}>
-                {t.s('closeTabs')}
-            </Checkbox>
-        </>
-    )
+	return (
+		<>
+			<div />
+			<Checkbox checked={close} onChange={(e) => setClose(e.target.checked)}>
+				{t.s('closeTabs')}
+			</Checkbox>
+		</>
+	)
 }

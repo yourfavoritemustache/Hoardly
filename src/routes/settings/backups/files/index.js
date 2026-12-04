@@ -5,13 +5,11 @@ import { load } from '~data/actions/backups'
 import Item from './item'
 
 export default function SettingsBackupsFiles() {
-    const dispatch = useDispatch()
-    useEffect(()=>{ dispatch(load()) }, [])
-    const { items } = useSelector(state=>state.backups)
+	const dispatch = useDispatch()
+	useEffect(() => {
+		dispatch(load())
+	}, [])
+	const { items } = useSelector((state) => state.backups)
 
-    return items.map(item=>(
-        <Item
-            {...item}
-            key={item._id} />
-    ))
+	return items.map((item) => <Item {...item} key={item._id} />)
 }

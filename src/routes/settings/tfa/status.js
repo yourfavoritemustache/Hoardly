@@ -6,15 +6,9 @@ import { user } from '~data/selectors/user'
 import Alert from '~co/common/alert'
 
 export default function SettingsTfaStatus() {
-    const { tfa: { enabled } } = useSelector(user)
+	const {
+		tfa: { enabled },
+	} = useSelector(user)
 
-    return enabled ? (
-        <Alert variant='success'>
-            Two-Factor Authentication is Enabled
-        </Alert>
-    ) : (
-        <Alert>
-            {t.s('tfaD')}
-        </Alert>
-    )
+	return enabled ? <Alert variant='success'>Two-Factor Authentication is Enabled</Alert> : <Alert>{t.s('tfaD')}</Alert>
 }

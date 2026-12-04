@@ -5,13 +5,9 @@ import { FirstAction } from '~co/common/header'
 import { Button } from '~co/user/profile'
 
 export default function SidebarProfile() {
-    return (
-        <FirstAction className={s.action}>
-            <Button id={s.button}>
-                {user=>(
-                    <span>{user.name}</span>
-                )}
-            </Button>
-        </FirstAction>
-    )
+	return (
+		<FirstAction className={s.action}>
+			<Button id={s.button}>{(user) => <span>{user.name}</span>}</Button>
+		</FirstAction>
+	)
 }

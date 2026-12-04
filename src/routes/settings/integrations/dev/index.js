@@ -8,16 +8,16 @@ import Create from './create'
 import Help from './help'
 
 export default function SettingsIntegrationsDev() {
-    return (
-        <>
-            <Title>{t.s('interest_developers')}</Title>
+	return (
+		<>
+			<Title>{t.s('interest_developers')}</Title>
 
-            <div className={s.list}>
-                <My />
-                <Create />
-            </div>
+			<div className={s.list}>
+				<My />
+				<Create />
+			</div>
 
-            <Help />
-        </>
-    )
+			<Help />
+		</>
+	)
 }

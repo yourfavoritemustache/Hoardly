@@ -12,18 +12,22 @@ import Revoke from './revoke'
 import Enable from './enable'
 
 export default function SettingsTfa() {
-	return (<>
-        <Helmet><title>{t.s('tfa')}</title></Helmet>
-        <Header data-fancy>
-            <Title>{t.s('tfa')}</Title>
-            <Space />
-            <Help />
-        </Header>
+	return (
+		<>
+			<Helmet>
+				<title>{t.s('tfa')}</title>
+			</Helmet>
+			<Header data-fancy>
+				<Title>{t.s('tfa')}</Title>
+				<Space />
+				<Help />
+			</Header>
 
-        <Layout>
-            <Status />
-            <Enable />
-            <Revoke />
-        </Layout>
-    </>)
+			<Layout>
+				<Status />
+				<Enable />
+				<Revoke />
+			</Layout>
+		</>
+	)
 }

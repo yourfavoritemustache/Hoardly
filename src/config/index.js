@@ -3,7 +3,7 @@ import links from './links'
 import vendors from './vendors'
 
 export default {
-    csp,
-    links,
-    vendors
+	csp,
+	links,
+	vendors,
 }

@@ -10,50 +10,48 @@ import View from './view'
 import Invite from './invite'
 
 class CollectionSharingCollaborators extends React.Component {
-    componentDidMount() {
-        this.props.load(this.props._id)
-    }
+	componentDidMount() {
+		this.props.load(this.props._id)
+	}
 
-    handlers = {
-        onUserUpdate: (userId, params)=>{
-            this.props.updateUser(this.props._id, userId, params)
-        },
+	handlers = {
+		onUserUpdate: (userId, params) => {
+			this.props.updateUser(this.props._id, userId, params)
+		},
 
-        onUnshare: async(e)=>{
-            if (e && e.preventDefault)
-                e.preventDefault()
+		onUnshare: async (e) => {
+			if (e && e.preventDefault) e.preventDefault()
 
-            if (await Confirm(t.s('areYouSure'), { variant: 'warning' }))
-                this.props.unshare(this.props._id)
-        }
-    }
+			if (await Confirm(t.s('areYouSure'), { variant: 'warning' })) this.props.unshare(this.props._id)
+		},
+	}
 
-    render() {
-        return (
-            <>
-                <View {...this.props} {...this.handlers} />
-                <Separator />
-                <Invite {...this.props} />
-            </>
-        )
-    }
+	render() {
+		return (
+			<>
+				<View {...this.props} {...this.handlers} />
+				<Separator />
+				<Invite {...this.props} />
+			</>
+		)
+	}
 }
 
 export default connect(
-    () => {
-        const getCollection = makeCollection()
-        const getSharingByRole = makeSharingByRole()
-    
-        return (state, { _id })=>({
-            collection: getCollection(state, _id),
-            users: getSharingByRole(state, _id),
-            count: getSharingCount(state, _id),
-            status: getSharingStatus(state, _id)
-        })
-    },
+	() => {
+		const getCollection = makeCollection()
+		const getSharingByRole = makeSharingByRole()
+
+		return (state, { _id }) => ({
+			collection: getCollection(state, _id),
+			users: getSharingByRole(state, _id),
+			count: getSharingCount(state, _id),
+			status: getSharingStatus(state, _id),
+		})
+	},
 	{
-        load: sharingLoad,
-        updateUser: sharingUpdateUser,
-        unshare: sharingUnshare
-    }
+		load: sharingLoad,
+		updateUser: sharingUpdateUser,
+		unshare: sharingUnshare,
+	},
 )(CollectionSharingCollaborators)

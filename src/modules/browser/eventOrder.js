@@ -1,22 +1,19 @@
 export const eventOrder = {
-    add(elem) {
-        if (!window._eventOrder)
-            window._eventOrder = new Set([])
+	add(elem) {
+		if (!window._eventOrder) window._eventOrder = new Set([])
 
-        window._eventOrder.add(elem)
-    },
+		window._eventOrder.add(elem)
+	},
 
-    delete(elem) {
-        if (window._eventOrder)
-            window._eventOrder.delete(elem)
-    },
+	delete(elem) {
+		if (window._eventOrder) window._eventOrder.delete(elem)
+	},
 
-    isLast(elem) {
-        if (!window._eventOrder)
-            return true
+	isLast(elem) {
+		if (!window._eventOrder) return true
 
-        let value;
-        for(value of window._eventOrder);
-        return value == elem
-    }
+		let value
+		for (value of window._eventOrder);
+		return value == elem
+	},
 }

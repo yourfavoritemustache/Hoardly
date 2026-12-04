@@ -20,11 +20,16 @@ export default function Import() {
 	if (target == 'extension')
 		return (
 			<>
-				<Header data-fancy><Title>{t.s('import')}</Title></Header>
-				
+				<Header data-fancy>
+					<Title>{t.s('import')}</Title>
+				</Header>
+
 				<Layout>
 					<Alert variant='warning'>
-						<a href={`${config.links.app.index}${pathname}`} target='_blank'>{t.s('openInNewTab')}</a> {t.s('forUploads')}!
+						<a href={`${config.links.app.index}${pathname}`} target='_blank'>
+							{t.s('openInNewTab')}
+						</a>{' '}
+						{t.s('forUploads')}!
 					</Alert>
 				</Layout>
 			</>
@@ -39,8 +44,10 @@ export default function Import() {
 			</Header>
 
 			<Layout type='grid'>
-				<Helmet><title>{t.s('import')}</title></Helmet>
-		
+				<Helmet>
+					<title>{t.s('import')}</title>
+				</Helmet>
+
 				<File />
 				{/* <Mode /> */}
 				<Parcel />

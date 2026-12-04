@@ -8,15 +8,15 @@ import Customization from './customization'
 import Footer from './footer'
 
 export default function CollectionSharingPublic({ _id }) {
-    const getCollection = useMemo(makeCollection, [])
-    const collection = useSelector(state=>getCollection(state, _id))
+	const getCollection = useMemo(makeCollection, [])
+	const collection = useSelector((state) => getCollection(state, _id))
 
-    return (
-        <div>
-            <Enable collection={collection} />
-            <Link collection={collection} />
-            <Customization collection={collection} />
-            <Footer collection={collection} />
-        </div>
-    )
+	return (
+		<div>
+			<Enable collection={collection} />
+			<Link collection={collection} />
+			<Customization collection={collection} />
+			<Footer collection={collection} />
+		</div>
+	)
 }

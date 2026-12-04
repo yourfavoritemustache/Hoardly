@@ -9,18 +9,22 @@ import Button from '~co/common/button'
 import { Avatar } from '~co/common/icon'
 
 export default function SplashApp() {
-    return (
-        <SplitView>
-            <Helmet><title>{t.s('loading')}…</title></Helmet>
+	return (
+		<SplitView>
+			<Helmet>
+				<title>{t.s('loading')}…</title>
+			</Helmet>
 
-            <Sidebar.default>
-                <Sidebar.Header data-no-shadow>
-                    <FirstAction>
-                        <Button disabled><Avatar /></Button>
-                    </FirstAction>
-                </Sidebar.Header>
-            </Sidebar.default>
-            <Main />
-        </SplitView>
-    )
+			<Sidebar.default>
+				<Sidebar.Header data-no-shadow>
+					<FirstAction>
+						<Button disabled>
+							<Avatar />
+						</Button>
+					</FirstAction>
+				</Sidebar.Header>
+			</Sidebar.default>
+			<Main />
+		</SplitView>
+	)
 }

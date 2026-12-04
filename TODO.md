@@ -1,12 +1,15 @@
 # Refactor 13 apr 2022
+
 - co/bookmarks/edit/index.js save on route change (only unsaved && status != 'new')
 - co/bookmarks/item(s) remove `events`, refactor item full
 - co/bookmarks remove /full part
 
 # Server
+
 - Send screenshot without ?width, then in data/getscreenshot remove regex
 
 # Good to have
+
 - Refactor collection/reorder redux to server
 - Logic for moving to several parents in the end of the list
 - Combined count on each level of collections tree

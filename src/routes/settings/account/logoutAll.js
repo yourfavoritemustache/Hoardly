@@ -7,24 +7,25 @@ import { Item, ItemTitle, ItemIcon, ItemLink } from '~co/common/list'
 import Icon from '~co/common/icon'
 
 function SettingsProfileLogoutAll({ logout }) {
-    return (
-        <>
-            <Item>
-                <ItemIcon><Icon name='exit' /></ItemIcon>
-                <ItemTitle>{t.s('logOut')}</ItemTitle>
-                <ItemLink onClick={()=>logout()} />
-            </Item>
+	return (
+		<>
+			<Item>
+				<ItemIcon>
+					<Icon name='exit' />
+				</ItemIcon>
+				<ItemTitle>{t.s('logOut')}</ItemTitle>
+				<ItemLink onClick={() => logout()} />
+			</Item>
 
-            <Item>
-                <ItemIcon><Icon name='exit' /></ItemIcon>
-                <ItemTitle>{t.s('logOutOfAllDevices')}</ItemTitle>
-                <ItemLink onClick={()=>logout(true)} />
-            </Item>
-        </>
-    )
+			<Item>
+				<ItemIcon>
+					<Icon name='exit' />
+				</ItemIcon>
+				<ItemTitle>{t.s('logOutOfAllDevices')}</ItemTitle>
+				<ItemLink onClick={() => logout(true)} />
+			</Item>
+		</>
+	)
 }
 
-export default connect(
-	undefined,
-	{ logout }
-)(SettingsProfileLogoutAll)
+export default connect(undefined, { logout })(SettingsProfileLogoutAll)

@@ -9,21 +9,18 @@ import Icon from '~co/common/icon'
 import Howto from './howto'
 import Permissions, { usePermissionsGranted } from './permissions'
 
-export default ()=>{
-    const granted = usePermissionsGranted()
+export default () => {
+	const granted = usePermissionsGranted()
 
 	return (
 		<Screen>
-            <Header data-no-shadow>
-                <Button 
-                    as={Link}
-                    to='/'
-                    title={t.s('back')}>
-                    <Icon name='back' />
-                </Button>
-                <Title>{t.s('addHighlights')}</Title>
-            </Header>
-            
+			<Header data-no-shadow>
+				<Button as={Link} to='/' title={t.s('back')}>
+					<Icon name='back' />
+				</Button>
+				<Title>{t.s('addHighlights')}</Title>
+			</Header>
+
 			{granted ? <Howto /> : <Permissions />}
 		</Screen>
 	)

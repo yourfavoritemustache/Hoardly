@@ -11,46 +11,32 @@ import Button from '~co/common/button'
 import Icon, { Avatar } from '~co/common/icon'
 
 function AccountProfileAvatar({ avatar, status }) {
-    const dispatch = useDispatch()
+	const dispatch = useDispatch()
 
-    const onUpload = useCallback(e=>{
-        if (!e.target.files[0]) return
+	const onUpload = useCallback(
+		(e) => {
+			if (!e.target.files[0]) return
 
-        dispatch(avatarUpload(
-            e.target.files[0],
-            ()=>{},
-            Error
-        ))
-    }, [dispatch])
+			dispatch(avatarUpload(e.target.files[0], () => {}, Error))
+		},
+		[dispatch],
+	)
 
-    return (
-        <>
-            <Label>{t.s('avatar')}</Label>
+	return (
+		<>
+			<Label>{t.s('avatar')}</Label>
 
-            <div className={s.wrap}>
-                {avatar && (
-                    <Avatar 
-                        className={s.avatar}
-                        src={avatar} />
-                )}
+			<div className={s.wrap}>
+				{avatar && <Avatar className={s.avatar} src={avatar} />}
 
-                <Button 
-                    as='label'
-                    variant='outline'
-                    disabled={status=='loading'}>
-                    <Icon name='upload' />
-                    {t.s('upload')}…
-
-                    <input 
-                        type='file'
-                        accept='image/*'
-                        capture='user'
-                        style={{display: 'none'}}
-                        onChange={onUpload} />
-                </Button>
-            </div>
-        </>
-    )
+				<Button as='label' variant='outline' disabled={status == 'loading'}>
+					<Icon name='upload' />
+					{t.s('upload')}…
+					<input type='file' accept='image/*' capture='user' style={{ display: 'none' }} onChange={onUpload} />
+				</Button>
+			</div>
+		</>
+	)
 }
 
 export default withEdit(AccountProfileAvatar, ['avatar'])

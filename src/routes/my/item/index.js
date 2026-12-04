@@ -18,56 +18,57 @@ import Ask from './tab/ask'
 import Web from './tab/web'
 
 export default function PageMyItem() {
-    const { itemId, cId } = useParams()
-    const dispatch = useDispatch()
+	const { itemId, cId } = useParams()
+	const dispatch = useDispatch()
 
-    //webview
-    const webViewRef = useRef(null)
-    
-    //item
-    const [isLoading, setIsLoading] = useState(true)
-    useEffect(()=>{
-        setIsLoading(true)
-        dispatch(oneLoad(parseInt(itemId), ()=>setIsLoading(false), ()=>setIsLoading(false)))
-    }, [itemId])
-    const getBookmark = useMemo(makeBookmark, [])
-    const item = useSelector(state=>getBookmark(state, parseInt(itemId)))
+	//webview
+	const webViewRef = useRef(null)
 
-    //access
-    const getCollection = useMemo(makeCollection, [])
-    const { access } = useSelector(state=>getCollection(state, item.collectionId))
+	//item
+	const [isLoading, setIsLoading] = useState(true)
+	useEffect(() => {
+		setIsLoading(true)
+		dispatch(
+			oneLoad(
+				parseInt(itemId),
+				() => setIsLoading(false),
+				() => setIsLoading(false),
+			),
+		)
+	}, [itemId])
+	const getBookmark = useMemo(makeBookmark, [])
+	const item = useSelector((state) => getBookmark(state, parseInt(itemId)))
 
-    const tabs = useMemo(()=>[
-        ...target != 'extension' && item.type!='link' ? ['preview'] : [],
-        ...target != 'extension' ? ['web'] : [],
-        ...access && access.level>=3?['edit']:[],
-        ...!item.fileType && access && access.level>=3?['cache']:[],
-        'ask',
-    ], [item, access])
+	//access
+	const getCollection = useMemo(makeCollection, [])
+	const { access } = useSelector((state) => getCollection(state, item.collectionId))
 
-    return (
-        <Routes>
-            <Route element={<NotFound item={item} isLoading={isLoading} />}>
-                <Route element={<Layout tabs={tabs} item={item} webViewRef={webViewRef} />}>
-                    {tabs.includes('cache') ?
-                        <Route path='cache' element={<Cache item={item} />} /> : null
-                    }
-                    {tabs.includes('edit') ?
-                        <Route path='edit' element={<Edit item={item} />} /> : null
-                    }
-                    {tabs.includes('preview') ?
-                        <Route path='preview' element={<Preview item={item} webViewRef={webViewRef} />} /> : null
-                    }
-                    {tabs.includes('web') ?
-                        <Route path='web' element={<Web item={item} webViewRef={webViewRef} />} /> : null
-                    }
-                    {tabs.includes('ask') ?
-                        <Route path='ask' element={<Ask item={item} cId={cId} />} /> : null
-                    }
+	const tabs = useMemo(
+		() => [
+			...(target != 'extension' && item.type != 'link' ? ['preview'] : []),
+			...(target != 'extension' ? ['web'] : []),
+			...(access && access.level >= 3 ? ['edit'] : []),
+			...(!item.fileType && access && access.level >= 3 ? ['cache'] : []),
+			'ask',
+		],
+		[item, access],
+	)
 
-                    <Route path='*' element={<Any tabs={tabs} />} />
-                </Route>
-            </Route>
-        </Routes>
-    )
+	return (
+		<Routes>
+			<Route element={<NotFound item={item} isLoading={isLoading} />}>
+				<Route element={<Layout tabs={tabs} item={item} webViewRef={webViewRef} />}>
+					{tabs.includes('cache') ? <Route path='cache' element={<Cache item={item} />} /> : null}
+					{tabs.includes('edit') ? <Route path='edit' element={<Edit item={item} />} /> : null}
+					{tabs.includes('preview') ? (
+						<Route path='preview' element={<Preview item={item} webViewRef={webViewRef} />} />
+					) : null}
+					{tabs.includes('web') ? <Route path='web' element={<Web item={item} webViewRef={webViewRef} />} /> : null}
+					{tabs.includes('ask') ? <Route path='ask' element={<Ask item={item} cId={cId} />} /> : null}
+
+					<Route path='*' element={<Any tabs={tabs} />} />
+				</Route>
+			</Route>
+		</Routes>
+	)
 }

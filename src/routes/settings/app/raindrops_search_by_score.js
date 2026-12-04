@@ -5,14 +5,15 @@ import { set } from '~data/actions/config'
 
 import { Label, Checkbox } from '~co/common/form'
 
-function SettingsAppRaindropsSearchByScore ({ raindrops_search_by_score, set }){
+function SettingsAppRaindropsSearchByScore({ raindrops_search_by_score, set }) {
 	return (
 		<>
 			<Label>{t.s('defaultCollection-0')}</Label>
 			<div>
-				<Checkbox 
+				<Checkbox
 					checked={raindrops_search_by_score}
-					onChange={()=>set('raindrops_search_by_score', !raindrops_search_by_score)}>
+					onChange={() => set('raindrops_search_by_score', !raindrops_search_by_score)}
+				>
 					{t.s('sortByRelevance')}
 				</Checkbox>
 			</div>
@@ -21,8 +22,8 @@ function SettingsAppRaindropsSearchByScore ({ raindrops_search_by_score, set }){
 }
 
 export default connect(
-	(state)=>({
-		raindrops_search_by_score: state.config.raindrops_search_by_score
+	(state) => ({
+		raindrops_search_by_score: state.config.raindrops_search_by_score,
 	}),
-	{ set }
+	{ set },
 )(SettingsAppRaindropsSearchByScore)

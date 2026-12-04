@@ -10,33 +10,37 @@ import Share from './share'
 import Ask from './ask'
 
 export default function PageMySpaceHeader(params) {
-    const navigate = useNavigate()
-    const { cId, search, fromCid } = params
+	const navigate = useNavigate()
+	const { cId, search, fromCid } = params
 
-    const onSubmit = useCallback(params=>{
-        if ((search||'').trim() != (params.search||'').trim() ||
-            cId != params._id)
-            if (params.search)
-                navigate(`/my/${params._id}/${encodeURIComponent(params.search)}/${(parseInt(cId) ? parseInt(cId) : fromCid)||''}`)
-            else
-                navigate(`/my/${params._id}`)
-    }, [navigate, cId, search, fromCid])
+	const onSubmit = useCallback(
+		(params) => {
+			if ((search || '').trim() != (params.search || '').trim() || cId != params._id)
+				if (params.search)
+					navigate(
+						`/my/${params._id}/${encodeURIComponent(params.search)}/${(parseInt(cId) ? parseInt(cId) : fromCid) || ''}`,
+					)
+				else navigate(`/my/${params._id}`)
+		},
+		[navigate, cId, search, fromCid],
+	)
 
-    const events = useMemo(()=>({ onSubmit }), [onSubmit])
+	const events = useMemo(() => ({ onSubmit }), [onSubmit])
 
-    return (
-        <Header>
-            <Search 
-                autoFocus={target=='extension' && !environment.includes('safari-ios')}
-                spaceId={cId}
-                value={search}
-                events={events} />
+	return (
+		<Header>
+			<Search
+				autoFocus={target == 'extension' && !environment.includes('safari-ios')}
+				spaceId={cId}
+				value={search}
+				events={events}
+			/>
 
-            <Space />
+			<Space />
 
-            <Share {...params} />
-            <Ask {...params} />
-            <Add {...params} />
-        </Header>
-    )
+			<Share {...params} />
+			<Ask {...params} />
+			<Add {...params} />
+		</Header>
+	)
 }

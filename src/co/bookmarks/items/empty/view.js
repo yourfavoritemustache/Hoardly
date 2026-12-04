@@ -9,111 +9,109 @@ import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 
 export default class BookmarksEmptyView extends React.PureComponent {
-    refresh = (e)=>{
-        e.preventDefault()
-        this.props.actions.refresh(this.props.spaceId)
-    }
+	refresh = (e) => {
+		e.preventDefault()
+		this.props.actions.refresh(this.props.spaceId)
+	}
 
-    render() {
-        const { status, spaceId, searchEmpty, compact, collection: { title } } = this.props
-        let content = null
+	render() {
+		const {
+			status,
+			spaceId,
+			searchEmpty,
+			compact,
+			collection: { title },
+		} = this.props
+		let content = null
 
-        if (spaceId == -101) return null
+		if (spaceId == -101) return null
 
-        switch(status.main) {
-            case 'empty':{
-				const _id = parseInt(spaceId)
+		switch (status.main) {
+			case 'empty':
+				{
+					const _id = parseInt(spaceId)
 
-                switch(true) {
-                    //trash
-                    case (_id==-99):
-                        content = (
-                            <div>
-                                <h2>{t.s('trashEmpty')}</h2>
-                            </div>
-                        )
-                    break
+					switch (true) {
+						//trash
+						case _id == -99:
+							content = (
+								<div>
+									<h2>{t.s('trashEmpty')}</h2>
+								</div>
+							)
+							break
 
-                    //search nothing found
-                    case (!searchEmpty):
-                        if (!compact)
-                            content = (
-                                <div>
-                                    <h2>{t.format('nothingFoundIn', title)}</h2>
-                                </div>
-                            )
-                    break
+						//search nothing found
+						case !searchEmpty:
+							if (!compact)
+								content = (
+									<div>
+										<h2>{t.format('nothingFoundIn', title)}</h2>
+									</div>
+								)
+							break
 
-                    //noBookmarks
-                    default:
-                        if (!compact)
-                            content = (
-                                <div>
-                                    <h2>{t.s('noBookmarks')}</h2>
-                                    <p>
-                                        {t.s('noItemsTip')}
-                                    </p>
+						//noBookmarks
+						default:
+							if (!compact)
+								content = (
+									<div>
+										<h2>{t.s('noBookmarks')}</h2>
+										<p>{t.s('noItemsTip')}</p>
 
-                                    {target != 'extension' && (<>
-                                        <br />
-                                        <Button 
-                                            as='a'
-                                            href={config.links.download}
-                                            target='_blank'
-                                            variant='outline'>
-                                            <Icon name='open' size='micro' />
-                                            {t.s('installBrowserExtension')}
-                                        </Button>
-                                    </>)}
+										{target != 'extension' && (
+											<>
+												<br />
+												<Button as='a' href={config.links.download} target='_blank' variant='outline'>
+													<Icon name='open' size='micro' />
+													{t.s('installBrowserExtension')}
+												</Button>
+											</>
+										)}
 
-                                    <br /><br />
+										<br />
+										<br />
 
-                                    <Button
-                                        as={Link}
-                                        to='/settings/import'
-                                        variant='outline'>
-                                        <Icon name='cloud' size='micro' />
-                                        {t.s('importBookmarks')}
-                                    </Button>
-                                </div>
-                            )
-                    break
-                }
-            }break
+										<Button as={Link} to='/settings/import' variant='outline'>
+											<Icon name='cloud' size='micro' />
+											{t.s('importBookmarks')}
+										</Button>
+									</div>
+								)
+							break
+					}
+				}
+				break
 
-            case 'notFound':
-                content = (
-                    <div>                        
-                        <h2>{t.s('removeCollectionSuccess')}</h2>
-                        <p>
-                            {t.s('orNothingFound')}
-                        </p>
+			case 'notFound':
+				content = (
+					<div>
+						<h2>{t.s('removeCollectionSuccess')}</h2>
+						<p>{t.s('orNothingFound')}</p>
 
-                        <br/>
+						<br />
 
-                        <p>
-							<Link to='/my/0'>{t.s('allBookmarks')}</Link>
-                        </p>
-                    </div>
-                )
-                break
-
-            case 'error':
-                content = (
-                    <div>
-						<h2>⚠️ {t.s('error')}</h2>
 						<p>
-							<a href='' onClick={this.refresh}>{t.s('refresh')}</a>
+							<Link to='/my/0'>{t.s('allBookmarks')}</Link>
 						</p>
 					</div>
-                )
-                break
-        }
+				)
+				break
 
-        return (
-            <div className={styles.empty}>
-                {content}
-            </div>
-        )
-    }
+			case 'error':
+				content = (
+					<div>
+						<h2>⚠️ {t.s('error')}</h2>
+						<p>
+							<a href='' onClick={this.refresh}>
+								{t.s('refresh')}
+							</a>
+						</p>
+					</div>
+				)
+				break
+		}
+
+		return <div className={styles.empty}>{content}</div>
+	}
 }

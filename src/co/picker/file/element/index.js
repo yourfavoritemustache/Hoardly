@@ -10,22 +10,21 @@ import withBase from '../base'
 */
 
 function PickerFileElement({ children, onDropFiles }) {
-    const onFileChange = useCallback((e)=>{
-        e.preventDefault()
-        onDropFiles([...e.target.files])
-    }, [onDropFiles])
+	const onFileChange = useCallback(
+		(e) => {
+			e.preventDefault()
+			onDropFiles([...e.target.files])
+		},
+		[onDropFiles],
+	)
 
-    return (
-        <>
-            {children}
+	return (
+		<>
+			{children}
 
-            <input 
-                type='file' 
-                accept='*/*'
-                hidden
-                onChange={onFileChange} />
-        </>
-    )
+			<input type='file' accept='*/*' hidden onChange={onFileChange} />
+		</>
+	)
 }
 
 export default withBase(PickerFileElement)

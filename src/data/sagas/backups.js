@@ -7,17 +7,17 @@ export default function* () {
 }
 
 function* load() {
-    try {
+	try {
 		const { items } = yield call(Api.get, 'backups')
 
 		yield put({
 			type: c.BACKUPS_LOAD_SUCCESS,
-			items
+			items,
 		})
 	} catch (error) {
 		yield put({
 			type: c.BACKUPS_LOAD_ERROR,
-			error
+			error,
 		})
 	}
 }

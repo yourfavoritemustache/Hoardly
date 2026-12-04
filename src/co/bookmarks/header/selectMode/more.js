@@ -10,113 +10,102 @@ import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 
 class BookmarksSelectModeMore extends React.Component {
-    static defaultProps = {
-        selectMode: {}
-    }
+	static defaultProps = {
+		selectMode: {},
+	}
 
-    pin = React.createRef()
-    
-    state = {
-        menu: false
-    }
+	pin = React.createRef()
 
-    onContextMenuClick = ()=>
-        this.setState({menu: true})
+	state = {
+		menu: false,
+	}
 
-    onContextMenuClose = ()=>
-        this.setState({menu: false})
+	onContextMenuClick = () => this.setState({ menu: true })
 
-    onImportantClick = (e)=>{
-        e.preventDefault()
-        this.props.importantSelected(this.props.spaceId, true)
-    }
+	onContextMenuClose = () => this.setState({ menu: false })
 
-    onImportantRemoveClick = (e)=>{
-        e.preventDefault()
-        this.props.importantSelected(this.props.spaceId, false)
-    }
+	onImportantClick = (e) => {
+		e.preventDefault()
+		this.props.importantSelected(this.props.spaceId, true)
+	}
 
-    onScreenshotClick = (e)=>{
-        e.preventDefault()
-        this.props.screenshotSelected(this.props.spaceId)
-    }
+	onImportantRemoveClick = (e) => {
+		e.preventDefault()
+		this.props.importantSelected(this.props.spaceId, false)
+	}
 
-    onRemoveTagsClick = (e)=>{
-        e.preventDefault()
+	onScreenshotClick = (e) => {
+		e.preventDefault()
+		this.props.screenshotSelected(this.props.spaceId)
+	}
 
-        const title = t.s('removeAllTags')
+	onRemoveTagsClick = (e) => {
+		e.preventDefault()
 
-        Confirm(
-            title,
-            {
-                description: t.s('areYouSure'),
-                ok: title,
-                variant: 'warning'
-            }
-        ).then(yes=>{
-            if (yes)
-                this.props.removeTagsSelected(this.props.spaceId)
-        })
-    }
+		const title = t.s('removeAllTags')
 
-    onReparseClick = (e)=>{
-        e.preventDefault()
-        this.props.reparseSelected(this.props.spaceId)
-    }
+		Confirm(title, {
+			description: t.s('areYouSure'),
+			ok: title,
+			variant: 'warning',
+		}).then((yes) => {
+			if (yes) this.props.removeTagsSelected(this.props.spaceId)
+		})
+	}
 
-    render() {
-        const { selectMode: { all, ids } } = this.props
+	onReparseClick = (e) => {
+		e.preventDefault()
+		this.props.reparseSelected(this.props.spaceId)
+	}
 
-        return (
-            <>
-                <Button 
-                    ref={this.pin} 
-                    variant='outline'
-                    disabled={!all && !ids.length}
-                    onClick={this.onContextMenuClick}>
-                    <Icon name='more_horizontal' />
-                </Button>
+	render() {
+		const {
+			selectMode: { all, ids },
+		} = this.props
 
-                {this.state.menu ? (
-                    <Popover pin={this.pin} onClose={this.onContextMenuClose}>
-                        <Menu>
-                            <MenuItem onClick={this.onScreenshotClick}>
-                                <Icon name='web' />
-                                {t.s('clickToMakeScreenshot')}
-                            </MenuItem>
+		return (
+			<>
+				<Button ref={this.pin} variant='outline' disabled={!all && !ids.length} onClick={this.onContextMenuClick}>
+					<Icon name='more_horizontal' />
+				</Button>
 
-                            <MenuItem onClick={this.onReparseClick}>
-                                <Icon name='refresh' />
-                                {t.s('refreshPreview')}
-                            </MenuItem>
+				{this.state.menu ? (
+					<Popover pin={this.pin} onClose={this.onContextMenuClose}>
+						<Menu>
+							<MenuItem onClick={this.onScreenshotClick}>
+								<Icon name='web' />
+								{t.s('clickToMakeScreenshot')}
+							</MenuItem>
 
-                            <MenuSeparator />
+							<MenuItem onClick={this.onReparseClick}>
+								<Icon name='refresh' />
+								{t.s('refreshPreview')}
+							</MenuItem>
 
-                            <MenuItem onClick={this.onImportantClick}>
-                                <Icon name='like_active' />
-                                {t.s('addToFavorites')}
-                            </MenuItem>
+							<MenuSeparator />
 
-                            <MenuItem onClick={this.onImportantRemoveClick}>
-                                <Icon name='like' />
-                                {t.s('removeFromFavorites')}
-                            </MenuItem>
+							<MenuItem onClick={this.onImportantClick}>
+								<Icon name='like_active' />
+								{t.s('addToFavorites')}
+							</MenuItem>
 
-                            <MenuSeparator />
+							<MenuItem onClick={this.onImportantRemoveClick}>
+								<Icon name='like' />
+								{t.s('removeFromFavorites')}
+							</MenuItem>
 
-                            <MenuItem onClick={this.onRemoveTagsClick}>
-                                <Icon name='tag' />
-                                {t.s('removeTags')}
-                            </MenuItem>
-                        </Menu>
-                    </Popover>
-                ) : null}
-            </>
-        )
-    }
+							<MenuSeparator />
+
+							<MenuItem onClick={this.onRemoveTagsClick}>
+								<Icon name='tag' />
+								{t.s('removeTags')}
+							</MenuItem>
+						</Menu>
+					</Popover>
+				) : null}
+			</>
+		)
+	}
 }
 
-export default connect(
-	undefined,
-	actions
-)(BookmarksSelectModeMore)
+export default connect(undefined, actions)(BookmarksSelectModeMore)

@@ -21,11 +21,9 @@ function* failSafe(saga) {
 				yield call(saga)
 				break
 			} catch (e) {
-				if (process.env.NODE_ENV!='production')
-					console.error('saga fail', e)
-			
-				if (typeof e != 'object' ||
-					e instanceof ApiError == false)
+				if (process.env.NODE_ENV != 'production') console.error('saga fail', e)
+
+				if (typeof e != 'object' || e instanceof ApiError == false)
 					if (RAINDROP_ENVIRONMENT != 'browser' || process.env.SENTRY_RELEASE) {
 						require('@sentry/minimal').captureException(e)
 					}
@@ -37,20 +35,9 @@ function* failSafe(saga) {
 }
 
 const root = function* () {
-	yield all([
-		user,
-		config,
-		backups,
-		collections,
-		bookmarks,
-		filters,
-		tags,
-		covers,
-		oauth,
-		_import,
-
-		common
-	].map(failSafe))
+	yield all(
+		[user, config, backups, collections, bookmarks, filters, tags, covers, oauth, _import, common].map(failSafe),
+	)
 }
 
 export default root

@@ -13,86 +13,82 @@ import Header, { Title } from '~co/common/header'
 import { Error } from '~co/overlay/dialog'
 
 export default function PageAccountRecover() {
-    const { token } = useParams()
-    const dispatch = useDispatch()
+	const { token } = useParams()
+	const dispatch = useDispatch()
 
-    const [password, setPassword] = useState('')
-    const status = useSelector(state=>userStatus(state).recover)
-    const error = useSelector(state=>errorReason(state).recover)
-    const [done, setDone] = useState(false)
+	const [password, setPassword] = useState('')
+	const status = useSelector((state) => userStatus(state).recover)
+	const error = useSelector((state) => errorReason(state).recover)
+	const [done, setDone] = useState(false)
 
-    useEffect(()=>{
-        if (error)
-            Error(error)
-    }, [error])
+	useEffect(() => {
+		if (error) Error(error)
+	}, [error])
 
-    const onChangePasswordField = useCallback(e=>
-        setPassword(e.target.value), []
-    )
+	const onChangePasswordField = useCallback((e) => setPassword(e.target.value), [])
 
-    const onSubmit = useCallback(e=>{
-        e.preventDefault()
-        dispatch(recoverPassword({ password, token }, ()=>{
-            setDone(true)
-        }))
-    }, [password, token])
+	const onSubmit = useCallback(
+		(e) => {
+			e.preventDefault()
+			dispatch(
+				recoverPassword({ password, token }, () => {
+					setDone(true)
+				}),
+			)
+		},
+		[password, token],
+	)
 
-    if (done)
-        return (
-            <Layout>
-                <Header data-fancy>
-                    <Title>{t.s('passwordChanged')}</Title>
-                </Header>
+	if (done)
+		return (
+			<Layout>
+				<Header data-fancy>
+					<Title>{t.s('passwordChanged')}</Title>
+				</Header>
 
-                <Button
-                    as={Link}
-                    variant='outline'
-                    data-block
-                    to='/account/login'>
-                    {t.s('signIn')}
-                </Button>
-            </Layout>
-        )
+				<Button as={Link} variant='outline' data-block to='/account/login'>
+					{t.s('signIn')}
+				</Button>
+			</Layout>
+		)
 
-    return (<>
-        <Helmet><title>{t.s('changePassword')}</title></Helmet>
+	return (
+		<>
+			<Helmet>
+				<title>{t.s('changePassword')}</title>
+			</Helmet>
 
-        <form onSubmit={onSubmit}>
-            <Header data-no-shadow>
-                <Title>{t.s('newPassword')}</Title>
-            </Header>
+			<form onSubmit={onSubmit}>
+				<Header data-no-shadow>
+					<Title>{t.s('newPassword')}</Title>
+				</Header>
 
-            <Layout>
-                <Text
-                    autoFocus
-                    type='password'
-                    name='password'
-                    disabled={status=='loading'}
-                    required
-                    value={password}
-                    onChange={onChangePasswordField} />
+				<Layout>
+					<Text
+						autoFocus
+						type='password'
+						name='password'
+						disabled={status == 'loading'}
+						required
+						value={password}
+						onChange={onChangePasswordField}
+					/>
 
-                <Buttons>
-                    {status == 'loading' ? (
-                        <Button variant='flat'>
-                            <Preloader />
-                        </Button>
-                    ) : (
-                        <Button
-                            as='input' 
-                            type='submit'
-                            variant='primary'
-                            value={t.s('changePassword')} />
-                        )}
+					<Buttons>
+						{status == 'loading' ? (
+							<Button variant='flat'>
+								<Preloader />
+							</Button>
+						) : (
+							<Button as='input' type='submit' variant='primary' value={t.s('changePassword')} />
+						)}
 
-                    <Button
-                        as={Link}
-                        variant='outline'
-                        to='/account/login'>
-                        {t.s('cancel')}
-                    </Button>
-                </Buttons>
-            </Layout>
-        </form>
-    </>)
+						<Button as={Link} variant='outline' to='/account/login'>
+							{t.s('cancel')}
+						</Button>
+					</Buttons>
+				</Layout>
+			</form>
+		</>
+	)
 }

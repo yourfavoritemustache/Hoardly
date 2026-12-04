@@ -9,76 +9,61 @@ import View from './view'
 import Contextmenu from './contextmenu'
 
 class TagsItem extends React.PureComponent {
-    static defaultProps = {
-        //item,
-        active:     false
-    }
+	static defaultProps = {
+		//item,
+		active: false,
+	}
 
-    state = {
-        rename: false,
-        menu: false,
-        sharing: false
-    }
+	state = {
+		rename: false,
+		menu: false,
+		sharing: false,
+	}
 
-    handlers = {
-        onRenameClick: ()=>
-            this.setState({ rename: true }),
-        
-        onRenameCancel: ()=>
-            this.setState({ rename: false }),
+	handlers = {
+		onRenameClick: () => this.setState({ rename: true }),
 
-        onRename: (newName, success, fail)=>
-            this.props.oneRename(this.props.item._id, newName, success, fail),
-    
-        onRemoveClick: async()=>{
-            if (await Confirm(t.s('areYouSure'), { variant: 'warning' }))
-                this.props.oneRemove(this.props.item._id)
-        },
-    
-        onContextMenu: (e)=>{
-            e.preventDefault()
-            e.target.focus()
-            this.setState({ menu: true })
-        },
-    
-        onContextMenuClose: ()=>
-            this.setState({ menu: false }),
+		onRenameCancel: () => this.setState({ rename: false }),
 
-        onKeyUp: (e)=>{
-            switch(e.keyCode){
-                case 46: //delete
-                case 8: //backspace
-                    e.preventDefault()
-                    return this.handlers.onRemoveClick()
-    
-                case 13: //enter
-                    e.preventDefault()
-                    return this.handlers.onRenameClick()
-            }
-        }
-    }
+		onRename: (newName, success, fail) => this.props.oneRename(this.props.item._id, newName, success, fail),
 
-    render() {
-        const Component = (this.state.rename ? Rename : View)
+		onRemoveClick: async () => {
+			if (await Confirm(t.s('areYouSure'), { variant: 'warning' })) this.props.oneRemove(this.props.item._id)
+		},
 
-        return (
-            <>
-                <Component 
-                    {...this.props}
-                    {...this.handlers}
-                    focusable={true} />
+		onContextMenu: (e) => {
+			e.preventDefault()
+			e.target.focus()
+			this.setState({ menu: true })
+		},
 
-                {this.state.menu ? (
-                    <Contextmenu 
-                        {...this.props}
-                        {...this.handlers} />
-                ) : null}
-            </>
-        )
-    }
+		onContextMenuClose: () => this.setState({ menu: false }),
+
+		onKeyUp: (e) => {
+			switch (e.keyCode) {
+				case 46: //delete
+				case 8: //backspace
+					e.preventDefault()
+					return this.handlers.onRemoveClick()
+
+				case 13: //enter
+					e.preventDefault()
+					return this.handlers.onRenameClick()
+			}
+		},
+	}
+
+	render() {
+		const Component = this.state.rename ? Rename : View
+
+		return (
+			<>
+				<Component {...this.props} {...this.handlers} focusable={true} />
+
+				{this.state.menu ? <Contextmenu {...this.props} {...this.handlers} /> : null}
+			</>
+		)
+	}
 }
 
-export default connect(
-	undefined,
-	{ oneRename, oneRemove }
-)(TagsItem)
+export default connect(undefined, { oneRename, oneRemove })(TagsItem)

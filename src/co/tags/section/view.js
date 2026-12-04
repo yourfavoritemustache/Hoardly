@@ -9,39 +9,42 @@ import Icon from '~co/common/icon'
 
 let _titles
 function getTitles() {
-    if (!_titles)
-        _titles = {
-            recent: t.s('recent'),
-            collection: t.s('inCollection'),
-            other: _.capitalize(t.s('other'))
-        }
-    return _titles
+	if (!_titles)
+		_titles = {
+			recent: t.s('recent'),
+			collection: t.s('inCollection'),
+			other: _.capitalize(t.s('other')),
+		}
+	return _titles
 }
 
-export default function TagsSectionView({className='', item: { _id, count, hidden }, hideSection, getLink, reorder, ...props}) {
-    return (
-        <Section 
-            {...props}
-            className={s.section+' '+className}>
-            <SectionTitle>{getTitles()[_id] || t.s('tags')} {count ? `(${count})` : ''}</SectionTitle>
-            
-            {props.onContextMenu && (
-                <SectionActions>
-                    {hidden ?
-                        <Button 
-                            variant='outline'
-                            size='small'>
-                            {t.s('show')}
-                        </Button>
-                        :
-                        <Button 
-                            title={t.s('more')}
-                            onClick={props.onContextMenu}>
-                            <Icon name='more_horizontal' />
-                        </Button>
-                    }
-                </SectionActions>
-            )}
-        </Section>
-    )
+export default function TagsSectionView({
+	className = '',
+	item: { _id, count, hidden },
+	hideSection,
+	getLink,
+	reorder,
+	...props
+}) {
+	return (
+		<Section {...props} className={s.section + ' ' + className}>
+			<SectionTitle>
+				{getTitles()[_id] || t.s('tags')} {count ? `(${count})` : ''}
+			</SectionTitle>
+
+			{props.onContextMenu && (
+				<SectionActions>
+					{hidden ? (
+						<Button variant='outline' size='small'>
+							{t.s('show')}
+						</Button>
+					) : (
+						<Button title={t.s('more')} onClick={props.onContextMenu}>
+							<Icon name='more_horizontal' />
+						</Button>
+					)}
+				</SectionActions>
+			)}
+		</Section>
+	)
 }

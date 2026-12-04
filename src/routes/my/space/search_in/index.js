@@ -9,34 +9,33 @@ import { makeCollection } from '~data/selectors/collections'
 import Tabs from '~co/common/tabs'
 
 export default function MyMainSearchIn({ cId, search, fromCid }) {
-    const navigate = useNavigate()
+	const navigate = useNavigate()
 
-    //collection
-    const getCollection = useMemo(makeCollection, [])
-    const collection = useSelector(state=>
-        getCollection(state, parseInt(cId) || fromCid),
-    )
+	//collection
+	const getCollection = useMemo(makeCollection, [])
+	const collection = useSelector((state) => getCollection(state, parseInt(cId) || fromCid))
 
-    //tabs
-    const tabs = useMemo(()=>[
-        {key: 0, title: t.s('searchEverywhere')},
-        {key: collection._id, title: t.format('inCollectionName', collection.title)}
-    ], [collection])
+	//tabs
+	const tabs = useMemo(
+		() => [
+			{ key: 0, title: t.s('searchEverywhere') },
+			{ key: collection._id, title: t.format('inCollectionName', collection.title) },
+		],
+		[collection],
+	)
 
-    const onChange = useCallback(_id=>{
-        navigate(`/my/${_id}/${encodeURIComponent(search)}/${collection._id}`)
-    }, [navigate, search, collection._id])
-    
-    if (!search || !collection._id)
-        return null
+	const onChange = useCallback(
+		(_id) => {
+			navigate(`/my/${_id}/${encodeURIComponent(search)}/${collection._id}`)
+		},
+		[navigate, search, collection._id],
+	)
 
-    return (
-        <div className={s.tabs}>
-            <Tabs
-                selectOnSmallScreen={false}
-                items={tabs}
-                active={parseInt(cId)}
-                onChange={onChange} />
-        </div>
-    )
+	if (!search || !collection._id) return null
+
+	return (
+		<div className={s.tabs}>
+			<Tabs selectOnSmallScreen={false} items={tabs} active={parseInt(cId)} onChange={onChange} />
+		</div>
+	)
 }

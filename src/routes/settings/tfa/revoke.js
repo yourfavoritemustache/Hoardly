@@ -10,61 +10,54 @@ import Modal, { Header } from '~co/overlay/modal'
 import { Error } from '~co/overlay/dialog'
 
 export default function SettingsTfaRevoke() {
-    const dispatch = useDispatch()
-    const { tfa: { enabled } } = useSelector(user)
-    const [confirm, setConfirm] = useState(false)
-    const [code, setCode] = useState('')
+	const dispatch = useDispatch()
+	const {
+		tfa: { enabled },
+	} = useSelector(user)
+	const [confirm, setConfirm] = useState(false)
+	const [code, setCode] = useState('')
 
-    const onSubmit = useCallback(()=>{
-        setConfirm(false)
-        dispatch(tfaRevoke({ code }, ()=>{}, Error))
-    }, [code])
+	const onSubmit = useCallback(() => {
+		setConfirm(false)
+		dispatch(tfaRevoke({ code }, () => {}, Error))
+	}, [code])
 
-    if (!enabled)
-        return null
+	if (!enabled) return null
 
-    return (
-        <Buttons>
-            <Button
-                variant='outline'
-                onClick={()=>setConfirm(true)}>
-                {t.s('disable')}
-            </Button>
+	return (
+		<Buttons>
+			<Button variant='outline' onClick={() => setConfirm(true)}>
+				{t.s('disable')}
+			</Button>
 
-            {confirm ? (
-                <Modal onClose={()=>setConfirm(false)}>
-                    <Header title={t.s('disableTfa')} />
+			{confirm ? (
+				<Modal onClose={() => setConfirm(false)}>
+					<Header title={t.s('disableTfa')} />
 
-                    <form onSubmit={onSubmit}>
-                        <Layout>
-                            <Label>Enter authentication app code or recovery code</Label>
-                            <Text 
-                                autoFocus
-                                required
-                                autoComplete='one-time-code'
-                                type='text'
-                                name='code'
-                                value={code}
-                                onChange={(e)=>setCode(e.target.value)} />
+					<form onSubmit={onSubmit}>
+						<Layout>
+							<Label>Enter authentication app code or recovery code</Label>
+							<Text
+								autoFocus
+								required
+								autoComplete='one-time-code'
+								type='text'
+								name='code'
+								value={code}
+								onChange={(e) => setCode(e.target.value)}
+							/>
 
-                            <Buttons>
-                                <Button 
-                                    as='input'
-                                    type='submit'
-                                    value={t.s('disable')}
-                                    disabled={!code}
-                                    variant='primary' />
-        
-                                <Button
-                                    variant='outline'
-                                    onClick={()=>setConfirm(false)}>
-                                    {t.s('cancel')}
-                                </Button>
-                            </Buttons>
-                        </Layout>
-                    </form>
-                </Modal>
-            ) : null}
-        </Buttons>
-    )
+							<Buttons>
+								<Button as='input' type='submit' value={t.s('disable')} disabled={!code} variant='primary' />
+
+								<Button variant='outline' onClick={() => setConfirm(false)}>
+									{t.s('cancel')}
+								</Button>
+							</Buttons>
+						</Layout>
+					</form>
+				</Modal>
+			) : null}
+		</Buttons>
+	)
 }

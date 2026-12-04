@@ -9,16 +9,16 @@ import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 
 export default function ReaderHighlightsCollapsed({ item: { _id }, tab }) {
-    const dispatch = useDispatch()
-    const highlights = useSelector(state=>getHighlights(state, _id))
-    const onExpandClick = useCallback(()=>dispatch(toggleHighlights()), [])
+	const dispatch = useDispatch()
+	const highlights = useSelector((state) => getHighlights(state, _id))
+	const onExpandClick = useCallback(() => dispatch(toggleHighlights()), [])
 
-    return (<Footer data-no-shadow={tab=='edit'}>
-        <Button 
-            variant='link'
-            onClick={onExpandClick}>
-            <Icon name='highlights' />
-            {t.format('highlightsCount', highlights.length)}
-        </Button>
-    </Footer>)
+	return (
+		<Footer data-no-shadow={tab == 'edit'}>
+			<Button variant='link' onClick={onExpandClick}>
+				<Icon name='highlights' />
+				{t.format('highlightsCount', highlights.length)}
+			</Button>
+		</Footer>
+	)
 }

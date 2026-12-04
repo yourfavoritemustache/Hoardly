@@ -10,44 +10,40 @@ import SuperLink from '~co/common/superLink'
 import TagIcon from './icon'
 
 export default class TagsItemView extends React.Component {
-    render() {
-        const {
-            active,
-            item: { _id, count, isNew, query },
-            showIcon=true, focusable,
-            onRenameClick,
-            oneRename, onRenameCancel, onContextMenuClose, onRemoveClick, onRename, oneRemove, //to ignore
-            ...etc
-        } = this.props
+	render() {
+		const {
+			active,
+			item: { _id, count, isNew, query },
+			showIcon = true,
+			focusable,
+			onRenameClick,
+			oneRename,
+			onRenameCancel,
+			onContextMenuClose,
+			onRemoveClick,
+			onRename,
+			oneRemove, //to ignore
+			...etc
+		} = this.props
 
-        return (
-            <Item
-                onDoubleClick={onRenameClick}
-                {...etc}
-                className={s.item}
-                active={active}>
-                {showIcon && <TagIcon />}
+		return (
+			<Item onDoubleClick={onRenameClick} {...etc} className={s.item} active={active}>
+				{showIcon && <TagIcon />}
 
-                <ItemTitle>{_id}</ItemTitle>
+				<ItemTitle>{_id}</ItemTitle>
 
-                {count ? <ItemInfo>{compact(count)}</ItemInfo> : null}
-                {isNew ? <ItemInfo>{t.s('newTag')}</ItemInfo> : null}
-                <ItemActions>
-                    {etc.onContextMenu && (
-                        <Button 
-                            title={t.s('more')}
-                            onClick={etc.onContextMenu}>
-                            <Icon name='more_horizontal' />
-                        </Button>
-                    )}
-                </ItemActions>
+				{count ? <ItemInfo>{compact(count)}</ItemInfo> : null}
+				{isNew ? <ItemInfo>{t.s('newTag')}</ItemInfo> : null}
+				<ItemActions>
+					{etc.onContextMenu && (
+						<Button title={t.s('more')} onClick={etc.onContextMenu}>
+							<Icon name='more_horizontal' />
+						</Button>
+					)}
+				</ItemActions>
 
-                {focusable && (
-                    <SuperLink 
-                        to={`/my/0/${encodeURIComponent(query.trim())}`}
-                        tabIndex='0'/>
-                )}
-            </Item>
-        )
-    }
+				{focusable && <SuperLink to={`/my/0/${encodeURIComponent(query.trim())}`} tabIndex='0' />}
+			</Item>
+		)
+	}
 }

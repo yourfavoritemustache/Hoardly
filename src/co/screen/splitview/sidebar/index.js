@@ -9,28 +9,20 @@ import Resize from './resize'
 import Backdrop from './backdrop'
 
 function SplitViewSidebar({ theme, children }) {
-    return (
-        <>
-            <aside 
-                className='svSidebar'
-                data-theme={theme.sidebar}>
-                {children}
-                <Resize />
-            </aside>
+	return (
+		<>
+			<aside className='svSidebar' data-theme={theme.sidebar}>
+				{children}
+				<Resize />
+			</aside>
 
-            <Backdrop />
-        </>
-    )
+			<Backdrop />
+		</>
+	)
 }
 
-export default connect(
-    (state)=>({
-        theme: state.local.theme,
-    })
-)(SplitViewSidebar)
+export default connect((state) => ({
+	theme: state.local.theme,
+}))(SplitViewSidebar)
 
-export {
-    Header,
-    Content,
-    Footer,
-}
+export { Header, Content, Footer }

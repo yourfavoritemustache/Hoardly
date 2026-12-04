@@ -3,16 +3,16 @@ import _ from 'lodash-es'
 const colors = {
 	default: '#4990E2',
 
-	'0': '#909090',
-	'1': '#909090',
-	'2': '#909090',
-	'3': '#909090',
-	'4': '#909090',
-	'5': '#909090',
-	'6': '#909090',
-	'7': '#909090',
-	'8': '#909090',
-	'9': '#909090',
+	0: '#909090',
+	1: '#909090',
+	2: '#909090',
+	3: '#909090',
+	4: '#909090',
+	5: '#909090',
+	6: '#909090',
+	7: '#909090',
+	8: '#909090',
+	9: '#909090',
 	'#': '#909090',
 	a: '#F44336',
 	b: '#E91E63',
@@ -39,18 +39,17 @@ const colors = {
 	w: '#EE8D82',
 	x: '#6BB8EB',
 	y: '#BA9988',
-	z: '#009688'
+	z: '#009688',
 }
 
-export const getLetter = (s='')=>{
-	return (s.toString()[0]||'').toString().toLowerCase()
+export const getLetter = (s = '') => {
+	return (s.toString()[0] || '').toString().toLowerCase()
 }
 
-export const getColorForString = _.memoize((str)=>{
+export const getColorForString = _.memoize((str) => {
 	const letter = getLetter(str)
-	var index = 'default';
-	if (typeof colors[letter] != 'undefined')
-		index = letter;
+	var index = 'default'
+	if (typeof colors[letter] != 'undefined') index = letter
 
-	return colors[index];
+	return colors[index]
 })

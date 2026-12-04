@@ -11,80 +11,68 @@ import { Confirm } from '~co/overlay/dialog'
 import Edit from './edit'
 
 class SettingsIntegrationsMy extends React.Component {
-    state = {
-        edit: false
-    }
+	state = {
+		edit: false,
+	}
 
-    componentDidMount() {
-        this.props.myLoad()
-    }
+	componentDidMount() {
+		this.props.myLoad()
+	}
 
-    onEditClick = e=>{
-        e.preventDefault()
-        
-        const _id = e.currentTarget.getAttribute('data-id')
-        this.setState({ edit: _id })
-    }
+	onEditClick = (e) => {
+		e.preventDefault()
 
-    onCancelEdit = ()=>
-        this.setState({ edit: false })
+		const _id = e.currentTarget.getAttribute('data-id')
+		this.setState({ edit: _id })
+	}
 
-    onRemoveClick = async e => {
-        e.preventDefault()
-        e.stopPropagation()
-        const _id = e.currentTarget.getAttribute('data-id')
-        const name = e.currentTarget.getAttribute('data-name')
+	onCancelEdit = () => this.setState({ edit: false })
 
-        if (await Confirm(t.s('areYouSure'), { ok: t.s('remove')+' '+name }))
-            this.props.clientRemove(_id)
-    }
+	onRemoveClick = async (e) => {
+		e.preventDefault()
+		e.stopPropagation()
+		const _id = e.currentTarget.getAttribute('data-id')
+		const name = e.currentTarget.getAttribute('data-name')
 
-    renderClient = ({ _id, name, description, icon })=>(
-        <Item
-            key={_id}
-            as='a'
-            href=''
-            data-id={_id}
-            onClick={this.onEditClick}>
-            {icon && <ItemIcon><img src={icon} /></ItemIcon>}
-            <ItemTitle>{name}</ItemTitle>
-            <ItemInfo>{description}</ItemInfo>
-            <ItemActions>
-                <Button 
-                    data-id={_id}
-                    data-name={name}
-                    title={t.s('removeApp')}
-                    onClick={this.onRemoveClick}>
-                    <Icon name='trash' />
-                </Button>
-            </ItemActions>
-        </Item>
-    )
+		if (await Confirm(t.s('areYouSure'), { ok: t.s('remove') + ' ' + name })) this.props.clientRemove(_id)
+	}
 
-    render() {
-        const { clients } = this.props
-        const { edit } = this.state
+	renderClient = ({ _id, name, description, icon }) => (
+		<Item key={_id} as='a' href='' data-id={_id} onClick={this.onEditClick}>
+			{icon && (
+				<ItemIcon>
+					<img src={icon} />
+				</ItemIcon>
+			)}
+			<ItemTitle>{name}</ItemTitle>
+			<ItemInfo>{description}</ItemInfo>
+			<ItemActions>
+				<Button data-id={_id} data-name={name} title={t.s('removeApp')} onClick={this.onRemoveClick}>
+					<Icon name='trash' />
+				</Button>
+			</ItemActions>
+		</Item>
+	)
 
-        if (!clients.length)
-            return null
+	render() {
+		const { clients } = this.props
+		const { edit } = this.state
 
-        return (
-            <>
-                {clients.map(this.renderClient)}
+		if (!clients.length) return null
 
-                {edit ? (
-                    <Edit 
-                        _id={edit}
-                        onClose={this.onCancelEdit} />
-                ) : null}
-            </>
-        )
-    }
+		return (
+			<>
+				{clients.map(this.renderClient)}
+
+				{edit ? <Edit _id={edit} onClose={this.onCancelEdit} /> : null}
+			</>
+		)
+	}
 }
 
 export default connect(
-    state => ({
-        clients: getMyClients(state)
-    }),
-    { myLoad, clientRemove }
+	(state) => ({
+		clients: getMyClients(state),
+	}),
+	{ myLoad, clientRemove },
 )(SettingsIntegrationsMy)

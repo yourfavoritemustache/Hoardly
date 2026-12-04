@@ -1,2 +1,1 @@
-export const getConnectionsClients = ({ oauth })=>
-    oauth.connections.clients
+export const getConnectionsClients = ({ oauth }) => oauth.connections.clients

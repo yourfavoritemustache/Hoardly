@@ -8,19 +8,19 @@ import App from './app'
 import User from './user'
 
 export default function SettingsSidebar() {
-    return (
-        <Sidebar>
-            <Header />
+	return (
+		<Sidebar>
+			<Header />
 
-            <Content className={s.content}>
-                <User />
-                <br />
+			<Content className={s.content}>
+				<User />
+				<br />
 
-                <Pages />
-                <br />
-                
-                <App />
-            </Content>
-        </Sidebar>
-    )
+				<Pages />
+				<br />
+
+				<App />
+			</Content>
+		</Sidebar>
+	)
 }

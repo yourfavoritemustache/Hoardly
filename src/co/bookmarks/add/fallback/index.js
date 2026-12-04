@@ -7,22 +7,22 @@ import Link from './link'
 import File from './file'
 
 function BookmarksAdd(props) {
-    return (
-        <ButtonsGroup>
-            <Link {...props} />
-            
-            <More variant='primary'>
-                <Menu>
-                    <File {...props} />
-                </Menu>
-            </More>
-        </ButtonsGroup>
-    )
+	return (
+		<ButtonsGroup>
+			<Link {...props} />
+
+			<More variant='primary'>
+				<Menu>
+					<File {...props} />
+				</Menu>
+			</More>
+		</ButtonsGroup>
+	)
 }
 
 BookmarksAdd.propTypes = {
-    spaceId:    PropTypes.any,
-    onEdit:     PropTypes.func
+	spaceId: PropTypes.any,
+	onEdit: PropTypes.func,
 }
 
 export default BookmarksAdd

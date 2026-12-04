@@ -8,61 +8,53 @@ import Icon from '~co/common/icon'
 import TagsPicker from '~co/picker/tags'
 
 class BookmarksHeaderSelectMode extends React.Component {
-    static defaultProps = {
-        selectMode: {}
-    }
+	static defaultProps = {
+		selectMode: {},
+	}
 
-    state = {
-        show: false,
-        tags: []
-    }
+	state = {
+		show: false,
+		tags: [],
+	}
 
-    onClick = ()=>
-        this.setState({ show: true })
+	onClick = () => this.setState({ show: true })
 
-    onClose = () =>
-        this.setState({ show: false })
+	onClose = () => this.setState({ show: false })
 
-    onChange = tags =>
-        this.setState({ tags })
+	onChange = (tags) => this.setState({ tags })
 
-    onSubmit = () => {
-        if (this.state.tags.length)
-            this.props.appendTagsSelected(this.props.selectMode.spaceId, this.state.tags)
-        
-        this.onClose()
-    }
+	onSubmit = () => {
+		if (this.state.tags.length) this.props.appendTagsSelected(this.props.selectMode.spaceId, this.state.tags)
 
-    render() {
-        const { selectMode: { spaceId, all, ids } } = this.props
-        const { tags, show } = this.state
+		this.onClose()
+	}
 
-        return (
-            <>
-                <Button 
-                    variant='outline'
-                    title={t.s('addTags')}
-                    disabled={!all && !ids.length}
-                    onClick={this.onClick}>
-                    <Icon name='tag' />
-                    
-                    <span className='hide-on-small-body'>{t.s('addTags')}</span>
-                </Button>
+	render() {
+		const {
+			selectMode: { spaceId, all, ids },
+		} = this.props
+		const { tags, show } = this.state
 
-                {show && (
-                    <TagsPicker 
-                        value={tags}
-                        spaceId={spaceId}
-                        onChange={this.onChange}
-                        onSubmit={this.onSubmit}
-                        onClose={this.onClose} />
-                )}
-            </>
-        )
-    }
+		return (
+			<>
+				<Button variant='outline' title={t.s('addTags')} disabled={!all && !ids.length} onClick={this.onClick}>
+					<Icon name='tag' />
+
+					<span className='hide-on-small-body'>{t.s('addTags')}</span>
+				</Button>
+
+				{show && (
+					<TagsPicker
+						value={tags}
+						spaceId={spaceId}
+						onChange={this.onChange}
+						onSubmit={this.onSubmit}
+						onClose={this.onClose}
+					/>
+				)}
+			</>
+		)
+	}
 }
 
-export default connect(
-	undefined,
-	{ appendTagsSelected }
-)(BookmarksHeaderSelectMode)
+export default connect(undefined, { appendTagsSelected })(BookmarksHeaderSelectMode)

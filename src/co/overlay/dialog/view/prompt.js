@@ -6,63 +6,44 @@ import Button from '~co/common/button'
 import { Layout, Text } from '~co/common/form'
 
 export default class DialogPromptView extends React.PureComponent {
-    state = {
-        value: (this.props.value||'') + ''
-    }
+	state = {
+		value: (this.props.value || '') + '',
+	}
 
-    onFieldChange = e =>
-        this.setState({ value: e.target.value })
+	onFieldChange = (e) => this.setState({ value: e.target.value })
 
-    onSubmit = e => {
-        e.preventDefault()
-        e.stopPropagation()
-        this.props.sendResult(this.props.id, this.state.value)
-    }
+	onSubmit = (e) => {
+		e.preventDefault()
+		e.stopPropagation()
+		this.props.sendResult(this.props.id, this.state.value)
+	}
 
-    onCancel = () => {
-        this.props.sendResult(this.props.id, '')
-    }
+	onCancel = () => {
+		this.props.sendResult(this.props.id, '')
+	}
 
-    render() {
-        const { message, ok, cancel, description } = this.props
-        const { value } = this.state
+	render() {
+		const { message, ok, cancel, description } = this.props
+		const { value } = this.state
 
-        return (
-            <Modal 
-                className={s.prompt}
-                important={true}
-                onClose={this.onCancel}>
-                <Header 
-                    title={message}
-                    data-no-shadow />
-    
-                <form onSubmit={this.onSubmit}>
-                    <Layout>
-                        {description ? <div className={s.description}>{description}</div> : null}
+		return (
+			<Modal className={s.prompt} important={true} onClose={this.onCancel}>
+				<Header title={message} data-no-shadow />
 
-                        <Text 
-                            autoFocus
-                            selectAll
-                            autoSize
-                            value={value}
-                            onChange={this.onFieldChange} />
+				<form onSubmit={this.onSubmit}>
+					<Layout>
+						{description ? <div className={s.description}>{description}</div> : null}
 
-                        <Button 
-                            data-block
-                            as='input'
-                            type='submit'
-                            variant='primary'
-                            value={ok || 'OK'} />
+						<Text autoFocus selectAll autoSize value={value} onChange={this.onFieldChange} />
 
-                        <Button 
-                            data-block
-                            variant='outline'
-                            onClick={this.onCancel}>
-                            {cancel || t.s('cancel')}
-                        </Button>
-                    </Layout>
-                </form>
-            </Modal>
-        )
-    }
+						<Button data-block as='input' type='submit' variant='primary' value={ok || 'OK'} />
+
+						<Button data-block variant='outline' onClick={this.onCancel}>
+							{cancel || t.s('cancel')}
+						</Button>
+					</Layout>
+				</form>
+			</Modal>
+		)
+	}
 }

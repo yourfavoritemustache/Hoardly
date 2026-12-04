@@ -6,25 +6,25 @@ export const blankSpace = Immutable({
 	lastAction: null,
 	version: '',
 	status: {
-		main: 		'idle', //idle/empty/loading/error/loaded/notFound,
-		nextPage: 	'idle', //idle/noMore/loading/error
+		main: 'idle', //idle/empty/loading/error/loaded/notFound,
+		nextPage: 'idle', //idle/noMore/loading/error
 	},
 	query: {
-		search: 	'',
-		sort: 		'sort',
-		page: 		0
+		search: '',
+		sort: 'sort',
+		page: 0,
 	},
 	sorts: {
-		'score':		{ enabled: false },
-		'-created':		{ enabled: true },
-		'created':		{ enabled: true },
-		'title':		{ enabled: true },
-		'-title':		{ enabled: true },
-		'domain':		{ enabled: true },
-		'-domain':		{ enabled: true },
-		'sort':			{ enabled: true },
+		score: { enabled: false },
+		'-created': { enabled: true },
+		created: { enabled: true },
+		title: { enabled: true },
+		'-title': { enabled: true },
+		domain: { enabled: true },
+		'-domain': { enabled: true },
+		sort: { enabled: true },
 	},
 	ids: emptyArray,
 	highlight: emptyObject, //{_id: { title, excerpt, note, body }}
-	count: 0
+	count: 0,
 })

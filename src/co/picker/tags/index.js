@@ -7,48 +7,41 @@ import Button from '~co/common/button'
 import Field from '~co/tags/field'
 
 export default class PicketTagsModal extends React.Component {
-    static defaultProps = {
-        //...same as ../field
-        onSubmit: undefined,
-        onClose: undefined
-    }
+	static defaultProps = {
+		//...same as ../field
+		onSubmit: undefined,
+		onClose: undefined,
+	}
 
-    onSubmit = e => {
-        e.preventDefault()
-        e.stopPropagation()
-        this.props.onSubmit && this.props.onSubmit()
-    }
+	onSubmit = (e) => {
+		e.preventDefault()
+		e.stopPropagation()
+		this.props.onSubmit && this.props.onSubmit()
+	}
 
-    render() {
-        const { onSubmit, onClose, ...etc } = this.props
+	render() {
+		const { onSubmit, onClose, ...etc } = this.props
 
-        return (
-            <Modal 
-                as='form'
-                onSubmit={this.onSubmit}
-                onClose={onClose}>
-                <Header 
-                    title={t.s('addTags')}
-                    data-no-shadow>
-                    <Button 
-                        as='input'
-                        type='submit'
-                        disabled={!etc.value.length}
-                        variant='primary'
-                        value={etc.value.length ? `${t.s('add')} ${etc.value.length} ${t.s('tags').toLowerCase()}` : t.s('addTags')} />
-                </Header>
+		return (
+			<Modal as='form' onSubmit={this.onSubmit} onClose={onClose}>
+				<Header title={t.s('addTags')} data-no-shadow>
+					<Button
+						as='input'
+						type='submit'
+						disabled={!etc.value.length}
+						variant='primary'
+						value={etc.value.length ? `${t.s('add')} ${etc.value.length} ${t.s('tags').toLowerCase()}` : t.s('addTags')}
+					/>
+				</Header>
 
-                <Content>
-                    <Layout>
-                        <div className={s.field}>
-                            <Field 
-                                autoFocus={true}
-                                placeholder=''
-                                {...etc} />
-                        </div>
-                    </Layout>
-                </Content>
-            </Modal>
-        )
-    }
+				<Content>
+					<Layout>
+						<div className={s.field}>
+							<Field autoFocus={true} placeholder='' {...etc} />
+						</div>
+					</Layout>
+				</Content>
+			</Modal>
+		)
+	}
 }

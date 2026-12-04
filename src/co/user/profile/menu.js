@@ -11,68 +11,68 @@ import Popover, { Menu, MenuItem, MenuSeparator } from '~co/overlay/popover'
 import Icon from '~co/common/icon'
 
 function UserProfileMenu({
-    pin,
-    onClose,
+	pin,
+	onClose,
 
-    logout
+	logout,
 }) {
-    const location = useLocation()
+	const location = useLocation()
 
-    return (
-        <Popover pin={pin} onClose={onClose}>
-            <Menu>
-                <MenuItem to={`/settings?back=${encodeURIComponent(location.pathname + location.search)}`}>
-                    <Icon name='settings' />
-                    {t.s('settings')}
-                </MenuItem>
+	return (
+		<Popover pin={pin} onClose={onClose}>
+			<Menu>
+				<MenuItem to={`/settings?back=${encodeURIComponent(location.pathname + location.search)}`}>
+					<Icon name='settings' />
+					{t.s('settings')}
+				</MenuItem>
 
-                <MenuSeparator />
+				<MenuSeparator />
 
-                {target != 'extension' && (
-                    <MenuItem href={config.links.download} target='_blank'>
-                        <Icon name='extension' />
-                        {t.s('browserExtension')}
-                    </MenuItem>
-                )}
+				{target != 'extension' && (
+					<MenuItem href={config.links.download} target='_blank'>
+						<Icon name='extension' />
+						{t.s('browserExtension')}
+					</MenuItem>
+				)}
 
-                {!environment.includes('safari') && (
-                    <MenuItem href={config.links.download} target='_blank'>
-                        <Icon name='install' />
-                        {t.s('downloadApp')}
-                    </MenuItem>
-                )}
+				{!environment.includes('safari') && (
+					<MenuItem href={config.links.download} target='_blank'>
+						<Icon name='install' />
+						{t.s('downloadApp')}
+					</MenuItem>
+				)}
 
-                <MenuSeparator />
+				<MenuSeparator />
 
-                <MenuItem href={config.links.help.index} target='_blank'>
-                    <Icon name='help' />
-                    {t.s('helpAndSupport')}
-                </MenuItem>
+				<MenuItem href={config.links.help.index} target='_blank'>
+					<Icon name='help' />
+					{t.s('helpAndSupport')}
+				</MenuItem>
 
-                <MenuItem href={config.links.blog} target='_blank'>
-                    <Icon name='history' />
-                    {t.s('blog')}
-                </MenuItem>
+				<MenuItem href={config.links.blog} target='_blank'>
+					<Icon name='history' />
+					{t.s('blog')}
+				</MenuItem>
 
-                <MenuItem href={config.links.help.changelog} target='_blank'>
-                    <Icon name='calendar' />
-                    {t.s('whatsNew')}?
-                </MenuItem>
+				<MenuItem href={config.links.help.changelog} target='_blank'>
+					<Icon name='calendar' />
+					{t.s('whatsNew')}?
+				</MenuItem>
 
-                <MenuSeparator />
+				<MenuSeparator />
 
-                <MenuItem onClick={logout}>
-                    <Icon name='exit' />
-                    {t.s('logOut')}
-                </MenuItem>
-            </Menu>
-        </Popover>
-    )
+				<MenuItem onClick={logout}>
+					<Icon name='exit' />
+					{t.s('logOut')}
+				</MenuItem>
+			</Menu>
+		</Popover>
+	)
 }
 
 export default connect(
-	(state)=>({
-        user: user(state)
+	(state) => ({
+		user: user(state),
 	}),
-	{ logout }
+	{ logout },
 )(UserProfileMenu)

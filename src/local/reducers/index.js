@@ -3,11 +3,11 @@ import localStorage from '~modules/localStorage'
 import app from './app'
 import pause from './pause'
 
-const reducer = (state = initialState, action)=>{
-	const _app = app(state,action)
+const reducer = (state = initialState, action) => {
+	const _app = app(state, action)
 	if (_app) state = _app
 
-	const _pause = pause(state,action)
+	const _pause = pause(state, action)
 	if (_pause) state = _pause
 
 	switch (action.type) {
@@ -19,15 +19,14 @@ const reducer = (state = initialState, action)=>{
 let initialTheme = {
 	app: 'day',
 	sidebar: 'day',
-	auto: true
+	auto: true,
 }
 
 //speed initial load by geting theme from localstorage
-try{
+try {
 	const theme = JSON.parse(localStorage.getItem('_theme'))
-	if (theme.app)
-		initialTheme = theme
-} catch(e){}
+	if (theme.app) initialTheme = theme
+} catch (e) {}
 
 const initialState = Immutable({
 	theme: initialTheme,
@@ -35,9 +34,9 @@ const initialState = Immutable({
 	collectionsSearchResults: true,
 	pause: '',
 	highlightsExpanded: true,
-	visitedSpace: { cId: 0, search:'' },
+	visitedSpace: { cId: 0, search: '' },
 })
 
 export default {
-	local: reducer
+	local: reducer,
 }

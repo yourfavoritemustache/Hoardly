@@ -4,17 +4,13 @@ import { makeCollection } from '~data/selectors/collections'
 import View from './view'
 
 class CollectionSharingTitle extends React.Component {
-    render() {
-        return <View 
-            {...this.props} />
-    }
+	render() {
+		return <View {...this.props} />
+	}
 }
 
-export default connect(
-    () => {
-        const getCollection = makeCollection()
-    
-        return (state, { _id })=>
-            getCollection(state, _id)
-    }
-)(CollectionSharingTitle)
+export default connect(() => {
+	const getCollection = makeCollection()
+
+	return (state, { _id }) => getCollection(state, _id)
+})(CollectionSharingTitle)

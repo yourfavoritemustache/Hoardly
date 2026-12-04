@@ -7,20 +7,20 @@ import File from '../fallback/file'
 import Highlights from './highlights'
 
 function BookmarksAddMore(props) {
-    return (
-        <More variant='primary'>
-            <Menu>
-                <Tabs {...props} />
-                <File {...props} />
-                <Highlights {...props} />
-            </Menu>
-        </More>
-    )
+	return (
+		<More variant='primary'>
+			<Menu>
+				<Tabs {...props} />
+				<File {...props} />
+				<Highlights {...props} />
+			</Menu>
+		</More>
+	)
 }
 
 BookmarksAddMore.propTypes = {
-    spaceId:    PropTypes.any,
-    onEdit:     PropTypes.func
+	spaceId: PropTypes.any,
+	onEdit: PropTypes.func,
 }
 
 export default BookmarksAddMore

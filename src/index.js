@@ -43,15 +43,15 @@ render(
 			</ServiceWorker>
 		</Document>
 	</Sentry>,
-	
-	document.getElementById('react')
+
+	document.getElementById('react'),
 )
 
 //load lazy scripts (ignored in firefox extension, prohibited)
 if (!(target == 'extension' && environment.includes('firefox')))
-	window.onload = ()=>
-		window.requestAnimationFrame(()=>{
-			for(const script of document.querySelectorAll('.lazy-script')){
+	window.onload = () =>
+		window.requestAnimationFrame(() => {
+			for (const script of document.querySelectorAll('.lazy-script')) {
 				script.async = true
 				script.src = script.getAttribute('data-src')
 			}

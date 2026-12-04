@@ -8,13 +8,13 @@ import { Label } from '~co/common/form'
 
 class SettingsAppTheme extends React.PureComponent {
 	themes = [
-		['day', {app: 'day', sidebar: 'day'}],
-		['night', {app: 'night', sidebar: 'night'}],
-		['midnight', {app: 'day', sidebar: 'night'}],
-		['sunset', {app: 'sunset', sidebar: 'sunset'}]
+		['day', { app: 'day', sidebar: 'day' }],
+		['night', { app: 'night', sidebar: 'night' }],
+		['midnight', { app: 'day', sidebar: 'night' }],
+		['sunset', { app: 'sunset', sidebar: 'sunset' }],
 	]
 
-	onThemeClick = e=>{
+	onThemeClick = (e) => {
 		e.preventDefault()
 
 		this.props.setTheme(this.themes[parseInt(e.currentTarget.getAttribute('data-index'))][1])
@@ -28,7 +28,7 @@ class SettingsAppTheme extends React.PureComponent {
 				<Label>{t.s('interfaceStyle')}</Label>
 				<div>
 					<div className={s.selector}>
-						{this.themes.map(([key, item], index)=>
+						{this.themes.map(([key, item], index) => (
 							<a
 								key={key}
 								className={s.theme}
@@ -36,24 +36,21 @@ class SettingsAppTheme extends React.PureComponent {
 								data-index={index}
 								tabIndex='0'
 								href=''
-								onClick={this.onThemeClick}>
-								<div 
-									data-theme={item.sidebar}
-									className={s.sidebar}>
-									――――
-									――
-									―――
+								onClick={this.onThemeClick}
+							>
+								<div data-theme={item.sidebar} className={s.sidebar}>
+									―――― ―― ―――
 								</div>
 
-								<div 
-									data-theme={item.app}
-									className={s.main}>
-									<span /><span />
-									<span /><span />
+								<div data-theme={item.app} className={s.main}>
+									<span />
+									<span />
+									<span />
+									<span />
 									<span />
 								</div>
 							</a>
-						)}
+						))}
 					</div>
 				</div>
 			</>
@@ -62,8 +59,8 @@ class SettingsAppTheme extends React.PureComponent {
 }
 
 export default connect(
-	(state)=>({
-		theme: state.local.theme
+	(state) => ({
+		theme: state.local.theme,
 	}),
-	{ setTheme }
+	{ setTheme },
 )(SettingsAppTheme)

@@ -11,49 +11,50 @@ import Profile from './profile'
 import Upgrade from './upgrade'
 
 export default function PageMySidebar() {
-    const { cId, search } = useParams()
+	const { cId, search } = useParams()
 
-    const onCreateNewCollectionClick = useCallback(e=>{
-        e.preventDefault()
-        
-        window.dispatchEvent(
-            new CustomEvent('create-new-collection', {
-                detail: {
-                    asChild: e.shiftKey ? true : false
-                }
-            })
-        )
-    }, [])
+	const onCreateNewCollectionClick = useCallback((e) => {
+		e.preventDefault()
 
-    let activeId = parseInt(cId)
-    if (activeId=='0' && search)
-        activeId = search
+		window.dispatchEvent(
+			new CustomEvent('create-new-collection', {
+				detail: {
+					asChild: e.shiftKey ? true : false,
+				},
+			}),
+		)
+	}, [])
 
-    return (
-        <Sidebar>
-            <Header>
-                <Profile />
+	let activeId = parseInt(cId)
+	if (activeId == '0' && search) activeId = search
 
-                <Button 
-                    title={`${t.s('createNewCollection')}\nShift+click: ${t.s('createSubFolder').toLowerCase()}`}
-                    onClick={onCreateNewCollectionClick}>
-                    <Icon name='add' />
-                </Button>
-            </Header>
+	return (
+		<Sidebar>
+			<Header>
+				<Profile />
 
-            <Content>
-                <FiltersTags activeId={activeId}>
-                    {(customRows, customRowRenderer)=>
-                        <Collections
-                            activeId={activeId}
+				<Button
+					title={`${t.s('createNewCollection')}\nShift+click: ${t.s('createSubFolder').toLowerCase()}`}
+					onClick={onCreateNewCollectionClick}
+				>
+					<Icon name='add' />
+				</Button>
+			</Header>
 
-                            customRows={customRows}
-                            customRowRenderer={customRowRenderer} />
-                    }
-                </FiltersTags>
-            </Content>
+			<Content>
+				<FiltersTags activeId={activeId}>
+					{(customRows, customRowRenderer) => (
+						<Collections
+							activeId={activeId}
 
-            <Upgrade />
-        </Sidebar>
-    )
+							customRows={customRows}
+							customRowRenderer={customRowRenderer}
+						/>
+					)}
+				</FiltersTags>
+			</Content>
+
+			<Upgrade />
+		</Sidebar>
+	)
 }

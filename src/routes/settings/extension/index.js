@@ -9,26 +9,30 @@ import BrowserExtensionMode from './browser_extension_mode'
 import Hotkeys from './hotkeys'
 import Permissions from './permissions'
 
-export default ({ hideHeader=false })=>{
+export default ({ hideHeader = false }) => {
 	return (
 		<>
-            {!hideHeader && <Header data-fancy><Title>{t.s('browserExtension')}</Title></Header>}
+			{!hideHeader && (
+				<Header data-fancy>
+					<Title>{t.s('browserExtension')}</Title>
+				</Header>
+			)}
 
-            <Layout>
-                <BrowserExtensionMode />
-                
-                <Separator />
+			<Layout>
+				<BrowserExtensionMode />
 
-                <Add />
+				<Separator />
 
-                <Separator />
+				<Add />
 
-                <Permissions />
+				<Separator />
 
-                <Separator />
+				<Permissions />
 
-                <Hotkeys />
-            </Layout>
-        </>
+				<Separator />
+
+				<Hotkeys />
+			</Layout>
+		</>
 	)
 }

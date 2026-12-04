@@ -8,13 +8,5 @@ import recent from './recent'
 import highlights from './highlights'
 
 export default function* () {
-	yield all([
-		space(),
-		single(),
-		draft(),
-		selectMode(),
-		html(),
-		recent(),
-		highlights()
-	])
+	yield all([space(), single(), draft(), selectMode(), html(), recent(), highlights()])
 }

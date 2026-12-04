@@ -7,12 +7,5 @@ import sharing from './sharing'
 import selectMode from './selectMode'
 
 export default function* () {
-	yield all([
-		items(),
-		groups(),
-		single(),
-		drafts(),
-		sharing(),
-		selectMode()
-	])
+	yield all([items(), groups(), single(), drafts(), sharing(), selectMode()])
 }

@@ -6,95 +6,83 @@ import Modal, { Header, Content } from '~co/overlay/modal'
 import Preloader from '~co/common/preloader'
 
 const defaultState = {
-    done: [],
-    failed: [],
-    uploading: false
+	done: [],
+	failed: [],
+	uploading: false,
 }
 
 export default class PickerSourceBaseProgress extends React.Component {
-    static defaultProps = {
-        items: [],
-        getName: undefined,
-        process: undefined, //async
-        onDone: undefined,
-        onCancel: undefined
-    }
+	static defaultProps = {
+		items: [],
+		getName: undefined,
+		process: undefined, //async
+		onDone: undefined,
+		onCancel: undefined,
+	}
 
-    state = {...defaultState}
+	state = { ...defaultState }
 
-    componentDidMount() {
-        this.upload()
-    }
+	componentDidMount() {
+		this.upload()
+	}
 
-    componentDidUpdate(prev) {
-        if (prev.items != this.props.items)
-            this.upload()
-    }
+	componentDidUpdate(prev) {
+		if (prev.items != this.props.items) this.upload()
+	}
 
-    upload = async()=>{
-        if (!this.props.items.length)
-            return
+	upload = async () => {
+		if (!this.props.items.length) return
 
-        this.setState({ ...defaultState, uploading: true })
+		this.setState({ ...defaultState, uploading: true })
 
-        for(const i in this.props.items)
-            await this.uploadSingle(this.props.items[i])
+		for (const i in this.props.items) await this.uploadSingle(this.props.items[i])
 
-        if (!this.state.failed.length){
-            if (typeof this.props.onDone == 'function')
-                this.props.onDone()
-                
-            this.cancel()
-        }
-        else
-            this.setState({ uploading: false })
-    }
+		if (!this.state.failed.length) {
+			if (typeof this.props.onDone == 'function') this.props.onDone()
 
-    uploadSingle = (item)=>
-        new Promise(res=>{
-            this.props.process(item)
-                .then(()=>{
-                    this.setState({ done: [...this.state.done, this.props.getName(item)] }, res)
-                })
-                .catch(e=>{
-                    this.setState({ failed: [...this.state.failed, { name: this.props.getName(item), message: e.message }] }, res)
-                })
-        })
+			this.cancel()
+		} else this.setState({ uploading: false })
+	}
 
-    cancel = ()=>{
-        this.setState(defaultState)
-        this.props.onCancel()
-    }
+	uploadSingle = (item) =>
+		new Promise((res) => {
+			this.props
+				.process(item)
+				.then(() => {
+					this.setState({ done: [...this.state.done, this.props.getName(item)] }, res)
+				})
+				.catch((e) => {
+					this.setState({ failed: [...this.state.failed, { name: this.props.getName(item), message: e.message }] }, res)
+				})
+		})
 
-    render() {
-        const { failed, uploading, done } = this.state
-        const { items } = this.props
+	cancel = () => {
+		this.setState(defaultState)
+		this.props.onCancel()
+	}
 
-        if (!uploading && !failed.length)
-            return null
+	render() {
+		const { failed, uploading, done } = this.state
+		const { items } = this.props
 
-        return (
-            <Modal 
-                closable={failed.length}
-                onClose={this.cancel}>
-                <Header 
-                    title={t.s('uploadProgress')}
-                    data-no-shadow>
-                    {uploading ? <Preloader /> : null}
-                </Header>
+		if (!uploading && !failed.length) return null
 
-                <Content data-indent>
-                    <div className={s.title}>
-                        {t.format('uploadProgressCount', done.length, items.length)}
-                    </div>
+		return (
+			<Modal closable={failed.length} onClose={this.cancel}>
+				<Header title={t.s('uploadProgress')} data-no-shadow>
+					{uploading ? <Preloader /> : null}
+				</Header>
 
-                    {failed.map(({name, message})=>
-                        <div key={name} className={s.failed}>
-                            <b>{name}</b> &mdash; {message||t.s('fileUploadUnable')}
-                        </div>
-                    )}
-                </Content>
-            </Modal>
-        )
-    }
+				<Content data-indent>
+					<div className={s.title}>{t.format('uploadProgressCount', done.length, items.length)}</div>
+
+					{failed.map(({ name, message }) => (
+						<div key={name} className={s.failed}>
+							<b>{name}</b> &mdash; {message || t.s('fileUploadUnable')}
+						</div>
+					))}
+				</Content>
+			</Modal>
+		)
+	}
 }

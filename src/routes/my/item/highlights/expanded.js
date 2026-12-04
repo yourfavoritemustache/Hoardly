@@ -14,45 +14,37 @@ import CopyButton from '~co/highlights/copy-button'
 import ExportButton from '~co/highlights/export-button'
 
 export default function ReaderHighlightsExpanded({ item: { _id }, webViewRef }) {
-    const dispatch = useDispatch()
-    const highlights = useSelector(state=>getHighlights(state, _id))
-    const onCollapseClick = useCallback(()=>dispatch(toggleHighlights()), [])
+	const dispatch = useDispatch()
+	const highlights = useSelector((state) => getHighlights(state, _id))
+	const onCollapseClick = useCallback(() => dispatch(toggleHighlights()), [])
 
-    return (
-        <div className={s.wrap}>
-            <Header 
-                data-fancy
-                data-no-shadow>
-                <Title>{t.format('highlightsCount', highlights.length)}</Title>
-                
-                <Space />
+	return (
+		<div className={s.wrap}>
+			<Header data-fancy data-no-shadow>
+				<Title>{t.format('highlightsCount', highlights.length)}</Title>
 
-                <Button 
-                    target='_blank'
-                    href={links.help.highlights.index}
-                    variant='link'
-                    title={t.s('addHighlights')}>
-                    <Icon name='add' />
-                </Button>
+				<Space />
 
-                <CopyButton _id={_id}>
-                    <Icon name='duplicates' />
-                </CopyButton>
+				<Button target='_blank' href={links.help.highlights.index} variant='link' title={t.s('addHighlights')}>
+					<Icon name='add' />
+				</Button>
 
-                <ExportButton _id={_id}>
-                    <Icon name='download' />
-                </ExportButton>
+				<CopyButton _id={_id}>
+					<Icon name='duplicates' />
+				</CopyButton>
 
-                <Button onClick={onCollapseClick}>
-                    <Icon name='close' />
-                </Button>
-            </Header>
+				<ExportButton _id={_id}>
+					<Icon name='download' />
+				</ExportButton>
 
-            <div className={s.items}>
-                <Highlights 
-                    _id={_id}
-                    webViewRef={webViewRef} />
-            </div>
-        </div>
-    )
+				<Button onClick={onCollapseClick}>
+					<Icon name='close' />
+				</Button>
+			</Header>
+
+			<div className={s.items}>
+				<Highlights _id={_id} webViewRef={webViewRef} />
+			</div>
+		</div>
+	)
 }

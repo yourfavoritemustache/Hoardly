@@ -10,64 +10,70 @@ import TagsSection from '~co/tags/section'
 import Tag from '~co/tags/item'
 
 export default function MySidebarFiltersTags({ children, activeId }) {
-    const dispatch = useDispatch()
+	const dispatch = useDispatch()
 
-    //load
-    useEffect(()=>{dispatch(load('global'))}, [])
+	//load
+	useEffect(() => {
+		dispatch(load('global'))
+	}, [])
 
-    //data
-    const { tags_hide, filters_hide } = useSelector(state=>state.config)
-    const tags = useSelector(state=>getTags(state, 'global'))
-    const filters = useSelector(state=>getQuickFilters(state, 'global'))
+	//data
+	const { tags_hide, filters_hide } = useSelector((state) => state.config)
+	const tags = useSelector((state) => getTags(state, 'global'))
+	const filters = useSelector((state) => getQuickFilters(state, 'global'))
 
-    const data = useMemo(()=>[
-        ...(filters.length ? [
-            { _id: 'filters', hidden: filters_hide },
-            ...(!filters_hide ? filters.map(filter=>({ ...filter, type: 'filter' })) : [])
-        ] : []),
+	const data = useMemo(
+		() => [
+			...(filters.length
+				? [
+						{ _id: 'filters', hidden: filters_hide },
+						...(!filters_hide ? filters.map((filter) => ({ ...filter, type: 'filter' })) : []),
+					]
+				: []),
 
-        ...(tags.length ? [
-            { _id: 'tags', hidden: tags_hide, count: tags.length },
-            ...(!tags_hide ? tags.map(tag=>({ ...tag, type: 'tag' })) : [])
-        ] : [])
-    ], [filters, filters_hide, tags, tags_hide])
+			...(tags.length
+				? [
+						{ _id: 'tags', hidden: tags_hide, count: tags.length },
+						...(!tags_hide ? tags.map((tag) => ({ ...tag, type: 'tag' })) : []),
+					]
+				: []),
+		],
+		[filters, filters_hide, tags, tags_hide],
+	)
 
-    //item render
-    const rowRenderer = useCallback((row={})=>{
-        let Component
-        let active = false
+	//item render
+	const rowRenderer = useCallback(
+		(row = {}) => {
+			let Component
+			let active = false
 
-        switch(row.type || row._id) {
-            case 'filters': 
-                Component = FiltersSection
-                break
+			switch (row.type || row._id) {
+				case 'filters':
+					Component = FiltersSection
+					break
 
-            case 'filter':
-                Component = Filter
-                active = activeId == (row.query||'').trim()
-                break
+				case 'filter':
+					Component = Filter
+					active = activeId == (row.query || '').trim()
+					break
 
-            case 'tags':
-                Component = TagsSection
-                break
+				case 'tags':
+					Component = TagsSection
+					break
 
-            case 'tag':
-                Component = Tag
-                active = activeId == ('#'+row._id)
-                break
+				case 'tag':
+					Component = Tag
+					active = activeId == '#' + row._id
+					break
 
-            default: return false
-        }
+				default:
+					return false
+			}
 
-        return (
-            <Component 
-                item={row}
-                active={active} />
-        )
-    }, [activeId])
+			return <Component item={row} active={active} />
+		},
+		[activeId],
+	)
 
-    return children(
-        data,
-        rowRenderer
-    )
+	return children(data, rowRenderer)
 }

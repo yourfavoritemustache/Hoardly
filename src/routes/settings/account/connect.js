@@ -14,64 +14,62 @@ import Icon from '~co/common/icon'
 import Alert from '~co/common/alert'
 
 function ConnectionError() {
-    const { search } = useLocation()
-    const { connect_error='' } = Object.fromEntries(new URLSearchParams(search))||{}
+	const { search } = useLocation()
+	const { connect_error = '' } = Object.fromEntries(new URLSearchParams(search)) || {}
 
-    if (!connect_error) return null
+	if (!connect_error) return null
 
-    let content
+	let content
 
-    switch(connect_error) {
-        case 'conflict':
-            content = <span>{t.s('connectConflict')}</span>;
-            break
+	switch (connect_error) {
+		case 'conflict':
+			content = <span>{t.s('connectConflict')}</span>
+			break
 
-        default: 
-            content = connect_error;
-            break
-    }
+		default:
+			content = connect_error
+			break
+	}
 
-    return (
-        <Alert variant='danger'>
-            {content}
-        </Alert>
-    )
+	return <Alert variant='danger'>{content}</Alert>
 }
 
 export default function SettingsProfileConnect() {
-    const { pathname } = useLocation()
-    const user = useSelector(state=>getUser(state))
+	const { pathname } = useLocation()
+	const user = useSelector((state) => getUser(state))
 
-    return (
-        <>
-            <Label>{t.s('signInSocial')}</Label>
-            
-            {target == 'web' ? (
-                <div>
-                    <ConnectionError />
+	return (
+		<>
+			<Label>{t.s('signInSocial')}</Label>
 
-                    {['google', 'apple'].map(key=>{
-                        const enabled = user[key] && user[key].enabled
+			{target == 'web' ? (
+				<div>
+					<ConnectionError />
 
-                        return (
-                            <Checkbox 
-                                key={key}
-                                checked={enabled}
-                                onChange={()=>window.location=`${API_ENDPOINT_URL}user/connect/${key}/${enabled ? 'revoke' : ''}`}
-                                className={enabled ? s.enabled : s.default}>
-                                <Icon 
-                                    name={key}
-                                    className={s.icon+' '+s[key]} />
-                                {_.capitalize(key)}
-                            </Checkbox>
-                        )
-                    })}
-                </div>
-            ) : (
-                <Alert variant='warning'>
-                    {t.s('openWebAppSocial')} <a href={`${config.links.app.index}${pathname}`} target='_blank'>{t.s('openInBrowser')}</a>
-                </Alert>
-            )}
-        </>
-    )
+					{['google', 'apple'].map((key) => {
+						const enabled = user[key] && user[key].enabled
+
+						return (
+							<Checkbox
+								key={key}
+								checked={enabled}
+								onChange={() => (window.location = `${API_ENDPOINT_URL}user/connect/${key}/${enabled ? 'revoke' : ''}`)}
+								className={enabled ? s.enabled : s.default}
+							>
+								<Icon name={key} className={s.icon + ' ' + s[key]} />
+								{_.capitalize(key)}
+							</Checkbox>
+						)
+					})}
+				</div>
+			) : (
+				<Alert variant='warning'>
+					{t.s('openWebAppSocial')}{' '}
+					<a href={`${config.links.app.index}${pathname}`} target='_blank'>
+						{t.s('openInBrowser')}
+					</a>
+				</Alert>
+			)}
+		</>
+	)
 }

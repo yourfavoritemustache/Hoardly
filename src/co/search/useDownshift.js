@@ -1,70 +1,72 @@
 import { useCallback, useMemo } from 'react'
 import { useCombobox } from 'downshift'
 
-const itemToString = item => item && item.query
+const itemToString = (item) => item && item.query
 
 export default function useDownshift({ filter, applyFilter, suggestions, recent }) {
-    const haveItems = (suggestions.length ? true : false)
+	const haveItems = suggestions.length ? true : false
 
-    const stateReducer = useCallback((state, { type, changes }) => {
-        const incompleteToken = (changes.inputValue||'').endsWith('#') || (changes.inputValue||'').endsWith(':')
-    
-        switch (type) {
-            case useCombobox.stateChangeTypes.InputChange:
-                return {
-                    ...changes,
-                    isOpen: changes.inputValue && haveItems,
-                    highlightedIndex: 0
-                }
-    
-            //select item
-            case useCombobox.stateChangeTypes.InputKeyDownEnter:
-            case useCombobox.stateChangeTypes.ItemClick:
-                return {
-                    ...changes,
-                    isOpen: changes.inputValue && incompleteToken,
-                    highlightedIndex: incompleteToken ? 0 : state.highlightedIndex,
-                    inputValue: '',
-                }
+	const stateReducer = useCallback(
+		(state, { type, changes }) => {
+			const incompleteToken = (changes.inputValue || '').endsWith('#') || (changes.inputValue || '').endsWith(':')
 
-            case useCombobox.stateChangeTypes.ControlledPropUpdatedSelectedItem:
-            case useCombobox.stateChangeTypes.InputKeyDownArrowDown:
-            case useCombobox.stateChangeTypes.InputKeyDownArrowUp:
-                return {
-                    ...changes,
-                    isOpen: !haveItems ? false : changes.isOpen
-                }
+			switch (type) {
+				case useCombobox.stateChangeTypes.InputChange:
+					return {
+						...changes,
+						isOpen: changes.inputValue && haveItems,
+						highlightedIndex: 0,
+					}
 
-            default:
-                return changes
-        }
-    }, [haveItems])
+				//select item
+				case useCombobox.stateChangeTypes.InputKeyDownEnter:
+				case useCombobox.stateChangeTypes.ItemClick:
+					return {
+						...changes,
+						isOpen: changes.inputValue && incompleteToken,
+						highlightedIndex: incompleteToken ? 0 : state.highlightedIndex,
+						inputValue: '',
+					}
 
-    const onStateChange = useCallback(({type, selectedItem})=>{
-        switch(type) {
-            //select item
-            case useCombobox.stateChangeTypes.InputKeyDownEnter:
-            case useCombobox.stateChangeTypes.ItemClick:{
-                if (!selectedItem) return
+				case useCombobox.stateChangeTypes.ControlledPropUpdatedSelectedItem:
+				case useCombobox.stateChangeTypes.InputKeyDownArrowDown:
+				case useCombobox.stateChangeTypes.InputKeyDownArrowUp:
+					return {
+						...changes,
+						isOpen: !haveItems ? false : changes.isOpen,
+					}
 
-                //usual token
-                const token = itemToString(selectedItem)
-                if (token)
-                    applyFilter(token)
+				default:
+					return changes
+			}
+		},
+		[haveItems],
+	)
 
-                break
-            }
-        }
-    })
+	const onStateChange = useCallback(({ type, selectedItem }) => {
+		switch (type) {
+			//select item
+			case useCombobox.stateChangeTypes.InputKeyDownEnter:
+			case useCombobox.stateChangeTypes.ItemClick: {
+				if (!selectedItem) return
 
-    const items = useMemo(()=>[...suggestions, ...recent], [suggestions, recent])
+				//usual token
+				const token = itemToString(selectedItem)
+				if (token) applyFilter(token)
 
-    return useCombobox({
-        items,
-        itemToString,
-        inputValue: filter,
-        selectedItem: null,
-        stateReducer,
-        onStateChange
-    })
+				break
+			}
+		}
+	})
+
+	const items = useMemo(() => [...suggestions, ...recent], [suggestions, recent])
+
+	return useCombobox({
+		items,
+		itemToString,
+		inputValue: filter,
+		selectedItem: null,
+		stateReducer,
+		onStateChange,
+	})
 }

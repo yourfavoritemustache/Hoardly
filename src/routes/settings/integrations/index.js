@@ -10,11 +10,15 @@ import Connections from './connections'
 import Ready from './ready'
 import Dev from './dev'
 
-export default (props)=>(
+export default (props) => (
 	<>
-		<Helmet><title>{t.s('integrations')}</title></Helmet>
-		<Header data-fancy><Title>{t.s('integrations')}</Title></Header>
-		
+		<Helmet>
+			<title>{t.s('integrations')}</title>
+		</Helmet>
+		<Header data-fancy>
+			<Title>{t.s('integrations')}</Title>
+		</Header>
+
 		<Layout type='grid'>
 			<Ready {...props} />
 

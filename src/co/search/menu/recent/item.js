@@ -5,25 +5,21 @@ import Icon from '~co/common/icon'
 import { ShortDate } from '~modules/format/date'
 
 function RecentItem({ item: { query, date }, forwardedRef, ...etc }) {
-    return (
-        <Item 
-            ref={forwardedRef}
-            {...etc}>
-            <ItemIcon className={s.icon}>
-                <Icon name='search' />
-            </ItemIcon>
+	return (
+		<Item ref={forwardedRef} {...etc}>
+			<ItemIcon className={s.icon}>
+				<Icon name='search' />
+			</ItemIcon>
 
-            <ItemTitle>
-                {query}
-            </ItemTitle>
+			<ItemTitle>{query}</ItemTitle>
 
-            <ItemInfo>
-                <ShortDate date={date} />
-            </ItemInfo>
-        </Item>
-    )
+			<ItemInfo>
+				<ShortDate date={date} />
+			</ItemInfo>
+		</Item>
+	)
 }
 
 export default forwardRef((props, ref) => {
-    return <RecentItem {...props} forwardedRef={ref} />
+	return <RecentItem {...props} forwardedRef={ref} />
 })

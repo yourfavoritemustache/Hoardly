@@ -18,12 +18,16 @@ import BrokenLevel from './broken_level'
 import NestedViewLegacy from './nested_view_legacy'
 import Ai from './ai'
 
-export default ()=>{
+export default () => {
 	return (
 		<>
-			<Helmet><title>{t.s('appSettings')}</title></Helmet>
-			<Header data-fancy><Title>{t.s('app')}</Title></Header>
-			
+			<Helmet>
+				<title>{t.s('appSettings')}</title>
+			</Helmet>
+			<Header data-fancy>
+				<Title>{t.s('app')}</Title>
+			</Header>
+
 			<Layout type='grid'>
 				<Lang />
 				<Theme />
@@ -35,12 +39,12 @@ export default ()=>{
 				<RaindropsButtons />
 				<RaindropsSearchByScore />
 				<Separator />
-						
+
 				<TagsSort />
 				<BrokenLevel />
 				<NestedViewLegacy />
 				<Separator />
-				
+
 				<Ai />
 			</Layout>
 		</>

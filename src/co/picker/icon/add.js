@@ -6,14 +6,11 @@ import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 
 export default function PickerIconAdd(props) {
-    return (
-        <Button 
-            as='label'
-            variant='link'
-            title={t.s('uploadFile')}>
-            <PickerFile {...props}>
-                <Icon name='add' />
-            </PickerFile>
-        </Button>
-    )
+	return (
+		<Button as='label' variant='link' title={t.s('uploadFile')}>
+			<PickerFile {...props}>
+				<Icon name='add' />
+			</PickerFile>
+		</Button>
+	)
 }

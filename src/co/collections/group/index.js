@@ -5,100 +5,84 @@ import Contextmenu from './contextmenu'
 import { Alert, Confirm, Prompt, Error } from '~co/overlay/dialog'
 
 export default class CollectionsGroup extends React.PureComponent {
-    static defaultProps = {
-        //...item,
-        active:     false,
-        events:     {}, //same as ...items/index
-        actions:    {} //redux collections
-    }
+	static defaultProps = {
+		//...item,
+		active: false,
+		events: {}, //same as ...items/index
+		actions: {}, //redux collections
+	}
 
-    state = {
-        rename: false,
-        menu: false
-    }
+	state = {
+		rename: false,
+		menu: false,
+	}
 
-    handlers = {
-        onClick: ()=>{
-            if (this.props.events.onGroupClick)
-                return this.props.events.onGroupClick(this.props)
-                
-            this.handlers.onToggleClick()
-        },
+	handlers = {
+		onClick: () => {
+			if (this.props.events.onGroupClick) return this.props.events.onGroupClick(this.props)
 
-        onCreateNewCollectionClick: (e)=>{
-            e.preventDefault()
-            e.stopPropagation()
-            this.props.actions.addBlank(this.props._id)
-        },
+			this.handlers.onToggleClick()
+		},
 
-        onCreateNewGroupClick: async()=>{
-            const title = await Prompt(t.s('enterTitle'))
-            if (title)
-                this.props.actions.groupCreate(title)
-        },
+		onCreateNewCollectionClick: (e) => {
+			e.preventDefault()
+			e.stopPropagation()
+			this.props.actions.addBlank(this.props._id)
+		},
 
-        onSelectAll: ()=>
-            this.props.actions.selectAll(this.props._id),
+		onCreateNewGroupClick: async () => {
+			const title = await Prompt(t.s('enterTitle'))
+			if (title) this.props.actions.groupCreate(title)
+		},
 
-        onRenameClick: async()=>{
-            const title = await Prompt(t.s('enterTitle'), this.props.title)
+		onSelectAll: () => this.props.actions.selectAll(this.props._id),
 
-            if (title)
-                this.props.actions.groupRename(this.props._id, title)
-        },
+		onRenameClick: async () => {
+			const title = await Prompt(t.s('enterTitle'), this.props.title)
 
-        onToggleClick: ()=>{
-            this.props.actions.groupToggle(this.props._id)
-        },
+			if (title) this.props.actions.groupRename(this.props._id, title)
+		},
 
-        onRemoveClick: ()=>{
-            this.props.actions.groupRemove(this.props._id, undefined, ()=>{
-                Alert(t.s('removeGroupError'), { variant: 'error' })
-            })
-        },
+		onToggleClick: () => {
+			this.props.actions.groupToggle(this.props._id)
+		},
 
-        onCollapseAllClick: ()=>{
-            this.props.actions.toggle()
-        },
+		onRemoveClick: () => {
+			this.props.actions.groupRemove(this.props._id, undefined, () => {
+				Alert(t.s('removeGroupError'), { variant: 'error' })
+			})
+		},
 
-        onSortAllByTitleClick: async()=>{
-            if (await Confirm(t.s('areYouSure'), { variant: 'warning' }))
-                this.props.actions.reorder('title')
-        },
+		onCollapseAllClick: () => {
+			this.props.actions.toggle()
+		},
 
-        onCleanClick: async()=>{
-            if (await Confirm(t.s('areYouSure'), { variant: 'warning' }))
-                this.props.actions.clean(
-                    count=>
-                        Alert(`${count} ${t.s('removeCollectionSuccess').toLowerCase()}`),
-                    Error
-                )
-        },
-    
-        onContextMenu: (e)=>{
-            e.preventDefault()
-            e.stopPropagation()
-            e.target.focus()
-            this.setState({ menu: true })
-        },
-    
-        onContextMenuClose: ()=>
-            this.setState({ menu: false }),
-    }
+		onSortAllByTitleClick: async () => {
+			if (await Confirm(t.s('areYouSure'), { variant: 'warning' })) this.props.actions.reorder('title')
+		},
 
-    render() {
-        return (
-            <>
-                <View 
-                    {...this.props}
-                    {...this.handlers} />
+		onCleanClick: async () => {
+			if (await Confirm(t.s('areYouSure'), { variant: 'warning' }))
+				this.props.actions.clean((count) => Alert(`${count} ${t.s('removeCollectionSuccess').toLowerCase()}`), Error)
+		},
 
-                {this.state.menu ? (
-                    <Contextmenu 
-                        {...this.props}
-                        {...this.handlers} />
-                ) : null}
-            </>
-        )
-    }
+		onContextMenu: (e) => {
+			e.preventDefault()
+			e.stopPropagation()
+			e.target.focus()
+			this.setState({ menu: true })
+		},
+
+		onContextMenuClose: () => this.setState({ menu: false }),
+	}
+
+	render() {
+		return (
+			<>
+				<View {...this.props} {...this.handlers} />
+
+				{this.state.menu ? <Contextmenu {...this.props} {...this.handlers} /> : null}
+			</>
+		)
+	}
 }

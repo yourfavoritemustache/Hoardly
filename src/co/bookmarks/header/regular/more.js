@@ -11,98 +11,90 @@ import Popover, { Menu, MenuItem } from '~co/overlay/popover'
 import ChangeIcon from '~co/collections/changeIcon'
 
 class BookmarksHeaderMore extends React.Component {
-    static defaultProps = {
-        spaceId: 0,
-        collection: {}
-    }
+	static defaultProps = {
+		spaceId: 0,
+		collection: {},
+	}
 
-    pin = React.createRef()
+	pin = React.createRef()
 
-    state = {
-        menu: false,
-        icon: false
-    }
+	state = {
+		menu: false,
+		icon: false,
+	}
 
-    onContextMenuClick = (e)=>{
-        e.preventDefault()
-        this.setState({ menu: !this.state.menu })
-    }
+	onContextMenuClick = (e) => {
+		e.preventDefault()
+		this.setState({ menu: !this.state.menu })
+	}
 
-    onContextMenuClose = ()=>
-        this.setState({ menu: false })
+	onContextMenuClose = () => this.setState({ menu: false })
 
-    onIconClick = ()=>
-        this.setState({ icon: true })
+	onIconClick = () => this.setState({ icon: true })
 
-    onIconClose = ()=>
-        this.setState({ icon: false })
+	onIconClose = () => this.setState({ icon: false })
 
-    onRenameClick = async()=>{
-        const newname = await Prompt(t.s('rename'), this.props.collection.title)
-        if (newname)
-            this.props.oneUpdate(this.props.collection._id, { title: newname })
-    }
+	onRenameClick = async () => {
+		const newname = await Prompt(t.s('rename'), this.props.collection.title)
+		if (newname) this.props.oneUpdate(this.props.collection._id, { title: newname })
+	}
 
-    onRemoveClick = async()=>{
-        if (await Confirm(t.s('areYouSure'), {
-            variant: 'warning',
-            description: this.props.collection._id != -99 ? t.s('collectionDeleteConfirm') : '',
-            ok: this.props.collection._id != -99 ? (t.s('remove')+' '+this.props.collection.title) : t.s('emptyTrash')
-        }))
-            this.props.oneRemove(this.props.collection._id)
-    }
+	onRemoveClick = async () => {
+		if (
+			await Confirm(t.s('areYouSure'), {
+				variant: 'warning',
+				description: this.props.collection._id != -99 ? t.s('collectionDeleteConfirm') : '',
+				ok: this.props.collection._id != -99 ? t.s('remove') + ' ' + this.props.collection.title : t.s('emptyTrash'),
+			})
+		)
+			this.props.oneRemove(this.props.collection._id)
+	}
 
-    render() {
-        const { menu, icon } = this.state
-        const { collection: { _id, access }, isSearching } = this.props
+	render() {
+		const { menu, icon } = this.state
+		const {
+			collection: { _id, access },
+			isSearching,
+		} = this.props
 
-        if (isSearching || _id <=0 || !access || access.level < 3) return null
+		if (isSearching || _id <= 0 || !access || access.level < 3) return null
 
-        return (
-            <>
-                <Button 
-                    ref={this.pin}
-                    title={t.s('more')}
-                    onMouseDown={this.onContextMenuClick}>
-                    <Icon name='more_horizontal' />
-                </Button>
+		return (
+			<>
+				<Button ref={this.pin} title={t.s('more')} onMouseDown={this.onContextMenuClick}>
+					<Icon name='more_horizontal' />
+				</Button>
 
-                {menu && (
-                    <Popover 
-                        pin={this.pin} 
-                        onClose={this.onContextMenuClose}>
-                        <Menu>
-                            <MenuItem onClick={this.onRenameClick}>
-                                <Icon name='edit' />
-                                {t.s('rename')}
-                            </MenuItem>
+				{menu && (
+					<Popover pin={this.pin} onClose={this.onContextMenuClose}>
+						<Menu>
+							<MenuItem onClick={this.onRenameClick}>
+								<Icon name='edit' />
+								{t.s('rename')}
+							</MenuItem>
 
-                            <MenuItem onClick={this.onIconClick}>
-                                <Icon name='image' />
-                                {t.s('changeIcon')}
-                            </MenuItem>
+							<MenuItem onClick={this.onIconClick}>
+								<Icon name='image' />
+								{t.s('changeIcon')}
+							</MenuItem>
 
-                            <MenuItem onClick={this.onRemoveClick}>
-                                <Icon name='trash' />
-                                {t.s('removeCollection')}
-                            </MenuItem>
-                        </Menu>
-                    </Popover>
-                )}
+							<MenuItem onClick={this.onRemoveClick}>
+								<Icon name='trash' />
+								{t.s('removeCollection')}
+							</MenuItem>
+						</Menu>
+					</Popover>
+				)}
 
-                {icon ? (
-                    <ChangeIcon
-                        _id={_id}
-                        onClose={this.onIconClose} />
-                ) : null}
-            </>
-        )
-    }
+				{icon ? <ChangeIcon _id={_id} onClose={this.onIconClose} /> : null}
+			</>
+		)
+	}
 }
 
 export default connect(
-	(state, { spaceId })=>({
-        isSearching: !getSearchEmpty(state, spaceId)
-    }),
-	{ oneUpdate, oneRemove }
+	(state, { spaceId }) => ({
+		isSearching: !getSearchEmpty(state, spaceId),
+	}),
+	{ oneUpdate, oneRemove },
 )(BookmarksHeaderMore)

@@ -15,38 +15,37 @@ import Working from './working'
 import Cancel from './cancel'
 
 class BookmarksSelectMode extends React.Component {
-    render() {
-        if (this.props.selectMode.working)
-            return <Working {...this.props} />
+	render() {
+		if (this.props.selectMode.working) return <Working {...this.props} />
 
-        return (
-            <Header data-solid>
-                <Checkbox {...this.props} />
-                <TitleWrap><Title {...this.props} /></TitleWrap>
+		return (
+			<Header data-solid>
+				<Checkbox {...this.props} />
+				<TitleWrap>
+					<Title {...this.props} />
+				</TitleWrap>
 
-                <Space />
+				<Space />
 
-                <Move {...this.props} />
-                <AddTags {...this.props} />
-                <Remove {...this.props} />
-                <Export variant='outline' {...this.props} />
-                <Open {...this.props} />
-                <More {...this.props} />
-                
-                <Space />
+				<Move {...this.props} />
+				<AddTags {...this.props} />
+				<Remove {...this.props} />
+				<Export variant='outline' {...this.props} />
+				<Open {...this.props} />
+				<More {...this.props} />
 
-                <Cancel {...this.props} />
-            </Header>
-        )
-    }
+				<Space />
+
+				<Cancel {...this.props} />
+			</Header>
+		)
+	}
 }
 
-export default connect(
-	() => {
-        const getSelectMode = makeSelectMode()
-    
-        return (state, { spaceId })=>({
-            selectMode: getSelectMode(state, spaceId)
-        })
-    }
-)(BookmarksSelectMode)
+export default connect(() => {
+	const getSelectMode = makeSelectMode()
+
+	return (state, { spaceId }) => ({
+		selectMode: getSelectMode(state, spaceId),
+	})
+})(BookmarksSelectMode)

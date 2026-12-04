@@ -1,13 +1,24 @@
 import { call, put, takeEvery } from 'redux-saga/effects'
 import Api from '../../modules/api'
 import {
-	SHARING_LOAD_REQ, SHARING_LOAD_SUCCESS, SHARING_LOAD_ERROR,
-	SHARING_UPDATE_USER_REQ, SHARING_UPDATE_USER_SUCCESS, SHARING_UPDATE_USER_ERROR,
-	SHARING_REMOVE_USER_REQ, SHARING_REMOVE_USER_SUCCESS, SHARING_REMOVE_USER_ERROR,
-	SHARING_UNSHARE_REQ, SHARING_UNSHARE_SUCCESS, SHARING_UNSHARE_ERROR,
-	SHARING_SEND_INVITES_REQ, SHARING_SEND_INVITES_SUCCESS, SHARING_SEND_INVITES_ERROR,
-	SHARING_JOIN, 
-	COLLECTION_DRAFT_LOAD_REQ, COLLECTIONS_REFRESH_REQ
+	SHARING_LOAD_REQ,
+	SHARING_LOAD_SUCCESS,
+	SHARING_LOAD_ERROR,
+	SHARING_UPDATE_USER_REQ,
+	SHARING_UPDATE_USER_SUCCESS,
+	SHARING_UPDATE_USER_ERROR,
+	SHARING_REMOVE_USER_REQ,
+	SHARING_REMOVE_USER_SUCCESS,
+	SHARING_REMOVE_USER_ERROR,
+	SHARING_UNSHARE_REQ,
+	SHARING_UNSHARE_SUCCESS,
+	SHARING_UNSHARE_ERROR,
+	SHARING_SEND_INVITES_REQ,
+	SHARING_SEND_INVITES_SUCCESS,
+	SHARING_SEND_INVITES_ERROR,
+	SHARING_JOIN,
+	COLLECTION_DRAFT_LOAD_REQ,
+	COLLECTIONS_REFRESH_REQ,
 } from '../../constants/collections'
 
 //Requests
@@ -22,138 +33,138 @@ export default function* () {
 	yield takeEvery(SHARING_JOIN, join)
 }
 
-function* load({ collectionId=0, ignore=false }) {
-	if ((ignore)||(collectionId<=0))
-		return;
+function* load({ collectionId = 0, ignore = false }) {
+	if (ignore || collectionId <= 0) return
 
-	try{
-		const { items=[] } = yield call(Api.get, `collection/${collectionId}/sharing`)
+	try {
+		const { items = [] } = yield call(Api.get, `collection/${collectionId}/sharing`)
 
 		yield put({
 			type: SHARING_LOAD_SUCCESS,
 			collectionId,
-			items
-		});
+			items,
+		})
 	} catch (error) {
 		yield put({
 			type: SHARING_LOAD_ERROR,
 			collectionId,
-			error
-		});
+			error,
+		})
 	}
 }
 
-function* draftLoad({ _id=0 }) {
+function* draftLoad({ _id = 0 }) {
 	yield put({ type: SHARING_LOAD_REQ, collectionId: _id })
 }
 
-function* sendInvites({ collectionId=0, ignore=false, role, onSuccess, onFail }) {
-	if ((ignore)||(collectionId<=0))
-		return;
+function* sendInvites({ collectionId = 0, ignore = false, role, onSuccess, onFail }) {
+	if (ignore || collectionId <= 0) return
 
-	try{
+	try {
 		const res = yield call(Api.post, `collection/${collectionId}/sharing`, {
-			role
+			role,
 		})
 
-		if (typeof onSuccess == 'function')
-			onSuccess(res.link)
+		if (typeof onSuccess == 'function') onSuccess(res.link)
 
 		yield put({
 			type: SHARING_SEND_INVITES_SUCCESS,
-			collectionId
+			collectionId,
 		})
 	} catch (error) {
-		if (typeof onFail == 'function')
-			onFail(error)
+		if (typeof onFail == 'function') onFail(error)
 
 		yield put({
 			type: SHARING_SEND_INVITES_ERROR,
 			collectionId,
-			error
+			error,
 		})
 	}
 }
 
-function* updateUser({ collectionId=0, ignore=false, userId, set={} }) {
+function* updateUser({ collectionId = 0, ignore = false, userId, set = {} }) {
 	if (ignore) return
 
-	try{
+	try {
 		yield call(Api.put, `collection/${collectionId}/sharing/${userId}`, set)
 
 		yield put({
 			type: SHARING_UPDATE_USER_SUCCESS,
-			collectionId, userId, set
+			collectionId,
+			userId,
+			set,
 		})
 
 		//Reload list
 		yield put({
 			type: SHARING_LOAD_REQ,
-			collectionId
+			collectionId,
 		})
 	} catch (error) {
 		yield put({
 			type: SHARING_UPDATE_USER_ERROR,
-			collectionId, userId, set,
-			error
+			collectionId,
+			userId,
+			set,
+			error,
 		})
 	}
 }
 
-function* removeUser({ collectionId=0, ignore=false, userId }) {
+function* removeUser({ collectionId = 0, ignore = false, userId }) {
 	if (ignore) return
 
-	try{
+	try {
 		yield call(Api.del, `collection/${collectionId}/sharing/${userId}`)
 
 		yield put({
 			type: SHARING_REMOVE_USER_SUCCESS,
-			collectionId, userId
+			collectionId,
+			userId,
 		})
 
 		//Reload list
 		yield put({
 			type: SHARING_LOAD_REQ,
-			collectionId
+			collectionId,
 		})
 	} catch (error) {
 		yield put({
 			type: SHARING_REMOVE_USER_ERROR,
-			collectionId, userId,
-			error
+			collectionId,
+			userId,
+			error,
 		})
 	}
 }
 
-function* unshare({ collectionId=0, ignore=false }) {
-	if ((ignore)||(collectionId<=0))
-		return;
+function* unshare({ collectionId = 0, ignore = false }) {
+	if (ignore || collectionId <= 0) return
 
-	try{
+	try {
 		yield call(Api.del, `collection/${collectionId}/sharing`)
 
 		yield put({
 			type: SHARING_UNSHARE_SUCCESS,
-			collectionId
-		});
+			collectionId,
+		})
 	} catch (error) {
 		yield put({
 			type: SHARING_UNSHARE_ERROR,
 			collectionId,
-			error
-		});
+			error,
+		})
 	}
 }
 
-function* join({ token, ignore=false, onSuccess, onFail }) {
-	if (ignore)
-		return;
+function* join({ token, ignore = false, onSuccess, onFail }) {
+	if (ignore) return
 
-	try{
+	try {
 		const { cId } = yield call(Api.get, `collaborators/join?token=${token}`)
 
 		yield put({
-			type: COLLECTIONS_REFRESH_REQ
+			type: COLLECTIONS_REFRESH_REQ,
 		})
 
 		onSuccess(cId)

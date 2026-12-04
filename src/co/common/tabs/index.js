@@ -7,39 +7,40 @@ import Icon from '~co/common/icon'
 
 export default class Tabs extends React.PureComponent {
 	static defaultProps = {
-		items: [],		//{ hidden:false, key:'', title:'', icon:'' }
+		items: [], //{ hidden:false, key:'', title:'', icon:'' }
 		active: null,
-		selectOnSmallScreen: true
+		selectOnSmallScreen: true,
 	}
 
-	onItemClick = e => {
+	onItemClick = (e) => {
 		e.preventDefault()
 		this.props.onChange(e.target.getAttribute('data-key'))
 	}
 
-	onSelectChange = e => {
+	onSelectChange = (e) => {
 		this.props.onChange(e.target.value)
 	}
 
-	renderItem = ({ hidden, key, title, icon })=>{
+	renderItem = ({ hidden, key, title, icon }) => {
 		if (hidden) return null
-		const active = (key == this.props.active)
+		const active = key == this.props.active
 
 		return (
-			<Button 
-				key={key} 
+			<Button
+				key={key}
 				data-key={key}
-				onClick={this.onItemClick} 
+				onClick={this.onItemClick}
 				className={s.item}
-				variant={active ? 'active' : 'outline'} 
-				title={title}>
-				{icon ? <Icon name={active ? icon+'_active' : icon} /> : null}
+				variant={active ? 'active' : 'outline'}
+				title={title}
+			>
+				{icon ? <Icon name={active ? icon + '_active' : icon} /> : null}
 				<span className={this.props.selectOnSmallScreen ? 'hide-on-small-body' : ''}>{title}</span>
 			</Button>
 		)
 	}
 
-	renderOption = ({ hidden, key, title })=>{
+	renderOption = ({ hidden, key, title }) => {
 		if (hidden) return null
 
 		return (
@@ -50,20 +51,21 @@ export default class Tabs extends React.PureComponent {
 	}
 
 	render() {
-		const { items=[], className='', active, selectOnSmallScreen } = this.props
+		const { items = [], className = '', active, selectOnSmallScreen } = this.props
 
 		return (
 			<>
-				<div className={s.tabs+' '+className+(selectOnSmallScreen ? ' hide-on-small-body' : '')}>
+				<div className={s.tabs + ' ' + className + (selectOnSmallScreen ? ' hide-on-small-body' : '')}>
 					{items.map(this.renderItem)}
 				</div>
 
 				{!!selectOnSmallScreen && (
 					<Select
 						variant='outline'
-						className={className+' show-on-small-body'}
+						className={className + ' show-on-small-body'}
 						value={active}
-						onChange={this.onSelectChange}>
+						onChange={this.onSelectChange}
+					>
 						{items.map(this.renderOption)}
 					</Select>
 				)}

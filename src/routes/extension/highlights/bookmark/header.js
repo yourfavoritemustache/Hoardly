@@ -9,38 +9,31 @@ import CopyButton from '~co/highlights/copy-button'
 import ExportButton from '~co/highlights/export-button'
 
 export default function ExtensionHighlightsScreen({ _id, count }) {
-    return (
-        <Header 
-            data-no-shadow
-            data-static>
-            <Button
-                as={Link}
-                to='/'
-                title={t.s('back')}>
-                <Icon name='back' />
-            </Button>
+	return (
+		<Header data-no-shadow data-static>
+			<Button as={Link} to='/' title={t.s('back')}>
+				<Icon name='back' />
+			</Button>
 
-            <Title>{count ? t.format('highlightsCount', count) : t.s('highlights')}</Title>
+			<Title>{count ? t.format('highlightsCount', count) : t.s('highlights')}</Title>
 
-            <Space />
-            
-            {count ? (<>
-                <Button
-                    as={Link}
-                    to='/extension/highlights'
-                    variant='link'
-                    title={t.s('addHighlights')}>
-                    <Icon name='add' />
-                </Button>
+			<Space />
 
-                <CopyButton _id={_id}>
-                    <Icon name='duplicates' />
-                </CopyButton>
+			{count ? (
+				<>
+					<Button as={Link} to='/extension/highlights' variant='link' title={t.s('addHighlights')}>
+						<Icon name='add' />
+					</Button>
 
-                <ExportButton _id={_id}>
-                    <Icon name='download' />
-                </ExportButton>
-            </>) : null}
-        </Header>
-    )
+					<CopyButton _id={_id}>
+						<Icon name='duplicates' />
+					</CopyButton>
+
+					<ExportButton _id={_id}>
+						<Icon name='download' />
+					</ExportButton>
+				</>
+			) : null}
+		</Header>
+	)
 }

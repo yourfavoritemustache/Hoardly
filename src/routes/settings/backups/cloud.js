@@ -14,45 +14,45 @@ import Alert from '~co/common/alert'
 import Icon from '~co/common/icon'
 
 function SettingsBackupsCloud({ user, pro }) {
-    const { pathname } = useLocation()
-    const webApp = target == 'web'
+	const { pathname } = useLocation()
+	const webApp = target == 'web'
 
-    return (
-        <>
-            <Label>{t.s('cloudBackup')}</Label>
+	return (
+		<>
+			<Label>{t.s('cloudBackup')}</Label>
 
-            <div>
-                {!webApp && (
-                    <Alert variant='warning'>
-                        {t.s('openWebAppBackup')} <a href={`${config.links.app.index}${pathname}`} target='_blank'>{t.s('openInBrowser')}</a>
-                    </Alert>
-                )}
+			<div>
+				{!webApp && (
+					<Alert variant='warning'>
+						{t.s('openWebAppBackup')}{' '}
+						<a href={`${config.links.app.index}${pathname}`} target='_blank'>
+							{t.s('openInBrowser')}
+						</a>
+					</Alert>
+				)}
 
-                {['dropbox', 'gdrive', 'onedrive'].map(key=>{
-                    const enabled = user[key] && user[key].enabled
+				{['dropbox', 'gdrive', 'onedrive'].map((key) => {
+					const enabled = user[key] && user[key].enabled
 
-                    return (
-                        <Checkbox 
-                            key={key}
-                            checked={enabled}
-                            disabled={!pro || !webApp}
-                            onChange={()=>window.location=`${API_ENDPOINT_URL}user/connect/${key}/${enabled ? 'revoke' : ''}`}
-                            className={enabled ? s.enabled : s.default}>
-                            <Icon 
-                                name={key}
-                                className={s.icon+' '+s[key]} />
-                            {_.capitalize(key)}
-                        </Checkbox>
-                    )
-                })}
-            </div>
-        </>
-    )
+					return (
+						<Checkbox
+							key={key}
+							checked={enabled}
+							disabled={!pro || !webApp}
+							onChange={() => (window.location = `${API_ENDPOINT_URL}user/connect/${key}/${enabled ? 'revoke' : ''}`)}
+							className={enabled ? s.enabled : s.default}
+						>
+							<Icon name={key} className={s.icon + ' ' + s[key]} />
+							{_.capitalize(key)}
+						</Checkbox>
+					)
+				})}
+			</div>
+		</>
+	)
 }
 
-export default connect(
-    state=>({
-        user: user(state),
-        pro: isPro(state)
-    })
-)(SettingsBackupsCloud)
+export default connect((state) => ({
+	user: user(state),
+	pro: isPro(state),
+}))(SettingsBackupsCloud)

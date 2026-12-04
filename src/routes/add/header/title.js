@@ -7,26 +7,34 @@ import { makeDraftStatus } from '~data/selectors/bookmarks'
 import { Helmet } from 'react-helmet'
 import { Title } from '~co/common/header'
 
-export default ({ item })=>{
-    const getDraftStatus = useMemo(()=>makeDraftStatus(), [])
-    const status = useSelector(state=>getDraftStatus(state, item.link))
+export default ({ item }) => {
+	const getDraftStatus = useMemo(() => makeDraftStatus(), [])
+	const status = useSelector((state) => getDraftStatus(state, item.link))
 
-    let title = ''
+	let title = ''
 
-    switch(status) {
-        case 'new':     title = t.s('newBookmark'); break
-        case 'idle':    title = ''; break
-        case 'loading': title = ''; break
-        default:        title = t.s('bookmarkSaved'); break
-    }
+	switch (status) {
+		case 'new':
+			title = t.s('newBookmark')
+			break
+		case 'idle':
+			title = ''
+			break
+		case 'loading':
+			title = ''
+			break
+		default:
+			title = t.s('bookmarkSaved')
+			break
+	}
 
-    return (
-        <>
-            <Helmet><title>{title}</title></Helmet>
+	return (
+		<>
+			<Helmet>
+				<title>{title}</title>
+			</Helmet>
 
-            <Title className={s.title}>
-                {title}
-            </Title>
-        </>
-    )
+			<Title className={s.title}>{title}</Title>
+		</>
+	)
 }

@@ -21,5 +21,5 @@ export default {
 	config,
 	oauth,
 	//rate,
-	import: _import
+	import: _import,
 }

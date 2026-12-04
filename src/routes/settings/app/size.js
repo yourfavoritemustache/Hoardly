@@ -5,14 +5,12 @@ import { setAppSize } from '~local/actions'
 
 import { Label, Checkbox } from '~co/common/form'
 
-function SettingsAppSize ({ appSize, setAppSize }){
+function SettingsAppSize({ appSize, setAppSize }) {
 	return (
 		<>
 			<Label>{t.s('fontSize')}</Label>
 			<div>
-				<Checkbox 
-					checked={appSize=='large'}
-					onChange={()=>setAppSize(appSize == 'large' ? '' : 'large')}>
+				<Checkbox checked={appSize == 'large'} onChange={() => setAppSize(appSize == 'large' ? '' : 'large')}>
 					{t.s('large')}
 				</Checkbox>
 			</div>
@@ -21,8 +19,8 @@ function SettingsAppSize ({ appSize, setAppSize }){
 }
 
 export default connect(
-	(state)=>({
-		appSize: state.local.appSize
+	(state) => ({
+		appSize: state.local.appSize,
 	}),
-	{ setAppSize }
+	{ setAppSize },
 )(SettingsAppSize)

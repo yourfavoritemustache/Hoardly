@@ -6,13 +6,15 @@ import Clipper from './clipper'
 import Tabs from './tabs'
 import Highlights from './highlights'
 
-export default ()=>{
-	return (<>
-		<Route element={<Protected redirect />}>
-			<Route path='clipper' element={<Clipper />} />
-			<Route path='tabs/:collectionId' element={<Tabs />} />
-		</Route>
+export default () => {
+	return (
+		<>
+			<Route element={<Protected redirect />}>
+				<Route path='clipper' element={<Clipper />} />
+				<Route path='tabs/:collectionId' element={<Tabs />} />
+			</Route>
 
-		<Route path='highlights'>{Highlights()}</Route>
-	</>)
+			<Route path='highlights'>{Highlights()}</Route>
+		</>
+	)
 }

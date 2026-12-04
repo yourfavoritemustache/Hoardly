@@ -1,6 +1,6 @@
 export function getDomain(url) {
-    try{
-        return new URL(url).hostname
-    } catch(e) {}
-    return ''
+	try {
+		return new URL(url).hostname
+	} catch (e) {}
+	return ''
 }

@@ -11,22 +11,21 @@ import Highlights from '~co/highlights/items'
 import Empty from '../empty'
 
 export default function ExtensionHighlightsScreen() {
-    const dispatch = useDispatch()
-    const { _id } = useParams()
+	const dispatch = useDispatch()
+	const { _id } = useParams()
 
-    const { length: count } = useSelector(state=>getHighlights(state, _id))
-    useEffect(()=>dispatch(oneLoad(_id)), [_id])
+	const { length: count } = useSelector((state) => getHighlights(state, _id))
+	useEffect(() => dispatch(oneLoad(_id)), [_id])
 
-    if (!count)
-        return <Empty />
+	if (!count) return <Empty />
 
-    return (
-        <Screen>
-            <Header _id={_id} count={count} />
+	return (
+		<Screen>
+			<Header _id={_id} count={count} />
 
-            <div className={s.items}>
-                <Highlights _id={_id} />
-            </div>
-        </Screen>
-    )
+			<div className={s.items}>
+				<Highlights _id={_id} />
+			</div>
+		</Screen>
+	)
 }

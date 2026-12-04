@@ -7,56 +7,45 @@ import { scrollbarIsObtrusive } from '~modules/browser'
 import { target, environment } from '~target'
 
 class DocumentHtml extends React.PureComponent {
-    state = {
-        className: [
-            target,
-            ...environment,
-            scrollbarIsObtrusive() ? 'scrollbar-obtrusive' : '',
-        ]
-    }
+	state = {
+		className: [target, ...environment, scrollbarIsObtrusive() ? 'scrollbar-obtrusive' : ''],
+	}
 
-    componentDidMount() {
-        window.addEventListener('resize', this.onWindowResize)
-    }
+	componentDidMount() {
+		window.addEventListener('resize', this.onWindowResize)
+	}
 
-    componentWillUnmount() {
-        window.removeEventListener('resize', this.onWindowResize)
-    }
+	componentWillUnmount() {
+		window.removeEventListener('resize', this.onWindowResize)
+	}
 
-    onWindowResize = debounce(() => {
-        if (screen.width === window.innerWidth &&
-            screen.height === window.innerHeight)
-            this.addClass('fullscreen')
-        else
-            this.removeClass('fullscreen')
-    }, 300)
+	onWindowResize = debounce(() => {
+		if (screen.width === window.innerWidth && screen.height === window.innerHeight) this.addClass('fullscreen')
+		else this.removeClass('fullscreen')
+	}, 300)
 
-    //utils
-    addClass = (c)=>{
-        if (!this.state.className.includes(c))
-            this.setState({
-                className: [
-                    ...this.state.className,
-                    c
-                ]
-            })
-    }
+	//utils
+	addClass = (c) => {
+		if (!this.state.className.includes(c))
+			this.setState({
+				className: [...this.state.className, c],
+			})
+	}
 
-    removeClass = (c)=>{
-        if (this.state.className.includes(c))
-            this.setState({
-                className: this.state.className
-                    .filter(name=>name!=c)
-            })
-    }
+	removeClass = (c) => {
+		if (this.state.className.includes(c))
+			this.setState({
+				className: this.state.className.filter((name) => name != c),
+			})
+	}
 
-    render() {
-        return (
-            <Helmet defer={false}>
-                <html className={this.state.className.join(' ')} />
-            </Helmet>
-        )
-    }
+	render() {
+		return (
+			<Helmet defer={false}>
+				<html className={this.state.className.join(' ')} />
+			</Helmet>
+		)
+	}
 }
 
 export default DocumentHtml

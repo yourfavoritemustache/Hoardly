@@ -1,13 +1,11 @@
 export const hotkeys = {
-    async getAll() {
-        return []
-    },
+	async getAll() {
+		return []
+	},
 
-    async getByName(name) {
+	async getByName(name) {},
 
-    },
-
-    link() {
-        return undefined
-    }
+	link() {
+		return undefined
+	},
 }

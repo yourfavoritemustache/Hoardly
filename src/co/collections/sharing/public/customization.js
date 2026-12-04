@@ -7,58 +7,49 @@ import { Layout, Text, Label, Title, Separator, Buttons } from '~co/common/form'
 import Button from '~co/common/button'
 
 export default function SharingCustomization({ collection }) {
-    const dispatch = useDispatch()
+	const dispatch = useDispatch()
 
-    //form
-    const [form, setForm] = useState({})
+	//form
+	const [form, setForm] = useState({})
 
-    useEffect(()=>{
-        setForm({
-            description: collection.description
-        })
-    }, [collection])
+	useEffect(() => {
+		setForm({
+			description: collection.description,
+		})
+	}, [collection])
 
-    //changes
-    const [unsaved, setUnsaved] = useState(false)
+	//changes
+	const [unsaved, setUnsaved] = useState(false)
 
-    const onFieldChange = useCallback(e=>{
-        setForm({ [e.target.name]: e.target.value })
-        setUnsaved(true)
-    }, [])
+	const onFieldChange = useCallback((e) => {
+		setForm({ [e.target.name]: e.target.value })
+		setUnsaved(true)
+	}, [])
 
-    const onSubmit = useCallback(e=>{
-        e.preventDefault()
-        dispatch(oneUpdate(collection._id, form, ()=>setUnsaved(false)))
-    }, [collection._id, form])
+	const onSubmit = useCallback(
+		(e) => {
+			e.preventDefault()
+			dispatch(oneUpdate(collection._id, form, () => setUnsaved(false)))
+		},
+		[collection._id, form],
+	)
 
-    if (!collection.public)
-        return null
+	if (!collection.public) return null
 
-    return (
-        <Layout 
-            as='form'
-            onSubmit={onSubmit}>
-            <Separator/>
+	return (
+		<Layout as='form' onSubmit={onSubmit}>
+			<Separator />
 
-            <Title>{t.s('publicPageAppearance')}</Title>
+			<Title>{t.s('publicPageAppearance')}</Title>
 
-            <Label>{t.s('description')}</Label>
-            <Text 
-                multiline
-                autoSize
-                name='description'
-                value={form.description}
-                onChange={onFieldChange} />
+			<Label>{t.s('description')}</Label>
+			<Text multiline autoSize name='description' value={form.description} onChange={onFieldChange} />
 
-            {unsaved && (
-                <Buttons>
-                    <Button
-                        as='input'
-                        type='submit'
-                        variant='primary'
-                        value={t.s('save')} />
-                </Buttons>
-            )}
-        </Layout>
-    )
+			{unsaved && (
+				<Buttons>
+					<Button as='input' type='submit' variant='primary' value={t.s('save')} />
+				</Buttons>
+			)}
+		</Layout>
+	)
 }

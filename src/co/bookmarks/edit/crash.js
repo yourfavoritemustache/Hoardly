@@ -8,25 +8,21 @@ import Alert from '~co/common/alert'
 import Button from '~co/common/button'
 
 function EditBookmarkCrash({ error, onLoad }) {
-    return (
-        <Layout data-stretch>
-            <Alert variant='danger'>
-                {error.error && t.has('server'+error.error) ? t.s('server'+error.error) : error.message}
-            </Alert>
+	return (
+		<Layout data-stretch>
+			<Alert variant='danger'>
+				{error.error && t.has('server' + error.error) ? t.s('server' + error.error) : error.message}
+			</Alert>
 
-            <Buttons>
-                <Button
-                    variant='primary'
-                    onClick={onLoad}>
-                    {t.s('tryAgain')}
-                </Button>
-            </Buttons>
-        </Layout>
-    )
+			<Buttons>
+				<Button variant='primary' onClick={onLoad}>
+					{t.s('tryAgain')}
+				</Button>
+			</Buttons>
+		</Layout>
+	)
 }
 
-export default connect(
-    (state, { _id })=>({
-        error: getDraftError(state, _id)
-    })
-)(EditBookmarkCrash)
+export default connect((state, { _id }) => ({
+	error: getDraftError(state, _id),
+}))(EditBookmarkCrash)

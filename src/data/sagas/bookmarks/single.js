@@ -3,24 +3,32 @@ import Api from '../../modules/api'
 import _ from 'lodash-es'
 
 import {
-	BOOKMARK_LOAD_REQ, BOOKMARK_LOAD_SUCCESS, BOOKMARK_LOAD_ERROR,
-	BOOKMARK_CREATE_REQ, BOOKMARK_CREATE_SUCCESS, BOOKMARK_CREATE_ERROR,
+	BOOKMARK_LOAD_REQ,
+	BOOKMARK_LOAD_SUCCESS,
+	BOOKMARK_LOAD_ERROR,
+	BOOKMARK_CREATE_REQ,
+	BOOKMARK_CREATE_SUCCESS,
+	BOOKMARK_CREATE_ERROR,
 	BOOKMARKS_CREATE_REQ,
-	BOOKMARK_UPDATE_REQ, BOOKMARK_UPDATE_SUCCESS, BOOKMARK_UPDATE_ERROR,
-	BOOKMARK_REMOVE_REQ, BOOKMARK_REMOVE_SUCCESS, BOOKMARK_REMOVE_ERROR,
+	BOOKMARK_UPDATE_REQ,
+	BOOKMARK_UPDATE_SUCCESS,
+	BOOKMARK_UPDATE_ERROR,
+	BOOKMARK_REMOVE_REQ,
+	BOOKMARK_REMOVE_SUCCESS,
+	BOOKMARK_REMOVE_ERROR,
 	BOOKMARK_UPLOAD_REQ,
 	BOOKMARK_REORDER,
-	BOOKMARK_SUGGEST_FIELDS, BOOKMARK_SUGGESTED_FIELDS,
-
-	BOOKMARK_RECOVER, BOOKMARK_IMPORTANT, BOOKMARK_SCREENSHOT, BOOKMARK_REPARSE, BOOKMARK_MOVE,
-	BOOKMARKS_REPARSE_INPLACE
+	BOOKMARK_SUGGEST_FIELDS,
+	BOOKMARK_SUGGESTED_FIELDS,
+	BOOKMARK_RECOVER,
+	BOOKMARK_IMPORTANT,
+	BOOKMARK_SCREENSHOT,
+	BOOKMARK_REPARSE,
+	BOOKMARK_MOVE,
+	BOOKMARKS_REPARSE_INPLACE,
 } from '../../constants/bookmarks'
 
-import {
-	getBookmark,
-	getBookmarkScreenshotIndex,
-	getMeta
-} from '../../helpers/bookmarks'
+import { getBookmark, getBookmarkScreenshotIndex, getMeta } from '../../helpers/bookmarks'
 
 import { isPro } from '../../selectors/user'
 
@@ -47,41 +55,41 @@ export default function* () {
 	yield takeEvery(BOOKMARKS_REPARSE_INPLACE, reparseInplace)
 }
 
-function* loadBookmark({ ignore=false, _id, onSuccess, onFail }) {
-	if (ignore)
-		return;
+function* loadBookmark({ ignore = false, _id, onSuccess, onFail }) {
+	if (ignore) return
 
-	try{
+	try {
 		const { item } = yield call(Api.get, `raindrop/${_id}`)
 
 		yield put({
 			type: BOOKMARK_LOAD_SUCCESS,
 			_id,
 			item,
-			onSuccess, onFail
+			onSuccess,
+			onFail,
 		})
 	} catch (error) {
 		yield put({
 			type: BOOKMARK_LOAD_ERROR,
 			_id,
 			error,
-			onSuccess, onFail
+			onSuccess,
+			onFail,
 		})
 	}
 }
 
-function* createBookmark({obj={}, ignore=false, draft, onSuccess, onFail}) {
-	if (ignore) return;
+function* createBookmark({ obj = {}, ignore = false, draft, onSuccess, onFail }) {
+	if (ignore) return
 
-	try{
+	try {
 		let item = { ...obj }
 
 		//minimum info is already provided, grab all other in background on server
-		if (item.title)
-			item.pleaseParse = { weight: 1 }
+		if (item.title) item.pleaseParse = { weight: 1 }
 		//parse bookmark otherwise
 		else {
-			const parsed = yield call(Api.get, 'import/url/parse?url='+encodeURIComponent(item.link))
+			const parsed = yield call(Api.get, 'import/url/parse?url=' + encodeURIComponent(item.link))
 
 			item = { ...item, ...parsed.item }
 		}
@@ -93,136 +101,146 @@ function* createBookmark({obj={}, ignore=false, draft, onSuccess, onFail}) {
 		} catch (e) {}
 
 		//try again, maybe it's collectionId related issue
-		if (!res)
-			res = yield call(Api.post, 'raindrop', {...item, collectionId: -1 })
+		if (!res) res = yield call(Api.post, 'raindrop', { ...item, collectionId: -1 })
 
 		yield put({
 			type: BOOKMARK_CREATE_SUCCESS,
 			_id: res.item._id,
 			item: res.item,
 			draft,
-			onSuccess, onFail
-		});
+			onSuccess,
+			onFail,
+		})
 	} catch (error) {
 		yield put({
 			type: BOOKMARK_CREATE_ERROR,
 			obj,
 			draft,
 			error,
-			onSuccess, onFail
-		});
+			onSuccess,
+			onFail,
+		})
 	}
 }
 
-function* createBookmarks({items=[], ignore=false, onSuccess, onFail}) {
-	if (ignore) return;
+function* createBookmarks({ items = [], ignore = false, onSuccess, onFail }) {
+	if (ignore) return
 
-	try{
+	try {
 		let created = []
 
 		const chunks = _.chunk(items, 999)
-		for(const chunk of chunks){
-			const res = yield call(Api.post, 'raindrops', {
-				items: chunk.map(item=>({
-					...item,
-					pleaseParse: {
-						weight: items.length
-					}
-				}))
-			}, { timeout: 0 })
-			
+		for (const chunk of chunks) {
+			const res = yield call(
+				Api.post,
+				'raindrops',
+				{
+					items: chunk.map((item) => ({
+						...item,
+						pleaseParse: {
+							weight: items.length,
+						},
+					})),
+				},
+				{ timeout: 0 },
+			)
+
 			created.push(...res.items)
 		}
 
 		yield put({
 			type: BOOKMARK_CREATE_SUCCESS,
-			_id: created.map(({_id})=>_id),
+			_id: created.map(({ _id }) => _id),
 			item: created,
-			onSuccess, onFail
+			onSuccess,
+			onFail,
 		})
 	} catch (error) {
 		yield put({
 			type: BOOKMARK_CREATE_ERROR,
 			error,
-			onSuccess, onFail
-		});
+			onSuccess,
+			onFail,
+		})
 	}
 }
 
-function* uploadBookmark({obj={}, ignore=false, onSuccess, onFail}) {
-	if (ignore)
-		return;
+function* uploadBookmark({ obj = {}, ignore = false, onSuccess, onFail }) {
+	if (ignore) return
 
-	try{
+	try {
 		//Todo: Check collectionId before creating bookmark!
 
-		const { item={} } = yield call(Api.upload, 'raindrop/file', obj, { timeout: 0 })
+		const { item = {} } = yield call(Api.upload, 'raindrop/file', obj, { timeout: 0 })
 
 		yield put({
 			type: BOOKMARK_CREATE_SUCCESS,
 			_id: item._id,
 			item: item,
-			onSuccess, onFail
-		});
+			onSuccess,
+			onFail,
+		})
 	} catch (error) {
 		yield put({
 			type: BOOKMARK_CREATE_ERROR,
 			obj,
 			error,
-			onSuccess, onFail
-		});
+			onSuccess,
+			onFail,
+		})
 	}
 }
 
-function* updateBookmark({_id, set={}, ignore=false, onSuccess, onFail}) {
-	if ((ignore)||(!_id))
-		return;
+function* updateBookmark({ _id, set = {}, ignore = false, onSuccess, onFail }) {
+	if (ignore || !_id) return
 
-	try{
-		const { item={} } = yield call(Api.put, 'raindrop/'+_id, set)
+	try {
+		const { item = {} } = yield call(Api.put, 'raindrop/' + _id, set)
 
 		yield put({
 			type: BOOKMARK_UPDATE_SUCCESS,
 			item,
-			onSuccess, onFail
-		});
+			onSuccess,
+			onFail,
+		})
 	} catch (error) {
 		yield put({
 			type: BOOKMARK_UPDATE_ERROR,
 			_id,
 			error,
-			onSuccess, onFail
-		});
+			onSuccess,
+			onFail,
+		})
 	}
 }
 
-function* removeBookmark({_id, ignore=false, onSuccess, onFail}) {
-	if ((ignore)||(!_id))
-		return;
+function* removeBookmark({ _id, ignore = false, onSuccess, onFail }) {
+	if (ignore || !_id) return
 
-	try{
-		yield call(Api.del, 'raindrop/'+_id)
+	try {
+		yield call(Api.del, 'raindrop/' + _id)
 
 		yield put({
 			type: BOOKMARK_REMOVE_SUCCESS,
 			_id,
-			onSuccess, onFail
-		});
+			onSuccess,
+			onFail,
+		})
 	} catch (error) {
 		yield put({
 			type: BOOKMARK_REMOVE_ERROR,
 			_id,
 			error,
-			onSuccess, onFail
-		});
+			onSuccess,
+			onFail,
+		})
 	}
 }
 
-function* recover({_id, ignore=false, onSuccess, onFail}) {
-	if ((ignore)||(!_id))
-		return;
+function* recover({ _id, ignore = false, onSuccess, onFail }) {
+	if (ignore || !_id) return
 
-	try{
+	try {
 		const state = yield select()
 		const item = getBookmark(state.bookmarks, _id)
 
@@ -231,25 +249,24 @@ function* recover({_id, ignore=false, onSuccess, onFail}) {
 			_id: item._id,
 			set: {
 				collectionId: -1,
-				removed: false
+				removed: false,
 			},
-			onSuccess
+			onSuccess,
 		})
-	}catch(error){
+	} catch (error) {
 		yield put({
 			type: BOOKMARK_UPDATE_ERROR,
 			_id: _id,
 			error,
-			onFail
+			onFail,
 		})
 	}
 }
 
-function* important({_id, ignore=false, onSuccess, onFail}) {
-	if ((ignore)||(!_id))
-		return;
+function* important({ _id, ignore = false, onSuccess, onFail }) {
+	if (ignore || !_id) return
 
-	try{
+	try {
 		const state = yield select()
 		const item = getBookmark(state.bookmarks, _id)
 
@@ -257,40 +274,39 @@ function* important({_id, ignore=false, onSuccess, onFail}) {
 			type: BOOKMARK_UPDATE_REQ,
 			_id: item._id,
 			set: {
-				important: item.important
+				important: item.important,
 			},
-			onSuccess
+			onSuccess,
 		})
-	}catch(error){
+	} catch (error) {
 		yield put({
 			type: BOOKMARK_UPDATE_ERROR,
 			_id: _id,
 			error,
-			onFail
+			onFail,
 		})
 	}
 }
 
-function* screenshot({_id, ignore=false, onSuccess, onFail}) {
-	if ((ignore)||(!_id))
-		return;
+function* screenshot({ _id, ignore = false, onSuccess, onFail }) {
+	if (ignore || !_id) return
 
-	try{
+	try {
 		const state = yield select()
 		const item = getBookmark(state.bookmarks, _id)
 		const meta = getMeta(state.bookmarks, _id)
 		const screenshotIndex = getBookmarkScreenshotIndex(state.bookmarks, _id)
 
 		var setReq = {}
-		if (screenshotIndex!=-1){
+		if (screenshotIndex != -1) {
 			setReq = {
-				cover: '<screenshot>'
+				cover: '<screenshot>',
 			}
-		}else{
-			const newMedia = meta.media.concat([{link: '<screenshot>'}])
+		} else {
+			const newMedia = meta.media.concat([{ link: '<screenshot>' }])
 			setReq = {
 				media: newMedia,
-				cover: '<screenshot>'
+				cover: '<screenshot>',
 			}
 		}
 
@@ -298,23 +314,22 @@ function* screenshot({_id, ignore=false, onSuccess, onFail}) {
 			type: BOOKMARK_UPDATE_REQ,
 			_id: item._id,
 			set: setReq,
-			onSuccess
+			onSuccess,
 		})
-	}catch(error){
+	} catch (error) {
 		yield put({
 			type: BOOKMARK_UPDATE_ERROR,
 			_id: _id,
 			error,
-			onFail
+			onFail,
 		})
 	}
 }
 
-function* reparse({_id, ignore=false, onSuccess, onFail}) {
-	if ((ignore)||(!_id))
-		return;
+function* reparse({ _id, ignore = false, onSuccess, onFail }) {
+	if (ignore || !_id) return
 
-	try{
+	try {
 		const state = yield select()
 		const item = getBookmark(state.bookmarks, _id)
 
@@ -327,40 +342,39 @@ function* reparse({_id, ignore=false, onSuccess, onFail}) {
 				cover: '',
 				media: [],
 				pleaseParse: {
-					date: new Date()
-				}
+					date: new Date(),
+				},
 			},
-			onSuccess
+			onSuccess,
 		})
-	}catch(error){
+	} catch (error) {
 		yield put({
 			type: BOOKMARK_UPDATE_ERROR,
 			_id: _id,
 			error,
-			onFail
+			onFail,
 		})
 	}
 }
 
-function* move({_id, collectionId, ignore=false, onSuccess, onFail}) {
-	if ((ignore)||(!_id))
-		return;
+function* move({ _id, collectionId, ignore = false, onSuccess, onFail }) {
+	if (ignore || !_id) return
 
-	try{
+	try {
 		yield put({
 			type: BOOKMARK_UPDATE_REQ,
 			_id: _id,
 			set: {
-				collectionId: collectionId
+				collectionId: collectionId,
 			},
-			onSuccess
+			onSuccess,
 		})
-	}catch(error){
+	} catch (error) {
 		yield put({
 			type: BOOKMARK_UPDATE_ERROR,
 			_id: _id,
 			error,
-			onFail
+			onFail,
 		})
 	}
 }
@@ -373,8 +387,8 @@ function* reorder({ _id, ignore, order, collectionId }) {
 		_id: _id,
 		set: {
 			order,
-			collectionId
-		}
+			collectionId,
+		},
 	})
 }
 
@@ -382,21 +396,21 @@ function* suggestFields({ obj, ignore }) {
 	if (ignore) return
 	if (!obj?.link && !obj?._id) return
 
-	try{
+	try {
 		const state = yield select()
 		const pro = isPro(state)
 		if (!pro) return
 
-		const { item } = obj._id ?
-			yield call(Api.get, `raindrop/${obj._id}/suggest`) :
-			yield call(Api.post, 'raindrop/suggest', obj)
+		const { item } = obj._id
+			? yield call(Api.get, `raindrop/${obj._id}/suggest`)
+			: yield call(Api.post, 'raindrop/suggest', obj)
 
 		yield put({
 			type: BOOKMARK_SUGGESTED_FIELDS,
 			link: obj.link,
-			collections: (item.collections || []).map(({$id})=>$id),
+			collections: (item.collections || []).map(({ $id }) => $id),
 			tags: item.tags || [],
-			new_tags: item.new_tags || []
+			new_tags: item.new_tags || [],
 		})
 	} catch (error) {
 		console.error(error)
@@ -406,17 +420,17 @@ function* suggestFields({ obj, ignore }) {
 function* reparseInplace({ items, ignore }) {
 	if (ignore) return
 
-	try{
-		for(const { _id, link } of items) {
-			const parsed = yield call(Api.get, 'import/url/parse?url='+encodeURIComponent(link))
+	try {
+		for (const { _id, link } of items) {
+			const parsed = yield call(Api.get, 'import/url/parse?url=' + encodeURIComponent(link))
 
 			yield put({
 				type: BOOKMARK_UPDATE_REQ,
 				_id: _id,
 				set: {
 					...parsed.item,
-					pleaseParse: null
-				}
+					pleaseParse: null,
+				},
 			})
 		}
 	} catch (error) {

@@ -11,107 +11,87 @@ import PickerLink from '~co/picker/link'
 import Preloader from '~co/common/preloader'
 
 export default class PickerImage extends React.Component {
-    static defaultProps = {
-        items: [], //[{ link }]
-        selected: '', //link
-        onLink: undefined, //async
-        onFile: undefined, //async
-        onScreenshot: undefined, //async
-        onClose: undefined
-    }
+	static defaultProps = {
+		items: [], //[{ link }]
+		selected: '', //link
+		onLink: undefined, //async
+		onFile: undefined, //async
+		onScreenshot: undefined, //async
+		onClose: undefined,
+	}
 
-    addLink = React.createRef()
+	addLink = React.createRef()
 
-    state = {
-        addLink: false,
-        screenshot_loading: false
-    }
+	state = {
+		addLink: false,
+		screenshot_loading: false,
+	}
 
-    onAddLinkClick = ()=>
-        this.setState({ addLink: true })
+	onAddLinkClick = () => this.setState({ addLink: true })
 
-    onAddLinkClose = ()=>
-        this.setState({ addLink: false })
+	onAddLinkClose = () => this.setState({ addLink: false })
 
-    onLink = async(link)=>{
-        await this.props.onLink(link)
-        this.props.onClose()
-    }
+	onLink = async (link) => {
+		await this.props.onLink(link)
+		this.props.onClose()
+	}
 
-    onFile = async(file)=>{
-        await this.props.onFile(file)
-        this.props.onClose()
-    }
+	onFile = async (file) => {
+		await this.props.onFile(file)
+		this.props.onClose()
+	}
 
-    onScreenshotClick = async()=>{
-        if (this.state.screenshot_loading)
-            return
+	onScreenshotClick = async () => {
+		if (this.state.screenshot_loading) return
 
-        this.setState({ screenshot_loading: true })
-        await this.props.onScreenshot()
-        this.setState({ screenshot_loading: false })
+		this.setState({ screenshot_loading: true })
+		await this.props.onScreenshot()
+		this.setState({ screenshot_loading: false })
 
-        this.props.onClose()
-    }
+		this.props.onClose()
+	}
 
-    renderItem = ({ link })=>
-        <button 
-            key={link}
-            className={s.item}
-            autoFocus={this.props.selected == link}
-            onClick={()=>this.onLink(link)}>
-            <img 
-                src={`${getThumbUri(link)}?mode=crop&width=128&height=96&dpr=${window.devicePixelRatio||1}`} />
-        </button>
+	renderItem = ({ link }) => (
+		<button key={link} className={s.item} autoFocus={this.props.selected == link} onClick={() => this.onLink(link)}>
+			<img src={`${getThumbUri(link)}?mode=crop&width=128&height=96&dpr=${window.devicePixelRatio || 1}`} />
+		</button>
+	)
 
-    render() {
-        const { items, onClose } = this.props
-        const { screenshot_loading } = this.state
-        const screenshotExists = items.some(({screenshot})=>screenshot)
+	render() {
+		const { items, onClose } = this.props
+		const { screenshot_loading } = this.state
+		const screenshotExists = items.some(({ screenshot }) => screenshot)
 
-        return (
-            <Modal onClose={onClose}>
-                <Header title={t.s('cover')} data-no-shadow>
-                    <Button 
-                        ref={this.addLink}
-                        variant='link'
-                        title={t.s('add')+' URL…'}
-                        onClick={this.onAddLinkClick}>
-                        <Icon name='add' />
-                    </Button>
+		return (
+			<Modal onClose={onClose}>
+				<Header title={t.s('cover')} data-no-shadow>
+					<Button ref={this.addLink} variant='link' title={t.s('add') + ' URL…'} onClick={this.onAddLinkClick}>
+						<Icon name='add' />
+					</Button>
 
-                    <Button
-                        as='label'
-                        variant='link'
-                        title={t.s('uploadFile')}>
-                        <PickerFile onFile={this.onFile}>
-                            <Icon name='upload' />
-                        </PickerFile>
-                    </Button>
-                </Header>
+					<Button as='label' variant='link' title={t.s('uploadFile')}>
+						<PickerFile onFile={this.onFile}>
+							<Icon name='upload' />
+						</PickerFile>
+					</Button>
+				</Header>
 
-                <Content>
-                    <div className={s.items}>
-                        {items.map(this.renderItem)}
+				<Content>
+					<div className={s.items}>
+						{items.map(this.renderItem)}
 
-                        {!screenshotExists ? (
-                            <Button 
-                                className={s.item}
-                                title={t.s('clickToMakeScreenshot')}
-                                onClick={this.onScreenshotClick}>
-                                {screenshot_loading ? <Preloader /> : t.s('screenshot')}
-                            </Button>
-                        ) : null}
+						{!screenshotExists ? (
+							<Button className={s.item} title={t.s('clickToMakeScreenshot')} onClick={this.onScreenshotClick}>
+								{screenshot_loading ? <Preloader /> : t.s('screenshot')}
+							</Button>
+						) : null}
 
-                        {this.state.addLink ? (
-                            <PickerLink 
-                                pin={this.addLink}
-                                onClose={this.onAddLinkClose}
-                                onLink={this.onLink} />
-                        ) : null}
-                    </div>
-                </Content>
-            </Modal>
-        )
-    }
+						{this.state.addLink ? (
+							<PickerLink pin={this.addLink} onClose={this.onAddLinkClose} onLink={this.onLink} />
+						) : null}
+					</div>
+				</Content>
+			</Modal>
+		)
+	}
 }

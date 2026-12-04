@@ -6,48 +6,51 @@ import { addCurrentTabSelection } from './highlights'
 import Api from '~data/modules/api'
 
 async function onCommand(command, tab) {
-    switch(command) {
-        case 'save_page':{
-            //save highlight if text is selected
-            if (await addCurrentTabSelection())
-                return
+	switch (command) {
+		case 'save_page': {
+			//save highlight if text is selected
+			if (await addCurrentTabSelection()) return
 
-            const { url='' } = tab || await currentTab()
+			const { url = '' } = tab || (await currentTab())
 
-            let openAction = false
-            try {
-                const {user:{config}} = (await Api._get('user'))
-                openAction = config.browser_extension_mode == 'clipper' && config.add_auto_save == true
-            }
-            catch(e) { console.error(e) }
+			let openAction = false
+			try {
+				const {
+					user: { config },
+				} = await Api._get('user')
+				openAction = config.browser_extension_mode == 'clipper' && config.add_auto_save == true
+			} catch (e) {
+				console.error(e)
+			}
 
-            const add = `/add?link=${encodeURIComponent(url)}`
+			const add = `/add?link=${encodeURIComponent(url)}`
 
-            //clipper reads active tab of its own window, so it can't work in a separate one
-            if (openAction)
-                return open(undefined, { path: add })
+			//clipper reads active tab of its own window, so it can't work in a separate one
+			if (openAction) return open(undefined, { path: add })
 
-            return open(add)
-        }
+			return open(add)
+		}
 
-        case 'open_raindrop_web':
-            return browser.tabs.create({
-                url: config.links.app.index,
-                active: true
-            })
+		case 'open_raindrop_web':
+			return browser.tabs.create({
+				url: config.links.app.index,
+				active: true,
+			})
 
-        case 'execute_side_panel': {
-            //no tab for global shortcuts and in Dia; an await before open() drops the user gesture
-            const windowId = tab?.windowId ?? browser.windows.WINDOW_ID_CURRENT
-            await browser.sidePanel.open({ windowId })
-            //hack to toggle sidepanel
-            try { await browser.runtime.sendMessage('closeSidePanel') } catch {}
-            return
-        }
-    }
+		case 'execute_side_panel': {
+			//no tab for global shortcuts and in Dia; an await before open() drops the user gesture
+			const windowId = tab?.windowId ?? browser.windows.WINDOW_ID_CURRENT
+			await browser.sidePanel.open({ windowId })
+			//hack to toggle sidepanel
+			try {
+				await browser.runtime.sendMessage('closeSidePanel')
+			} catch {}
+			return
+		}
+	}
 }
 
-export default function (){
-    browser.commands.onCommand.removeListener(onCommand)
-    browser.commands.onCommand.addListener(onCommand)
+export default function () {
+	browser.commands.onCommand.removeListener(onCommand)
+	browser.commands.onCommand.addListener(onCommand)
 }

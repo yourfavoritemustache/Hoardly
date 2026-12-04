@@ -6,18 +6,12 @@ import * as bookmarkActions from '~data/actions/bookmarks'
 import Stella from '~co/stella'
 
 export default function PageMyItemTabAsk({ item, cId }) {
-    const dispatch = useDispatch()
+	const dispatch = useDispatch()
 
-    const onToolCalled = useCallback(() => {
-        dispatch(bookmarkActions.oneLoad(item._id))
-        dispatch(bookmarkActions.refresh(cId))
-    }, [dispatch, item._id, cId])
-    
-    return (
-        <Stella
-            raindropId={item._id}
-            className={s.embed}
-            onToolCalled={onToolCalled}
-        />
-    )
+	const onToolCalled = useCallback(() => {
+		dispatch(bookmarkActions.oneLoad(item._id))
+		dispatch(bookmarkActions.refresh(cId))
+	}, [dispatch, item._id, cId])
+
+	return <Stella raindropId={item._id} className={s.embed} onToolCalled={onToolCalled} />
 }

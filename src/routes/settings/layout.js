@@ -9,19 +9,21 @@ import Main from '~co/screen/splitview/main'
 import Sidebar from './sidebar'
 
 export default function PageSettingsLayout() {
-    const hideFrame = navigator.userAgent.includes('RaindropMobile')
+	const hideFrame = navigator.userAgent.includes('RaindropMobile')
 
-    return (
-        <SplitView>
-            <Helmet><title>{t.s('settings')}</title></Helmet>
+	return (
+		<SplitView>
+			<Helmet>
+				<title>{t.s('settings')}</title>
+			</Helmet>
 
-            {!hideFrame && (<Sidebar />)}
+			{!hideFrame && <Sidebar />}
 
-            <Main className={s.main}>
-                <div className={s.content}>
-                    <Outlet />
-                </div>
-            </Main>
-        </SplitView>
-    )
+			<Main className={s.main}>
+				<div className={s.content}>
+					<Outlet />
+				</div>
+			</Main>
+		</SplitView>
+	)
 }

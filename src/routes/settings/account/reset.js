@@ -10,59 +10,52 @@ import Modal, { Header } from '~co/overlay/modal'
 import Preloader from '~co/common/preloader'
 
 class SettingsProfileReset extends React.Component {
-    label = t.s('removeAllData')
-    action = t.s('removeAll')
+	label = t.s('removeAllData')
+	action = t.s('removeAll')
 
-    state = {
-        loading: false
-    }
+	state = {
+		loading: false,
+	}
 
-    onResetClick = async()=>{
-        if (!await Confirm(this.label+'?', { ok: this.action }))
-            return
+	onResetClick = async () => {
+		if (!(await Confirm(this.label + '?', { ok: this.action }))) return
 
-        this.setState({ loading: true })
+		this.setState({ loading: true })
 
-        this.props.removeAll(
-            this.onSuccess,
-            this.onFail
-        )
-    }
+		this.props.removeAll(this.onSuccess, this.onFail)
+	}
 
-    onSuccess = ()=>{
-        Alert(t.s('done'))
-        this.setState({ loading: false })
-    }
+	onSuccess = () => {
+		Alert(t.s('done'))
+		this.setState({ loading: false })
+	}
 
-    onFail = (e)=>{
-        Error(e)
-        this.setState({ loading: false })
-    }
+	onFail = (e) => {
+		Error(e)
+		this.setState({ loading: false })
+	}
 
-    render() {
-        return (
-            <>
-                <Item>
-                    <ItemIcon><Icon name='trash' /></ItemIcon>
-                    <ItemTitle>{this.label}</ItemTitle>
-                    <ItemLink onClick={this.onResetClick} />
-                </Item>
+	render() {
+		return (
+			<>
+				<Item>
+					<ItemIcon>
+						<Icon name='trash' />
+					</ItemIcon>
+					<ItemTitle>{this.label}</ItemTitle>
+					<ItemLink onClick={this.onResetClick} />
+				</Item>
 
-                {this.state.loading && (
-                    <Modal 
-                        important 
-                        closable={false}>
-                        <Header title={this.action+'…'}>
-                            <Preloader />
-                        </Header>
-                    </Modal>
-                )}
-            </>
-        )
-    }
+				{this.state.loading && (
+					<Modal important closable={false}>
+						<Header title={this.action + '…'}>
+							<Preloader />
+						</Header>
+					</Modal>
+				)}
+			</>
+		)
+	}
 }
 
-export default connect(
-    undefined,
-    { removeAll }
-)(SettingsProfileReset)
+export default connect(undefined, { removeAll })(SettingsProfileReset)

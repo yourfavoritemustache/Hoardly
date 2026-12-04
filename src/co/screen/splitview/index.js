@@ -7,97 +7,99 @@ import Basic from '../basic'
 export const Context = React.createContext({})
 
 export default class ScreenSplitView extends React.Component {
-    state = {
-        sidebar: {
-            width: parseInt(localStorage.getItem('splitview-sidebar-width')) || 0,
-            show: localStorage.getItem('splitview-sidebar-show') !== null ? (localStorage.getItem('splitview-sidebar-show')=='true') : true,
+	state = {
+		sidebar: {
+			width: parseInt(localStorage.getItem('splitview-sidebar-width')) || 0,
+			show:
+				localStorage.getItem('splitview-sidebar-show') !== null
+					? localStorage.getItem('splitview-sidebar-show') == 'true'
+					: true,
 
-            toggle: (e)=>{
-                e && e.preventDefault && e.preventDefault()
+			toggle: (e) => {
+				e && e.preventDefault && e.preventDefault()
 
-                let show = !this.state.sidebar.show
-                
-                this.update('sidebar', { show })
-            },
+				let show = !this.state.sidebar.show
 
-            close: (e)=>{
-                e && e.preventDefault && e.preventDefault()
+				this.update('sidebar', { show })
+			},
 
-                this.update('sidebar', { show: false })
-            },
+			close: (e) => {
+				e && e.preventDefault && e.preventDefault()
 
-            resize: (width)=>{
-                if (this.container.current)
-                    this.container.current.style.setProperty('--sidebar-width', width+'px')
-                this.update('sidebar', { width })
-            }
-        },
-        reader: {
-            show: false,
-            fullscreen: false,
+				this.update('sidebar', { show: false })
+			},
 
-            update: (props)=>{
-                this.update('reader', props)
-            }
-        }
-    }
+			resize: (width) => {
+				if (this.container.current) this.container.current.style.setProperty('--sidebar-width', width + 'px')
+				this.update('sidebar', { width })
+			},
+		},
+		reader: {
+			show: false,
+			fullscreen: false,
 
-    update = debounce((space, obj)=>{
-        let changed = false
+			update: (props) => {
+				this.update('reader', props)
+			},
+		},
+	}
 
-        for(const key in obj)
-            if (this.state[space][key] != obj[key]){
-                changed = true
-                break
-            }
+	update = debounce(
+		(space, obj) => {
+			let changed = false
 
-        if (!changed) return
-        
-        this.setState({
-            [space]: {
-                ...this.state[space],
-                ...obj
-            }
-        }, ()=>{
-            //persist sidebar preferences
-            if (space=='sidebar'){
-                if (typeof obj.width == 'number')
-                    window.requestAnimationFrame(()=>
-                        localStorage.setItem('splitview-sidebar-width', obj.width)
-                    )
+			for (const key in obj)
+				if (this.state[space][key] != obj[key]) {
+					changed = true
+					break
+				}
 
-                if (typeof obj.show != 'undefined')
-                    window.requestAnimationFrame(()=>
-                        localStorage.setItem('splitview-sidebar-show', obj.show)
-                    )
-            }
-        })
-    }, 300, { leading: true })
+			if (!changed) return
 
-    container = React.createRef()
+			this.setState(
+				{
+					[space]: {
+						...this.state[space],
+						...obj,
+					},
+				},
+				() => {
+					//persist sidebar preferences
+					if (space == 'sidebar') {
+						if (typeof obj.width == 'number')
+							window.requestAnimationFrame(() => localStorage.setItem('splitview-sidebar-width', obj.width))
 
-    render() {
-        const { sidebar, reader } = this.state
-        const { children, className='', ...etc } = this.props
+						if (typeof obj.show != 'undefined')
+							window.requestAnimationFrame(() => localStorage.setItem('splitview-sidebar-show', obj.show))
+					}
+				},
+			)
+		},
+		300,
+		{ leading: true },
+	)
 
-        return (
-            <Basic 
-                {...etc}
-                className={s.page+' '+className}>
-                <div
-                    ref={this.container}
-                    className={`
+	container = React.createRef()
+
+	render() {
+		const { sidebar, reader } = this.state
+		const { children, className = '', ...etc } = this.props
+
+		return (
+			<Basic {...etc} className={s.page + ' ' + className}>
+				<div
+					ref={this.container}
+					className={`
                         ${s.splitview}
                         ${sidebar.show ? s.s : ''}
                         ${reader.show ? s.r : ''}
                         ${reader.fullscreen ? s.f : ''}
                     `}
-                    style={sidebar.width ? {'--sidebar-width': sidebar.width+'px'} : undefined}>
-                    <Context.Provider value={this.state}>
-                        {children}
-                    </Context.Provider>
-                </div>
-            </Basic>
-        )
-    }
+					style={sidebar.width ? { '--sidebar-width': sidebar.width + 'px' } : undefined}
+				>
+					<Context.Provider value={this.state}>{children}</Context.Provider>
+				</div>
+			</Basic>
+		)
+	}
 }

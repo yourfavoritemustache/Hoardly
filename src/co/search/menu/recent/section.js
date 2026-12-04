@@ -9,24 +9,18 @@ import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 
 export default function SearchMenuRecent() {
-    const dispatch = useDispatch()
-    const onClearClick = useCallback(()=>dispatch(recentSearchClear()), [])
+	const dispatch = useDispatch()
+	const onClearClick = useCallback(() => dispatch(recentSearchClear()), [])
 
-    return (
-        <Section className={s.section}>
-            <SectionTitle>
-                {t.s('recent')}
-            </SectionTitle>
+	return (
+		<Section className={s.section}>
+			<SectionTitle>{t.s('recent')}</SectionTitle>
 
-            <SectionActions>
-                <Button
-                    size='small'
-                    variant='outline'
-                    title={t.s('removeRecent')}
-                    onClick={onClearClick}>
-                    <Icon name='close' size='micro' />
-                </Button>
-            </SectionActions>
-        </Section>
-    )
+			<SectionActions>
+				<Button size='small' variant='outline' title={t.s('removeRecent')} onClick={onClearClick}>
+					<Icon name='close' size='micro' />
+				</Button>
+			</SectionActions>
+		</Section>
+	)
 }

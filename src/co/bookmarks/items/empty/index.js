@@ -8,30 +8,28 @@ import { makeStatus, getSearchEmpty } from '~data/selectors/bookmarks'
 import View from './view'
 
 class BookmarksEmpty extends React.Component {
-    static defaultProps = {
-        spaceId:        0,
-        compact:        false,
-    }
+	static defaultProps = {
+		spaceId: 0,
+		compact: false,
+	}
 
-    render() {
-        return (
-            <View {...this.props} />
-        )
-    }
+	render() {
+		return <View {...this.props} />
+	}
 }
 
 export default connect(
 	() => {
-        const getStatus = makeStatus()
-        const getCollection = makeCollection()
-    
-        return (state, { spaceId })=>({
-            collection: getCollection(state, spaceId),
-            status: getStatus(state, spaceId),
-            searchEmpty: getSearchEmpty(state, spaceId)
-        })
-    },
-	(dispatch)=>({
-		actions: bindActionCreators(bookmarksActions, dispatch)
-    })
+		const getStatus = makeStatus()
+		const getCollection = makeCollection()
+
+		return (state, { spaceId }) => ({
+			collection: getCollection(state, spaceId),
+			status: getStatus(state, spaceId),
+			searchEmpty: getSearchEmpty(state, spaceId),
+		})
+	},
+	(dispatch) => ({
+		actions: bindActionCreators(bookmarksActions, dispatch),
+	}),
 )(BookmarksEmpty)

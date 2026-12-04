@@ -10,42 +10,45 @@ import Icon from '~co/common/icon'
 import PickerFile from '~co/picker/file/element'
 
 export default function BookmarksAddFallbackFile({ spaceId, onEdit }) {
-    const dispatch = useDispatch()
+	const dispatch = useDispatch()
 
-    const onFile = useCallback(async file=>{
-        if (/\.(html|csv|json|enex)$/i.test(file.name)){
-            const openImport = await Confirm(
-                t.s('importConfirmTitle'),
-                {
-                    description: t.s('importConfirmDescription'),
-                    ok: t.s('importBookmarks')+'…',
-                }
-            )
-            
-            if (openImport)
-                window.open(links.app.import)
-            return
-        }
+	const onFile = useCallback(
+		async (file) => {
+			if (/\.(html|csv|json|enex)$/i.test(file.name)) {
+				const openImport = await Confirm(t.s('importConfirmTitle'), {
+					description: t.s('importConfirmDescription'),
+					ok: t.s('importBookmarks') + '…',
+				})
 
-        await new Promise((res, rej)=>{
-            dispatch(
-                oneUpload({
-                    collectionId: spaceId,
-                    file
-                }, (items)=>{
-                    onEdit && onEdit(items)
-                    res(items)
-                }, rej)
-            )
-        })
-    }, [spaceId, onEdit])
+				if (openImport) window.open(links.app.import)
+				return
+			}
 
-    return (
-        <MenuItem as='label'>
-            <PickerFile onFile={onFile}>
-                <Icon name='upload' />
-                {t.s('uploadFile')}
-            </PickerFile>
-        </MenuItem>
-    )
+			await new Promise((res, rej) => {
+				dispatch(
+					oneUpload(
+						{
+							collectionId: spaceId,
+							file,
+						},
+						(items) => {
+							onEdit && onEdit(items)
+							res(items)
+						},
+						rej,
+					),
+				)
+			})
+		},
+		[spaceId, onEdit],
+	)
+
+	return (
+		<MenuItem as='label'>
+			<PickerFile onFile={onFile}>
+				<Icon name='upload' />
+				{t.s('uploadFile')}
+			</PickerFile>
+		</MenuItem>
+	)
 }

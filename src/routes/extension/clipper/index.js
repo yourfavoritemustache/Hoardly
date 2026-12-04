@@ -7,22 +7,26 @@ import Content from './content'
 
 //faster load of current tab
 var _cached = null
-const currentTab = getMeta().then(val=>_cached = val).catch(()=>{})
+const currentTab = getMeta()
+	.then((val) => (_cached = val))
+	.catch(() => {})
 //-----
 
 export default function Clipper(props) {
-    const [item, setItem] = useState(_cached)
-    useEffect(async ()=>{
-        if (item) return
-        setItem(await currentTab)
-    },[])
+	const [item, setItem] = useState(_cached)
+	useEffect(async () => {
+		if (item) return
+		setItem(await currentTab)
+	}, [])
 
-    return (
-        <Screen>
-            {item ? (<>
-                <Header {...props} item={item} />
-                <Content {...props} item={item} />
-            </>) : null}
-        </Screen>
-    )
+	return (
+		<Screen>
+			{item ? (
+				<>
+					<Header {...props} item={item} />
+					<Content {...props} item={item} />
+				</>
+			) : null}
+		</Screen>
+	)
 }

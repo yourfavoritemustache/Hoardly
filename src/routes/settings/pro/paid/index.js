@@ -26,11 +26,11 @@ class SettingsProPaid extends React.Component {
 		return (
 			<Layout type='grid'>
 				<Alert {...this.props} />
-				
+
 				<Status {...this.props} />
 				<Price {...this.props} />
 				<Period {...this.props} />
-				
+
 				<Separator />
 
 				<Actions {...this.props} />
@@ -44,8 +44,8 @@ class SettingsProPaid extends React.Component {
 }
 
 export default connect(
-    state=>({
-        subscription: subscription(state)
+	(state) => ({
+		subscription: subscription(state),
 	}),
-	{ loadSubscription }
+	{ loadSubscription },
 )(SettingsProPaid)

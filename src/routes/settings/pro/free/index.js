@@ -8,25 +8,16 @@ import { Layout } from '~co/common/form'
 import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 
-export default ()=>{
+export default () => {
 	if (target == 'extension' && environment.includes('safari'))
 		return (
 			<Layout>
-				<Button 
-					href={config.links.pro.buy}
-					target='_blank'
-					variant='primary'
-					data-block>
+				<Button href={config.links.pro.buy} target='_blank' variant='primary' data-block>
 					<Icon name='open' size='micro' />
 					{t.s('upgradeToPro')}
 				</Button>
 			</Layout>
 		)
 
-	return (
-		<iframe
-			className={s.free}
-			plugins='true'
-			src={config.links.pro.frame} />
-	)
+	return <iframe className={s.free} plugins='true' src={config.links.pro.frame} />
 }

@@ -1,16 +1,13 @@
-import {
-	FILTERS_LOAD_PRE,
-	FILTERS_AUTOLOAD,
-} from '../constants/filters'
+import { FILTERS_LOAD_PRE, FILTERS_AUTOLOAD } from '../constants/filters'
 
-export const autoLoad = (spaceId, enabled=false)=>({
+export const autoLoad = (spaceId, enabled = false) => ({
 	type: FILTERS_AUTOLOAD,
 	spaceId: String(spaceId),
-	enabled
+	enabled,
 })
 
-export const load = (spaceId, query)=>({
+export const load = (spaceId, query) => ({
 	type: FILTERS_LOAD_PRE,
 	spaceId: String(spaceId),
-	query: query || {}
+	query: query || {},
 })

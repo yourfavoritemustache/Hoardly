@@ -10,46 +10,41 @@ import Modal from '~co/overlay/modal'
 import Stella from '~co/stella'
 
 export default function PageMySpaceHeaderAsk({ itemId, cId }) {
-    const enabled = useSelector(state=>state.config.ai_assistant)
-    const dispatch = useDispatch()
-    const [created, setCreated] = useState(false)
-    const [visible, setVisible] = useState(false)
+	const enabled = useSelector((state) => state.config.ai_assistant)
+	const dispatch = useDispatch()
+	const [created, setCreated] = useState(false)
+	const [visible, setVisible] = useState(false)
 
-    const onOpen = useCallback(e => {
-        e.preventDefault()
-        setCreated(true)
-        setVisible(true)
-    }, [])
+	const onOpen = useCallback((e) => {
+		e.preventDefault()
+		setCreated(true)
+		setVisible(true)
+	}, [])
 
-    const onToolCalled = useCallback(() => {
-        dispatch(bookmarkActions.refresh(cId))
-    }, [dispatch, cId])
+	const onToolCalled = useCallback(() => {
+		dispatch(bookmarkActions.refresh(cId))
+	}, [dispatch, cId])
 
-    const onClose = useCallback(() => {
-        setVisible(false)
-    }, [])
+	const onClose = useCallback(() => {
+		setVisible(false)
+	}, [])
 
-    if (!enabled) return null
+	if (!enabled) return null
 
-    return (
-        <>
-            {!itemId && (
-                <Button title={t.s('ask')} onClick={onOpen}>
-                    <Icon name='ai' />
-                    <span className='hide-on-small-body'>{t.s('ask')}</span>
-                </Button>
-            )}
+	return (
+		<>
+			{!itemId && (
+				<Button title={t.s('ask')} onClick={onOpen}>
+					<Icon name='ai' />
+					<span className='hide-on-small-body'>{t.s('ask')}</span>
+				</Button>
+			)}
 
-            {created && (
-                <Modal
-                    className={s.modal}
-                    hidden={!visible}
-                    onClose={onClose}>
-                    <Stella
-                        onToolCalled={onToolCalled}
-                        onClose={onClose} />
-                </Modal>
-            )}
-        </>
-    )
+			{created && (
+				<Modal className={s.modal} hidden={!visible} onClose={onClose}>
+					<Stella onToolCalled={onToolCalled} onClose={onClose} />
+				</Modal>
+			)}
+		</>
+	)
 }

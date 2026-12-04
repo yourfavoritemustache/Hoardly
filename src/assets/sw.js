@@ -1,10 +1,5 @@
 // On install, cache some stuff
-addEventListener('install', function (event) {
-	
-});
-
+addEventListener('install', function (event) {})
 
 // listen for requests
-addEventListener('fetch', function (event) {
-
-});
+addEventListener('fetch', function (event) {})

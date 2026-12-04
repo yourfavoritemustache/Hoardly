@@ -3,11 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import Edit from '~co/bookmarks/edit'
 
 export default function PageMyItemTabEdit({ item: { _id } }) {
-    const [ searchParams ] = useSearchParams()
+	const [searchParams] = useSearchParams()
 
-    return (
-        <Edit 
-            _id={_id}
-            autoFocus={searchParams.get('autoFocus')} />
-    )
+	return <Edit _id={_id} autoFocus={searchParams.get('autoFocus')} />
 }

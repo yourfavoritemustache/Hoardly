@@ -8,29 +8,23 @@ import { Item, ItemIcon, ItemTitle } from '~co/common/list'
 import Icon from '~co/common/icon'
 
 export default function SettingsBackupsAdd() {
-    const [creating, setCreating] = useState(false)
+	const [creating, setCreating] = useState(false)
 
-    const dispatch = useDispatch()
-    const onClickNew = useCallback((e)=>{
-        e.preventDefault()
-        dispatch(backup())
-        setCreating(true)
-    }, [])
+	const dispatch = useDispatch()
+	const onClickNew = useCallback((e) => {
+		e.preventDefault()
+		dispatch(backup())
+		setCreating(true)
+	}, [])
 
-    if (creating)
-        return (
-            <Alert variant='success'>
-                {t.s('backupCreating')}
-            </Alert>
-        )
+	if (creating) return <Alert variant='success'>{t.s('backupCreating')}</Alert>
 
-    return (
-        <Item
-            as='a'
-            href=''
-            onClick={onClickNew}>
-            <ItemIcon><Icon name='add' /></ItemIcon>
-            <ItemTitle>{t.s('createNew')}</ItemTitle>
-        </Item>
-    )
+	return (
+		<Item as='a' href='' onClick={onClickNew}>
+			<ItemIcon>
+				<Icon name='add' />
+			</ItemIcon>
+			<ItemTitle>{t.s('createNew')}</ItemTitle>
+		</Item>
+	)
 }

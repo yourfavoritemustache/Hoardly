@@ -8,58 +8,53 @@ import Header from './header'
 import Dialog from '~co/overlay/dialog'
 
 class ScreenBasic extends React.Component {
-    componentDidMount() {
-        this._darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-        this.onPrefersColorSchemeChange(this._darkModeMediaQuery)
-        this._darkModeMediaQuery.addListener(this.onPrefersColorSchemeChange)
-    }
+	componentDidMount() {
+		this._darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+		this.onPrefersColorSchemeChange(this._darkModeMediaQuery)
+		this._darkModeMediaQuery.addListener(this.onPrefersColorSchemeChange)
+	}
 
-    componentWillUnmount() {
-        this._darkModeMediaQuery && this._darkModeMediaQuery.removeListener(this.onPrefersColorSchemeChange)
-    }
+	componentWillUnmount() {
+		this._darkModeMediaQuery && this._darkModeMediaQuery.removeListener(this.onPrefersColorSchemeChange)
+	}
 
-    onPrefersColorSchemeChange = e => {
-        const app = e.matches ? 'night' : 'day'
+	onPrefersColorSchemeChange = (e) => {
+		const app = e.matches ? 'night' : 'day'
 
-        if (this.props.rehydrated)
-            if (this.props.theme.auto || (this.props.theme.app == app && this.props.theme.sidebar == app))
-                this.props.setTheme({ app, sidebar: app, auto: true })
-    }
+		if (this.props.rehydrated)
+			if (this.props.theme.auto || (this.props.theme.app == app && this.props.theme.sidebar == app))
+				this.props.setTheme({ app, sidebar: app, auto: true })
+	}
 
-    render() {
-        const { className='', children, theme, appSize, setTheme, rehydrated, ...etc } = this.props
-        
-        return (
-            <>
-                <Helmet defer={false}>
-                    <html
-                        data-theme={theme.app}
-                        data-app-size={appSize} />
-                    <meta name='theme-color' content={theme.app == 'night' ? '#2A2B2D' : '#FFFFFF'} />
-                </Helmet>
+	render() {
+		const { className = '', children, theme, appSize, setTheme, rehydrated, ...etc } = this.props
 
-                <div 
-                    {...etc}
-                    data-is-page
-                    className={s.page + ' ' + className}>
-                    {children}
+		return (
+			<>
+				<Helmet defer={false}>
+					<html data-theme={theme.app} data-app-size={appSize} />
+					<meta name='theme-color' content={theme.app == 'night' ? '#2A2B2D' : '#FFFFFF'} />
+				</Helmet>
 
-                    <Dialog />
-                </div>
-            </>
-        )
-    }
+				<div {...etc} data-is-page className={s.page + ' ' + className}>
+					{children}
+
+					<Dialog />
+				</div>
+			</>
+		)
+	}
 }
 
 export default connect(
-    (state, { appSize })=>({
-        rehydrated: state._persist.rehydrated,
-        theme: state.local.theme,
-        appSize: appSize || state.local.appSize,
-    }),
-    {
-        setTheme
-    }
+	(state, { appSize }) => ({
+		rehydrated: state._persist.rehydrated,
+		theme: state.local.theme,
+		appSize: appSize || state.local.appSize,
+	}),
+	{
+		setTheme,
+	},
 )(ScreenBasic)
 
 export { Header }

@@ -15,77 +15,75 @@ import Icon from '~co/common/icon'
 import { Button as ProfileButton } from '~co/user/profile'
 
 function ClipperHeader({ status, item }) {
-    const dispatch = useDispatch()
+	const dispatch = useDispatch()
 
-    let title = ''
+	let title = ''
 
-    switch(status) {
-        case 'new':     title = t.s('newString'); break
-        case 'idle':    title = ''; break
-        case 'loading': title = ''; break
-        case 'removed': title = t.s('removeSuccess'); break
-        default: {
-            let isNowSaved = false;
-            try { isNowSaved = isThisMinute(parseISO(item.created), new Date()) } catch(e){console.log(e)}
-            title = isNowSaved ? t.s('saved') : t.s('edit')
-        }
-        break
-    }
+	switch (status) {
+		case 'new':
+			title = t.s('newString')
+			break
+		case 'idle':
+			title = ''
+			break
+		case 'loading':
+			title = ''
+			break
+		case 'removed':
+			title = t.s('removeSuccess')
+			break
+		default:
+			{
+				let isNowSaved = false
+				try {
+					isNowSaved = isThisMinute(parseISO(item.created), new Date())
+				} catch (e) {
+					console.log(e)
+				}
+				title = isNowSaved ? t.s('saved') : t.s('edit')
+			}
+			break
+	}
 
-    const collectionPath = `/my/${status=='new' ? 0 : item.collectionId}`
+	const collectionPath = `/my/${status == 'new' ? 0 : item.collectionId}`
 
-    const getAskLink = useCallback((item)=>
-        `${config.links.app.index}/my/${item.collectionId}/item/${item._id}/ask`, []
-    )
+	const getAskLink = useCallback((item) => `${config.links.app.index}/my/${item.collectionId}/item/${item._id}/ask`, [])
 
-    const onAskClick = useCallback((e)=>{
-        if (status != 'new') return
-        e.preventDefault()
-        dispatch(draftCommit(item.link, ([item])=>
-            window.open(getAskLink(item), '_blank')
-        ))
-    }, [status, item.link])
+	const onAskClick = useCallback(
+		(e) => {
+			if (status != 'new') return
+			e.preventDefault()
+			dispatch(draftCommit(item.link, ([item]) => window.open(getAskLink(item), '_blank')))
+		},
+		[status, item.link],
+	)
 
-    return (
-        <Header data-no-shadow data-static>
-            <Button
-                as='a'
-                href={config.links.app.index+collectionPath}
-                target='_blank'
-                title='Raindrop.io'>
-                <LogoIcon className={s.logo} />
-            </Button>
+	return (
+		<Header data-no-shadow data-static>
+			<Button as='a' href={config.links.app.index + collectionPath} target='_blank' title='Raindrop.io'>
+				<LogoIcon className={s.logo} />
+			</Button>
 
-            <Title className={s.title}>{title}</Title>
+			<Title className={s.title}>{title}</Title>
 
-            <Space />
+			<Space />
 
-            <Button
-                as='a'
-                href={getAskLink(item)}
-                target='_blank'
-                title={t.s('ask')}
-                onClick={onAskClick}>
-                <Icon name='ai' />
-            </Button>
+			<Button as='a' href={getAskLink(item)} target='_blank' title={t.s('ask')} onClick={onAskClick}>
+				<Icon name='ai' />
+			</Button>
 
-            <Button
-                as='a'
-                href={`#${collectionPath}`}
-                title={t.s('defaultCollection-0')}>
-                <Icon name='search' />
-            </Button>
+			<Button as='a' href={`#${collectionPath}`} title={t.s('defaultCollection-0')}>
+				<Icon name='search' />
+			</Button>
 
-            <ProfileButton />
-        </Header>
-    )
+			<ProfileButton />
+		</Header>
+	)
 }
 
-export default connect(
-    (state, { item })=>{
-        return {
-            status: getDraftStatus(state, item.link),
-            item: getDraftItem(state, item.link),
-        }
-    }
-)(ClipperHeader)
+export default connect((state, { item }) => {
+	return {
+		status: getDraftStatus(state, item.link),
+		item: getDraftItem(state, item.link),
+	}
+})(ClipperHeader)

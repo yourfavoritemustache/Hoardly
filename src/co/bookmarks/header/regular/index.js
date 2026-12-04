@@ -14,50 +14,45 @@ import View from './view'
 import Export from '../../export/button'
 
 class BookmarksHeader extends React.Component {
-    static defaultProps = {
-        spaceId: 0,
-        compact: false,
-    }
+	static defaultProps = {
+		spaceId: 0,
+		compact: false,
+	}
 
-    render() {
-        let { status } = this.props
+	render() {
+		let { status } = this.props
 
-        return (
-            <Header 
-                className={s.header}
-                data-solid
-                data-is-header>
-                <Icon {...this.props} />
+		return (
+			<Header className={s.header} data-solid data-is-header>
+				<Icon {...this.props} />
 
-                <TitleWrap>
-                    <Title {...this.props} />
-                </TitleWrap>
+				<TitleWrap>
+					<Title {...this.props} />
+				</TitleWrap>
 
-                <Open 
-                    className={s.open}
-                    {...this.props} />
+				<Open className={s.open} {...this.props} />
 
-                <Space />
-                
-                <Sort {...this.props} />
-                <View {...this.props} />
-                {status.main == 'loaded' ? (<>
-                    <Export {...this.props} />
-                </>) : null}
-                <More {...this.props} />
-            </Header>
-        )
-    }
+				<Space />
+
+				<Sort {...this.props} />
+				<View {...this.props} />
+				{status.main == 'loaded' ? (
+					<>
+						<Export {...this.props} />
+					</>
+				) : null}
+				<More {...this.props} />
+			</Header>
+		)
+	}
 }
 
-export default connect(
-	() => {
-        const getCollection = makeCollection()
-        const getStatus = makeStatus()
-    
-        return (state, { spaceId })=>({
-            collection: getCollection(state, spaceId),
-            status: getStatus(state, spaceId),
-        })
-    }
-)(BookmarksHeader)
+export default connect(() => {
+	const getCollection = makeCollection()
+	const getStatus = makeStatus()
+
+	return (state, { spaceId }) => ({
+		collection: getCollection(state, spaceId),
+		status: getStatus(state, spaceId),
+	})
+})(BookmarksHeader)

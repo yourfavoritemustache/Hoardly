@@ -9,8 +9,10 @@ import Splash from '../_splash'
 export default function PageProtected({ redirect }) {
 	//auth
 	const dispatch = useDispatch()
-	const authorized = useSelector(state=>userStatus(state).authorized)
-	useEffect(()=>{dispatch(refresh())}, [])
+	const authorized = useSelector((state) => userStatus(state).authorized)
+	useEffect(() => {
+		dispatch(refresh())
+	}, [])
 
 	const { pathname, search } = useLocation()
 
@@ -19,12 +21,15 @@ export default function PageProtected({ redirect }) {
 			return <Outlet />
 
 		case 'no':
-			return (<>
-				<Navigate 
-					to={`/account/login${redirect?`?redirect=${encodeURIComponent(pathname+search)}`:''}`}
-					replace />
-				<Splash />
-			</>)
+			return (
+				<>
+					<Navigate
+						to={`/account/login${redirect ? `?redirect=${encodeURIComponent(pathname + search)}` : ''}`}
+						replace
+					/>
+					<Splash />
+				</>
+			)
 
 		default:
 			return <Splash />

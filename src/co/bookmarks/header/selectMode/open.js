@@ -6,45 +6,39 @@ import Icon from '~co/common/icon'
 import OpenAllBookmarks from '~co/bookmarks/openAll'
 
 class BookmarksSelectModeOpen extends React.Component {
-    static defaultProps = {
-        selectMode: {}
-    }
+	static defaultProps = {
+		selectMode: {},
+	}
 
-    state = {
-        show: false
-    }
+	state = {
+		show: false,
+	}
 
-    onOpenSelectedClick = ()=>
-        this.setState({ show: true })
+	onOpenSelectedClick = () => this.setState({ show: true })
 
-    onOpenSelectedClose = ()=>
-        this.setState({ show: false })
+	onOpenSelectedClose = () => this.setState({ show: false })
 
-    render() {
-        const { selectMode: { all, ids } } = this.props
+	render() {
+		const {
+			selectMode: { all, ids },
+		} = this.props
 
-        return (
-            <Button 
-                variant='outline'
-                title={t.s('open')}
-                disabled={!all && !ids.length}
-                onClick={this.onOpenSelectedClick}>
-                <Icon name='open' />
-                
-                <span className='hide-on-small-body'>
-                    {t.s('open')}
-                </span>
+		return (
+			<Button variant='outline' title={t.s('open')} disabled={!all && !ids.length} onClick={this.onOpenSelectedClick}>
+				<Icon name='open' />
 
-                {this.state.show ? (
-                    <OpenAllBookmarks
-                        spaceId={this.props.selectMode.spaceId}
-                        selected={true}
-                        onClose={this.onOpenSelectedClose}
-                        />
-                ) : null}
-            </Button>
-        )
-    }
+				<span className='hide-on-small-body'>{t.s('open')}</span>
+
+				{this.state.show ? (
+					<OpenAllBookmarks
+						spaceId={this.props.selectMode.spaceId}
+						selected={true}
+						onClose={this.onOpenSelectedClose}
+					/>
+				) : null}
+			</Button>
+		)
+	}
 }
 
 export default BookmarksSelectModeOpen

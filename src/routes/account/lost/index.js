@@ -13,95 +13,85 @@ import Header, { Title } from '~co/common/header'
 import { Error } from '~co/overlay/dialog'
 
 class AccountLost extends React.Component {
-    state = {
-        email: ''
-    }
+	state = {
+		email: '',
+	}
 
-    componentDidUpdate(prev) {
-        if (prev.error.lost != this.props.error.lost)
-            Error(this.props.error.lost)
-    }
+	componentDidUpdate(prev) {
+		if (prev.error.lost != this.props.error.lost) Error(this.props.error.lost)
+	}
 
-    onChangeValue = (e)=>
-        this.setState({[e.target.name]: e.target.value})
+	onChangeValue = (e) => this.setState({ [e.target.name]: e.target.value })
 
-    onSubmit = (e)=>{
-        e.preventDefault()
-        
-        this.props.lostPassword(this.state)
-    }
+	onSubmit = (e) => {
+		e.preventDefault()
 
-    render() {
-        const status = this.props.status.lost
+		this.props.lostPassword(this.state)
+	}
 
-        if (status == 'success')
-            return (
-                <Layout>
-                    <Header data-fancy>
-                        <Title>{t.s('passwordResetEmailSent')}</Title>
-                    </Header>
+	render() {
+		const status = this.props.status.lost
 
-                    <Button
-                        as={Link}
-                        variant='outline'
-                        data-block
-                        to='/account/login'>
-                        {t.s('signIn')}
-                    </Button>
-                </Layout>
-            )
+		if (status == 'success')
+			return (
+				<Layout>
+					<Header data-fancy>
+						<Title>{t.s('passwordResetEmailSent')}</Title>
+					</Header>
 
-        return (
-            <form onSubmit={this.onSubmit}>
-                <Helmet><title>{t.s('recoverPassword')}</title></Helmet>
-                <Header data-fancy>
-                    <Title>{t.s('recoverPassword')}</Title>
-                </Header>
+					<Button as={Link} variant='outline' data-block to='/account/login'>
+						{t.s('signIn')}
+					</Button>
+				</Layout>
+			)
 
-                <Layout>
-                    <Label>{t.s('email')}</Label>
-                    <Text
-                        type='email'
-                        inputMode='email'
-                        autoCapitalize='none'
-                        spellCheck='false'
-                        name='email'
-                        disabled={status=='loading'}
-                        autoFocus
-                        required
-                        value={this.state.email}
-                        onChange={this.onChangeValue} />
+		return (
+			<form onSubmit={this.onSubmit}>
+				<Helmet>
+					<title>{t.s('recoverPassword')}</title>
+				</Helmet>
+				<Header data-fancy>
+					<Title>{t.s('recoverPassword')}</Title>
+				</Header>
 
-                    <Buttons>
-                        {status == 'loading' ? (
-                            <Button variant='flat'>
-                                <Preloader />
-                            </Button>
-                        ) : (
-                            <Button
-                                as='input' 
-                                type='submit'
-                                variant='primary'
-                                value={t.s('recoverPassword')} />
-                        )}
+				<Layout>
+					<Label>{t.s('email')}</Label>
+					<Text
+						type='email'
+						inputMode='email'
+						autoCapitalize='none'
+						spellCheck='false'
+						name='email'
+						disabled={status == 'loading'}
+						autoFocus
+						required
+						value={this.state.email}
+						onChange={this.onChangeValue}
+					/>
 
-                        <Button
-                            as={Link}
-                            variant='outline'
-                            to='/account/login'>
-                            {t.s('cancel')}
-                        </Button>
-                    </Buttons>
-                </Layout>
-            </form>
-        )
-    }
+					<Buttons>
+						{status == 'loading' ? (
+							<Button variant='flat'>
+								<Preloader />
+							</Button>
+						) : (
+							<Button as='input' type='submit' variant='primary' value={t.s('recoverPassword')} />
+						)}
+
+						<Button as={Link} variant='outline' to='/account/login'>
+							{t.s('cancel')}
+						</Button>
+					</Buttons>
+				</Layout>
+			</form>
+		)
+	}
 }
 
 export default connect(
-    state=>({
-        status: userStatus(state),
-		error: errorReason(state)
-    }),
-    { lostPassword }
+	(state) => ({
+		status: userStatus(state),
+		error: errorReason(state),
+	}),
+	{ lostPassword },
 )(AccountLost)

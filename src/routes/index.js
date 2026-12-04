@@ -16,23 +16,23 @@ import Settings from './settings'
 const Router = target == 'web' ? BrowserRouter : HashRouter
 
 export default function Pages() {
-    return (
-        <Router>
-            <Routes>
-                <Route index element={<Default />} />
+	return (
+		<Router>
+			<Routes>
+				<Route index element={<Default />} />
 
-                <Route path='account'>{Account()}</Route>
-                <Route path='extension'>{Extension()}</Route>
+				<Route path='account'>{Account()}</Route>
+				<Route path='extension'>{Extension()}</Route>
 
-                <Route element={<Protected redirect />}>
-                    <Route path='add' element={<Add />} />
-                    <Route path='my'>{My()}</Route>
-                    <Route path='join/:token' element={<Join />} />
-                    <Route path='settings'>{Settings()}</Route>
-                </Route>
+				<Route element={<Protected redirect />}>
+					<Route path='add' element={<Add />} />
+					<Route path='my'>{My()}</Route>
+					<Route path='join/:token' element={<Join />} />
+					<Route path='settings'>{Settings()}</Route>
+				</Route>
 
-                <Route path='*' element={<NotFound />} />
-            </Routes>
-        </Router>
-    )
+				<Route path='*' element={<NotFound />} />
+			</Routes>
+		</Router>
+	)
 }

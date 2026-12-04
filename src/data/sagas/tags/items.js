@@ -1,8 +1,6 @@
 import { put, takeLatest } from 'redux-saga/effects'
 
-import {
-	TAGS_REORDER,
-} from '../../constants/tags'
+import { TAGS_REORDER } from '../../constants/tags'
 
 import { USER_UPDATE_REQ } from '../../constants/user'
 
@@ -17,8 +15,8 @@ function* reorder({ method }) {
 		type: USER_UPDATE_REQ,
 		user: {
 			config: {
-				tags_sort: method
-			}
-		}
+				tags_sort: method,
+			},
+		},
 	})
 }

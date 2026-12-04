@@ -1,21 +1,20 @@
-import {store} from '../index'
+import { store } from '../index'
 
-const AuthStatus = (store, {onNotAuthorized})=>{
+const AuthStatus = (store, { onNotAuthorized }) => {
 	let currentValue
 
-	store.subscribe(()=>{
+	store.subscribe(() => {
 		let previousValue = currentValue
 		currentValue = store.getState().user.status.authorized
 
-		if (previousValue !== currentValue){
-			switch(currentValue) {
+		if (previousValue !== currentValue) {
+			switch (currentValue) {
 				case 'no':
-					if (typeof onNotAuthorized == 'function')
-						onNotAuthorized()
-				break;
+					if (typeof onNotAuthorized == 'function') onNotAuthorized()
+					break
 			}
 		}
 	})
 }
 
-export default (options)=>AuthStatus(store, options)
+export default (options) => AuthStatus(store, options)

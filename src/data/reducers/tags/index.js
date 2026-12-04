@@ -3,30 +3,30 @@ import items from './items'
 import single from './single'
 import recent from './recent'
 
-export default function(state = initialState, action={}){
+export default function (state = initialState, action = {}) {
 	//Items
-	const caseItems = items(state,action);
-	if (caseItems) state = caseItems;
+	const caseItems = items(state, action)
+	if (caseItems) state = caseItems
 
 	//Single
-	const caseSingle = single(state,action);
-	if (caseSingle) state = caseSingle;
+	const caseSingle = single(state, action)
+	if (caseSingle) state = caseSingle
 
 	//Recent
-	const caseRecent = recent(state,action);
-	if (caseRecent) state = caseRecent;
+	const caseRecent = recent(state, action)
+	if (caseRecent) state = caseRecent
 
 	switch (action.type) {
-		case 'RESET':{
+		case 'RESET': {
 			return initialState
 		}
-	
+
 		default:
-			return state;
+			return state
 	}
 }
 
 const initialState = Immutable({
 	spaces: {},
-	recent: []
+	recent: [],
 })

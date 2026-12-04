@@ -6,31 +6,31 @@ import Header, { Title } from '~co/common/header'
 import CollectionIcon from '~co/collections/item/icon'
 
 export default class BookmarksHeaderSelectModeLoading extends React.Component {
-    static defaultProps = {
-        selectMode: {}
-    }
-    
-    strings = {
-        move: t.s('move'),
-        important: t.s('addToFavorites'),
-        importantRemove: t.s('removeFromFavorites'),
-        screenshot: t.s('clickToMakeScreenshot'),
-        removeTags: t.s('removeTags'),
-        reparse: t.s('refreshPreview'),
-        remove: t.s('remove')
-    }
+	static defaultProps = {
+		selectMode: {},
+	}
 
-    render() {
-        const { selectMode: { working } } = this.props
+	strings = {
+		move: t.s('move'),
+		important: t.s('addToFavorites'),
+		importantRemove: t.s('removeFromFavorites'),
+		screenshot: t.s('clickToMakeScreenshot'),
+		removeTags: t.s('removeTags'),
+		reparse: t.s('refreshPreview'),
+		remove: t.s('remove'),
+	}
 
-        return (
-            <Header>
-                <CollectionIcon loading={true} />
+	render() {
+		const {
+			selectMode: { working },
+		} = this.props
 
-                <Title>
-                    {this.strings[working] || t.s('loading')}…
-                </Title>
-            </Header>
-        )
-    }
+		return (
+			<Header>
+				<CollectionIcon loading={true} />
+
+				<Title>{this.strings[working] || t.s('loading')}…</Title>
+			</Header>
+		)
+	}
 }

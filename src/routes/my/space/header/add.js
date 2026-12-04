@@ -5,23 +5,19 @@ import { makeCollection } from '~data/selectors/collections'
 import Add from '~co/bookmarks/add'
 
 export default function PageMySpaceHeaderAdd({ cId, search }) {
-    const navigate = useNavigate()
+	const navigate = useNavigate()
 
-    const getCollection = useMemo(makeCollection, [])
-    const { access } = useSelector(state=>getCollection(state, cId))
+	const getCollection = useMemo(makeCollection, [])
+	const { access } = useSelector((state) => getCollection(state, cId))
 
-    const onEdit = useCallback(([item])=>{
-        navigate(`/my/${cId == 0 ? cId : item.collectionId}/item/${item._id}/edit`)
-    }, [cId])
+	const onEdit = useCallback(
+		([item]) => {
+			navigate(`/my/${cId == 0 ? cId : item.collectionId}/item/${item._id}/edit`)
+		},
+		[cId],
+	)
 
-    if (cId == -99 || !access || access.level < 3)
-        return null
+	if (cId == -99 || !access || access.level < 3) return null
 
-    return (
-        <Add 
-            autoFocus={true}
-            spaceId={cId}
-            search={search}
-            onEdit={onEdit} />
-    )
+	return <Add autoFocus={true} spaceId={cId} search={search} onEdit={onEdit} />
 }

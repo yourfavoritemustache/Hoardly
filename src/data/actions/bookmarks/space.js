@@ -1,62 +1,62 @@
-import { 
+import {
 	SPACE_LOAD_PRE,
 	SPACE_REFRESH_REQ,
 	SPACE_NEXTPAGE_REQ,
 	SPACE_CHANGE_SORT,
 	SPACE_VIEW_TOGGLE,
-	SPACE_VIEW_CONFIG
+	SPACE_VIEW_CONFIG,
 } from '../../constants/bookmarks'
 
 //Loading
-export const load = (spaceId, query={})=>({
+export const load = (spaceId, query = {}) => ({
 	type: SPACE_LOAD_PRE,
 	spaceId: String(spaceId),
-	query
+	query,
 })
 
-export const refresh = (spaceId)=>({
+export const refresh = (spaceId) => ({
 	type: SPACE_REFRESH_REQ,
-	spaceId: String(spaceId)
+	spaceId: String(spaceId),
 })
 
-export const nextPage = (spaceId)=>({
+export const nextPage = (spaceId) => ({
 	type: SPACE_NEXTPAGE_REQ,
-	spaceId: String(spaceId)
+	spaceId: String(spaceId),
 })
 
-export const changeSort = (spaceId, sort)=>({
+export const changeSort = (spaceId, sort) => ({
 	type: SPACE_CHANGE_SORT,
 	spaceId: String(spaceId),
-	sort
+	sort,
 })
 
-export const viewToggle = (spaceId, field)=>({
+export const viewToggle = (spaceId, field) => ({
 	type: SPACE_VIEW_TOGGLE,
 	spaceId: String(spaceId),
-	field
+	field,
 })
 
-export const changeCoverSize = (spaceId, view, value)=>{
-	switch(view) {
+export const changeCoverSize = (spaceId, view, value) => {
+	switch (view) {
 		case 'grid':
 		case 'masonry':
 			return {
 				type: SPACE_VIEW_CONFIG,
 				spaceId: String(spaceId),
-				raindrops_grid_cover_size: parseInt(value)
+				raindrops_grid_cover_size: parseInt(value),
 			}
 
 		default:
 			return {
 				type: SPACE_VIEW_CONFIG,
 				spaceId: String(spaceId),
-				raindrops_list_cover_size: parseInt(value)
+				raindrops_list_cover_size: parseInt(value),
 			}
 	}
 }
 
-export const setListCoverRight = (spaceId, raindrops_list_cover_right)=>({
+export const setListCoverRight = (spaceId, raindrops_list_cover_right) => ({
 	type: SPACE_VIEW_CONFIG,
 	spaceId: String(spaceId),
-	raindrops_list_cover_right
+	raindrops_list_cover_right,
 })

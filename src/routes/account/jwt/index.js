@@ -10,32 +10,27 @@ import Preloader from '~co/common/preloader'
 import Button from '~co/common/button'
 
 export default function JWT() {
-    const [search] = useSearchParams()
+	const [search] = useSearchParams()
 
-    const dispatch = useDispatch()
-    const error = useSelector(state=>errorReason(state).jwt)
-    const [redirectHome, setRedirectHome] = useState(false)
+	const dispatch = useDispatch()
+	const error = useSelector((state) => errorReason(state).jwt)
+	const [redirectHome, setRedirectHome] = useState(false)
 
-    useEffect(()=>{
-        const { token } = Object.fromEntries(new URLSearchParams(search))||{}
-        dispatch(loginWithJWT(token))
-    }, [search])
+	useEffect(() => {
+		const { token } = Object.fromEntries(new URLSearchParams(search)) || {}
+		dispatch(loginWithJWT(token))
+	}, [search])
 
-    useEffect(()=>{
-        if (error)
-            Error(error)
-                .then(()=>setRedirectHome(true))
-    }, [error])
+	useEffect(() => {
+		if (error) Error(error).then(() => setRedirectHome(true))
+	}, [error])
 
-    if (redirectHome)
-        return <Navigate to='/' />
+	if (redirectHome) return <Navigate to='/' />
 
-    return (
-        <Button 
-            data-block
-            disabled>
-            <Preloader />
-            {t.s('signIn')}…
-        </Button>
-    )
+	return (
+		<Button data-block disabled>
+			<Preloader />
+			{t.s('signIn')}…
+		</Button>
+	)
 }

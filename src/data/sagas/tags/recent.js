@@ -5,8 +5,8 @@ import { BOOKMARK_LOAD_REQ, BOOKMARK_DRAFT_LOAD_REQ, BOOKMARK_UPDATE_SUCCESS } f
 
 //Requests
 export default function* () {
-	yield takeLatest([ TAGS_RECENT_LOAD_REQ, BOOKMARK_UPDATE_SUCCESS ], load)
-	yield takeLatest([ BOOKMARK_LOAD_REQ, BOOKMARK_DRAFT_LOAD_REQ ], maybeLoadOnce)
+	yield takeLatest([TAGS_RECENT_LOAD_REQ, BOOKMARK_UPDATE_SUCCESS], load)
+	yield takeLatest([BOOKMARK_LOAD_REQ, BOOKMARK_DRAFT_LOAD_REQ], maybeLoadOnce)
 }
 
 let _once = false
@@ -17,21 +17,20 @@ function* maybeLoadOnce() {
 	yield load({})
 }
 
-function* load({ ignore=false }) {
-	if (ignore)
-		return;
+function* load({ ignore = false }) {
+	if (ignore) return
 
 	try {
-		const { items=[] } = yield call(Api.get, 'tags/recent')
+		const { items = [] } = yield call(Api.get, 'tags/recent')
 
 		yield put({
 			type: TAGS_RECENT_LOAD_SUCCESS,
-			tags: items
-		});
+			tags: items,
+		})
 	} catch (error) {
 		yield put({
 			type: TAGS_RECENT_LOAD_ERROR,
-			error
-		});
+			error,
+		})
 	}
 }

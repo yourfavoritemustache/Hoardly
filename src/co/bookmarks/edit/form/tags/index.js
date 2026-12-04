@@ -6,28 +6,30 @@ import TagsField from '~co/tags/field'
 import Suggested from './suggested'
 
 export default function BookmarkEditFormTags({ autoFocus, item, onCommit, onChange, onSave }) {
-    const onTagsFieldChange = useCallback((tags)=>onChange({ tags }), [onChange])
-    const onSuggestionClick = useCallback((tag)=>{
-        onChange({ tags: [...item.tags, tag] })
-        onSave()
-    }, [onChange, item.tags])
+	const onTagsFieldChange = useCallback((tags) => onChange({ tags }), [onChange])
+	const onSuggestionClick = useCallback(
+		(tag) => {
+			onChange({ tags: [...item.tags, tag] })
+			onSave()
+		},
+		[onChange, item.tags],
+	)
 
-    return (
-        <>
-            <Label>{t.s('tags')}</Label>
-            <div>
-                <TagsField 
-                    value={item.tags}
-                    spaceId={item.collectionId}
-                    
-                    autoFocus={autoFocus=='tags'}
-                    onChange={onTagsFieldChange}
-                    onBlur={onCommit} />
+	return (
+		<>
+			<Label>{t.s('tags')}</Label>
+			<div>
+				<TagsField
+					value={item.tags}
+					spaceId={item.collectionId}
 
-                <Suggested 
-                    item={item}
-                    onTagClick={onSuggestionClick} />
-            </div>
-        </>
-    )
+					autoFocus={autoFocus == 'tags'}
+					onChange={onTagsFieldChange}
+					onBlur={onCommit}
+				/>
+
+				<Suggested item={item} onTagClick={onSuggestionClick} />
+			</div>
+		</>
+	)
 }

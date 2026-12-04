@@ -1,7 +1,5 @@
 # Coding standards
 
-
-
 ## Comments
 
 - A comment explains how the code works to a reader who has never seen the issue tracker. Issue numbers, feature codes, ADR and glossary pointers belong in commit messages and PR bodies; the test catches those.
@@ -10,19 +8,13 @@
 
 ## Reuse
 
-
-
 ## Database
-
-
 
 ## Spec
 
 - Behaviour that departs from the issue (a feature it put out of scope, a different default) is either removed or recorded as a comment on the issue. A PR body states defaults and rules only after checking them against the code.
 
 ## Styling
-
-
 
 ## Review output
 
@@ -34,4 +26,3 @@ Each finding gives:
 - **Action**: the change that fixes it.
 
 ## Language level
-

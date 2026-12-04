@@ -6,11 +6,11 @@ import Sidebar from './sidebar'
 // import OnboardUpgrade from './onboard-upgrade'
 
 export default function PageMyLayout() {
-    return (
-        <SplitView>
-            <Sidebar />
-            <Outlet />
-            {/* <OnboardUpgrade /> */}
-        </SplitView>
-    )
+	return (
+		<SplitView>
+			<Sidebar />
+			<Outlet />
+			{/* <OnboardUpgrade /> */}
+		</SplitView>
+	)
 }

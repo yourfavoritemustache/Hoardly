@@ -7,51 +7,51 @@ import { changeCoverSize } from '~data/actions/bookmarks'
 import { Label, Range } from '~co/common/form'
 
 class BookmarksHeaderViewCoverSize extends React.Component {
-    static defaultProps = {
-        spaceId: 0,
-        collection: {}
-    }
+	static defaultProps = {
+		spaceId: 0,
+		collection: {},
+	}
 
-    onCoverSizeChange = (e)=>
-        this.props.changeCoverSize(this.props.spaceId, this.props.collection.view, parseInt(e.target.value))
+	onCoverSizeChange = (e) =>
+		this.props.changeCoverSize(this.props.spaceId, this.props.collection.view, parseInt(e.target.value))
 
-    render() {
-        const { collection: { view }, viewHide, coverSize } = this.props
+	render() {
+		const {
+			collection: { view },
+			viewHide,
+			coverSize,
+		} = this.props
 
-        switch(view) {
-            case 'grid':
-            case 'masonry':
-                if (viewHide.includes('cover')) return null
-            break
+		switch (view) {
+			case 'grid':
+			case 'masonry':
+				if (viewHide.includes('cover')) return null
+				break
 
-            default:
-                return null
-        }
+			default:
+				return null
+		}
 
-        return (
-            <>
-                <Label>{t.s('cover')}</Label>
-                
-                <div>
-                    <Range 
-                        min='1'
-                        max='10'
-                        value={coverSize}
-                        onChange={this.onCoverSizeChange} />
-                </div>
-            </>
-        )
-    }
+		return (
+			<>
+				<Label>{t.s('cover')}</Label>
+
+				<div>
+					<Range min='1' max='10' value={coverSize} onChange={this.onCoverSizeChange} />
+				</div>
+			</>
+		)
+	}
 }
 
 export default connect(
 	() => {
-        const getViewHide = makeViewHide()
+		const getViewHide = makeViewHide()
 
-        return (state, { spaceId, collection: { view } })=>({
-            viewHide: getViewHide(state, spaceId),
-            coverSize: getCoverSize(state, view)
-        })
-    },
-	{ changeCoverSize }
+		return (state, { spaceId, collection: { view } }) => ({
+			viewHide: getViewHide(state, spaceId),
+			coverSize: getCoverSize(state, view),
+		})
+	},
+	{ changeCoverSize },
 )(BookmarksHeaderViewCoverSize)

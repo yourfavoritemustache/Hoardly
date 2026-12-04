@@ -13,65 +13,58 @@ import Picker from '~co/collections/picker'
 import Suggested from './suggested'
 
 export default function BookmarkEditFormCollection({ item, onChange, onSave }) {
-    const dispatch = useDispatch()
+	const dispatch = useDispatch()
 
-    const [pick, setPick] = useState(false)
+	const [pick, setPick] = useState(false)
 
-    //path
-    useEffect(()=>dispatch(load()), [])
-    const getCollectionPath = useMemo(()=>makeCollectionPath(), [])
-    const path = useSelector(state=>getCollectionPath(state, item.collectionId, { self: true }))
-    const pathText = useMemo(()=>path.map((p)=>p.title).join(' / '), [path])
+	//path
+	useEffect(() => dispatch(load()), [])
+	const getCollectionPath = useMemo(() => makeCollectionPath(), [])
+	const path = useSelector((state) => getCollectionPath(state, item.collectionId, { self: true }))
+	const pathText = useMemo(() => path.map((p) => p.title).join(' / '), [path])
 
-    //button
-    const buttonRef = useRef(null)
+	//button
+	const buttonRef = useRef(null)
 
-    const onPickerClick = useCallback((e)=>{
-        e.preventDefault()
-        setPick(true)
-    }, [setPick])
+	const onPickerClick = useCallback(
+		(e) => {
+			e.preventDefault()
+			setPick(true)
+		},
+		[setPick],
+	)
 
-    const onPickerClose = useCallback(()=>{
-        setPick(false)
-        buttonRef.current?.focus()
-    }, [buttonRef, setPick])
+	const onPickerClose = useCallback(() => {
+		setPick(false)
+		buttonRef.current?.focus()
+	}, [buttonRef, setPick])
 
-    const pickerEvents = useMemo(()=>({
-        onItemClick: ({ _id })=>{
-            onChange({ collectionId: _id })
-            if (typeof onSave == 'function')
-                onSave()
-            onPickerClose()
-        }
-    }), [onChange, onSave, onPickerClose])
+	const pickerEvents = useMemo(
+		() => ({
+			onItemClick: ({ _id }) => {
+				onChange({ collectionId: _id })
+				if (typeof onSave == 'function') onSave()
+				onPickerClose()
+			},
+		}),
+		[onChange, onSave, onPickerClose],
+	)
 
-    return (
-        <>
-            <Label>{t.s('collection')}</Label>
+	return (
+		<>
+			<Label>{t.s('collection')}</Label>
 
-            <div>
-                <Button 
-                    ref={buttonRef}
-                    href=''
-                    variant='flat'
-                    onClick={onPickerClick}
-                    title={pathText}>
-                    <CollectionIcon {...(_.last(path)||{})} />
-                    <span>{pathText || t.s('selectCollection')+'…'}</span>
-                    <Icon name='arrow' />
-                </Button>
+			<div>
+				<Button ref={buttonRef} href='' variant='flat' onClick={onPickerClick} title={pathText}>
+					<CollectionIcon {...(_.last(path) || {})} />
+					<span>{pathText || t.s('selectCollection') + '…'}</span>
+					<Icon name='arrow' />
+				</Button>
 
-                <Suggested 
-                    item={item}
-                    events={pickerEvents} />
-            </div>
+				<Suggested item={item} events={pickerEvents} />
+			</div>
 
-            {pick && (
-                <Picker 
-                    activeId={item.collectionId}
-                    events={pickerEvents}
-                    onClose={onPickerClose} />
-            )}
-        </>
-    )
+			{pick && <Picker activeId={item.collectionId} events={pickerEvents} onClose={onPickerClose} />}
+		</>
+	)
 }

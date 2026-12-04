@@ -1,58 +1,54 @@
 import browser from './browser'
 
 export const hotkeys = {
-    async getAll() {
-        try{
-            const commands = await browser.commands.getAll()
-            if (commands?.[0]?.name)
-                return commands
-        } catch(e){
-            console.log(e)
-        }
+	async getAll() {
+		try {
+			const commands = await browser.commands.getAll()
+			if (commands?.[0]?.name) return commands
+		} catch (e) {
+			console.log(e)
+		}
 
-        //fallback, get commands from manifest file
-        //useful for safari, for some reason browser.commands.getAll doesn't work
-        try{
-            const { commands={} } = await browser.runtime.getManifest()
-            const { os } = await browser.runtime.getPlatformInfo()
+		//fallback, get commands from manifest file
+		//useful for safari, for some reason browser.commands.getAll doesn't work
+		try {
+			const { commands = {} } = await browser.runtime.getManifest()
+			const { os } = await browser.runtime.getPlatformInfo()
 
-            return Object.entries(commands)
-                .map(([name, { suggested_key={}, description='' }])=>{
-                    var shortcut = suggested_key?.[os] || suggested_key?.default || ''
+			return Object.entries(commands)
+				.map(([name, { suggested_key = {}, description = '' }]) => {
+					var shortcut = suggested_key?.[os] || suggested_key?.default || ''
 
-                    if (os == 'mac')
-                        shortcut = shortcut.replace(/^Ctrl/, '⌘').replace(/^MacCtrl/, '⌃')
+					if (os == 'mac') shortcut = shortcut.replace(/^Ctrl/, '⌘').replace(/^MacCtrl/, '⌃')
 
-                    return {
-                        name,
-                        description,
-                        shortcut
-                    }
-                })
-                .filter(({ shortcut })=>shortcut)
-        } catch(e) {}
-        
-        return [] 
-    },
+					return {
+						name,
+						description,
+						shortcut,
+					}
+				})
+				.filter(({ shortcut }) => shortcut)
+		} catch (e) {}
 
-    async getByName(name) {
-        const commands = await hotkeys.getAll()
-        for(const command of commands)
-            if (command.name == name)
-                return command
-    },
+		return []
+	},
 
-    link() {
-        switch(process.env.EXTENSION_VENDOR) {
-            case 'firefox':
-                return 'https://support.mozilla.org/en-US/kb/manage-extension-shortcuts-firefox'
+	async getByName(name) {
+		const commands = await hotkeys.getAll()
+		for (const command of commands) if (command.name == name) return command
+	},
 
-            case 'chrome':
-            case 'edge':
-            case 'opera':
-                return 'chrome://extensions/shortcuts'
-        }
+	link() {
+		switch (process.env.EXTENSION_VENDOR) {
+			case 'firefox':
+				return 'https://support.mozilla.org/en-US/kb/manage-extension-shortcuts-firefox'
 
-        return undefined
-    }
+			case 'chrome':
+			case 'edge':
+			case 'opera':
+				return 'chrome://extensions/shortcuts'
+		}
+
+		return undefined
+	},
 }

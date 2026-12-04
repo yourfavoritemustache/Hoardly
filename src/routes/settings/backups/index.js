@@ -12,10 +12,14 @@ import Add from './add'
 import Files from './files'
 import Cloud from './cloud'
 
-export default (props)=>(
+export default (props) => (
 	<>
-		<Helmet><title>{t.s('backups')}</title></Helmet>
-		<Header data-fancy><Title>{t.s('backups')}</Title></Header>
+		<Helmet>
+			<title>{t.s('backups')}</title>
+		</Helmet>
+		<Header data-fancy>
+			<Title>{t.s('backups')}</Title>
+		</Header>
 
 		<Layout type='grid'>
 			<Automatic {...props} />

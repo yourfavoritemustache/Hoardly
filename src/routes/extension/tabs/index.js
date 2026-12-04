@@ -17,51 +17,36 @@ import Action from './action'
 export { preload }
 
 export default function ExtensionTabsScreen() {
-    const params = useParams()
-    const { tabs, setTabs, granted, requestPermission } = useTabs()
-    const [collectionId, setCollectionId] = useState(params.collectionId)
-    const [tags, setTags] = useState(()=>[numericDate(new Date())])
-    const [close, setClose] = useState(true)
-    const {onSubmit, loading} = useSubmit({ tabs, collectionId, tags, close })
+	const params = useParams()
+	const { tabs, setTabs, granted, requestPermission } = useTabs()
+	const [collectionId, setCollectionId] = useState(params.collectionId)
+	const [tags, setTags] = useState(() => [numericDate(new Date())])
+	const [close, setClose] = useState(true)
+	const { onSubmit, loading } = useSubmit({ tabs, collectionId, tags, close })
 
-    return (
-        <Screen>
-            <Header />
-            
-            <form onSubmit={onSubmit}>
-                <Layout type='grid'>
-                    {granted ? (
-                        <List
-                            tabs={tabs}
-                            setTabs={setTabs} />
-                    ) : (
-                        <Permission onRequestClick={requestPermission} />
-                    )}
+	return (
+		<Screen>
+			<Header />
 
-                    {tabs.length>0 && (<>
-                        <Collection
-                            loading={loading}
-                            collectionId={collectionId}
-                            setCollectionId={setCollectionId} />
+			<form onSubmit={onSubmit}>
+				<Layout type='grid'>
+					{granted ? <List tabs={tabs} setTabs={setTabs} /> : <Permission onRequestClick={requestPermission} />}
 
-                        <Tags
-                            loading={loading}
-                            collectionId={collectionId}
-                            tags={tags}
-                            setTags={setTags} />
+					{tabs.length > 0 && (
+						<>
+							<Collection loading={loading} collectionId={collectionId} setCollectionId={setCollectionId} />
 
-                        <Close 
-                            close={close}
-                            setClose={setClose} />
+							<Tags loading={loading} collectionId={collectionId} tags={tags} setTags={setTags} />
 
-                        <Separator variant='transparent' />
+							<Close close={close} setClose={setClose} />
 
-                        <Action 
-                            tabs={tabs}
-                            loading={loading} />
-                    </>)}
-                </Layout>
-            </form>
-        </Screen>
-    )
+							<Separator variant='transparent' />
+
+							<Action tabs={tabs} loading={loading} />
+						</>
+					)}
+				</Layout>
+			</form>
+		</Screen>
+	)
 }

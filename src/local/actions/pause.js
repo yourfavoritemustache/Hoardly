@@ -1,6 +1,6 @@
 import { PAUSE_SET } from '../constants'
 
-export const setPause = (pause)=>({
+export const setPause = (pause) => ({
 	type: PAUSE_SET,
-	pause
+	pause,
 })

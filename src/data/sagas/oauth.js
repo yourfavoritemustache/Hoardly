@@ -18,179 +18,179 @@ export default function* () {
 }
 
 function* connectionsLoad() {
-    try {
+	try {
 		const { items } = yield call(Api.get, 'oauth/connections')
 
 		yield put({
 			type: c.OAUTH_CONNECTIONS_LOAD_SUCCESS,
-			items
+			items,
 		})
 	} catch (error) {
 		yield put({
 			type: c.OAUTH_CONNECTIONS_LOAD_ERROR,
-			error
+			error,
 		})
 	}
 }
 
 function* myLoad() {
-    try {
+	try {
 		const { items } = yield call(Api.get, 'oauth/clients')
 
 		yield put({
 			type: c.OAUTH_MY_LOAD_SUCCESS,
-			items
+			items,
 		})
 	} catch (error) {
 		yield put({
 			type: c.OAUTH_MY_LOAD_ERROR,
-			error
+			error,
 		})
 	}
 }
 
 function* clientCreate({ obj, onSuccess, onFail }) {
-    try {
+	try {
 		const { item } = yield call(Api.post, 'oauth/client', obj)
 
 		yield put({
 			type: c.OAUTH_CLIENT_CREATE_SUCCESS,
 			item,
-			onSuccess
+			onSuccess,
 		})
 	} catch (error) {
 		yield put({
 			type: c.OAUTH_CLIENT_CREATE_ERROR,
 			error,
-			onFail
+			onFail,
 		})
 	}
 }
 
 function* clientUpdate({ _id, obj, onSuccess, onFail }) {
-    try {
+	try {
 		const { item } = yield call(Api.put, `oauth/client/${_id}`, obj)
 
 		yield put({
 			type: c.OAUTH_CLIENT_UPDATE_SUCCESS,
 			_id,
 			item,
-			onSuccess
+			onSuccess,
 		})
 	} catch (error) {
 		yield put({
 			type: c.OAUTH_CLIENT_UPDATE_ERROR,
 			_id,
 			error,
-			onFail
+			onFail,
 		})
 	}
 }
 
 function* clientRevoke({ _id }) {
-    try {
+	try {
 		yield call(Api.put, `oauth/client/${_id}/revoke`)
 
 		yield put({
 			type: c.OAUTH_CLIENT_REVOKE_SUCCESS,
-			_id
+			_id,
 		})
 	} catch (error) {
 		yield put({
 			type: c.OAUTH_CLIENT_REVOKE_ERROR,
 			_id,
-			error
+			error,
 		})
 	}
 }
 
 function* clientRemove({ _id }) {
-    try {
+	try {
 		yield call(Api.del, `oauth/client/${_id}`)
 
 		yield put({
 			type: c.OAUTH_CLIENT_REMOVE_SUCCESS,
-			_id
+			_id,
 		})
 	} catch (error) {
 		yield put({
 			type: c.OAUTH_CLIENT_REMOVE_ERROR,
 			_id,
-			error
+			error,
 		})
 	}
 }
 
 function* clientIconUpload({ _id, icon, onSuccess, onFail }) {
-    try {
+	try {
 		const { item } = yield call(Api.upload, `oauth/client/${_id}/icon`, { icon }, { timeout: 0 })
 
 		yield put({
 			type: c.OAUTH_CLIENT_ICON_UPLOAD_SUCCESS,
 			_id,
 			item,
-			onSuccess
+			onSuccess,
 		})
 	} catch (error) {
 		yield put({
 			type: c.OAUTH_CLIENT_ICON_UPLOAD_ERROR,
 			_id,
 			error,
-			onFail
+			onFail,
 		})
 	}
 }
 
 function* clientResetSecret({ _id }) {
-    try {
+	try {
 		const { item } = yield call(Api.put, `oauth/client/${_id}/reset_secret`)
 
 		yield put({
 			type: c.OAUTH_CLIENT_RESET_SECRET_SUCCESS,
 			_id,
-			item
+			item,
 		})
 	} catch (error) {
 		yield put({
 			type: c.OAUTH_CLIENT_RESET_SECRET_ERROR,
 			_id,
-			error
+			error,
 		})
 	}
 }
 
 function* clientTestTokenLoad({ _id }) {
-    try {
+	try {
 		const { token } = yield call(Api.get, `oauth/client/${_id}/test_token`)
 
 		yield put({
 			type: c.OAUTH_CLIENT_TEST_TOKEN_LOAD_SUCCESS,
 			_id,
-			token
+			token,
 		})
 	} catch (error) {
 		yield put({
 			type: c.OAUTH_CLIENT_TEST_TOKEN_LOAD_ERROR,
 			_id,
-			error
+			error,
 		})
 	}
 }
 
 function* clientTestTokenCreate({ _id }) {
-    try {
+	try {
 		const { token } = yield call(Api.post, `oauth/client/${_id}/test_token`)
 
 		yield put({
 			type: c.OAUTH_CLIENT_TEST_TOKEN_CREATE_SUCCESS,
 			_id,
-			token
+			token,
 		})
 	} catch (error) {
 		yield put({
 			type: c.OAUTH_CLIENT_TEST_TOKEN_CREATE_ERROR,
 			_id,
-			error
+			error,
 		})
 	}
 }

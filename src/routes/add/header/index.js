@@ -9,26 +9,22 @@ import { Button as ProfileButton } from '~co/user/profile'
 import Title from './title'
 import Close from './close'
 
-export default (props)=>{
-    return (
-        <Header data-no-shadow data-static>
-            <FirstAction>
-                <Button
-                    as='a'
-                    href={config.links.app.index}
-                    target='_blank'
-                    title='Raindrop.io'>
-                    <LogoIcon className={s.logo} />
-                </Button>
-            </FirstAction>
-    
-            <Title {...props} />
-    
-            <Space />
+export default (props) => {
+	return (
+		<Header data-no-shadow data-static>
+			<FirstAction>
+				<Button as='a' href={config.links.app.index} target='_blank' title='Raindrop.io'>
+					<LogoIcon className={s.logo} />
+				</Button>
+			</FirstAction>
 
-            <ProfileButton />
-    
-            <Close {...props} />
-        </Header>
-    )
+			<Title {...props} />
+
+			<Space />
+
+			<ProfileButton />
+
+			<Close {...props} />
+		</Header>
+	)
 }

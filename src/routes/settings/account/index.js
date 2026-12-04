@@ -14,10 +14,14 @@ import LogoutAll from './logoutAll'
 import Reset from './reset'
 import Remove from './remove'
 
-export default (props)=>(
+export default (props) => (
 	<>
-		<Helmet><title>{t.s('accountSettings')}</title></Helmet>
-		<Header data-fancy><Title>{t.s('account')}</Title></Header>
+		<Helmet>
+			<title>{t.s('accountSettings')}</title>
+		</Helmet>
+		<Header data-fancy>
+			<Title>{t.s('account')}</Title>
+		</Header>
 
 		<Layout type='grid'>
 			<Profile {...props} />

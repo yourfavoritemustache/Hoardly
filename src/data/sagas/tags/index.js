@@ -4,9 +4,5 @@ import single from './single'
 import recent from './recent'
 
 export default function* () {
-	yield all([
-		items(),
-		single(),
-		recent()
-	])
+	yield all([items(), single(), recent()])
 }

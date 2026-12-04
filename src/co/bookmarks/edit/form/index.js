@@ -16,50 +16,48 @@ import Important from './important'
 import Date from './date'
 
 export default function BookmarkEditForm(props) {
-    const dispatch = useDispatch()
+	const dispatch = useDispatch()
 
-    //load suggestions
-    useEffect(()=>
-        { dispatch(suggestFields(props.item)) },
-        [props.item._id, props.status]
-    )
+	//load suggestions
+	useEffect(() => {
+		dispatch(suggestFields(props.item))
+	}, [props.item._id, props.status])
 
-    const onSubmitForm = useCallback(e=>{
-        e.preventDefault()
-        e.stopPropagation()
-        
-        props.onSave().then(()=>{
-            if (props.autoWindowClose)
-                window.close()
-        })
-    }, [props.onSave, props.autoWindowClose])
+	const onSubmitForm = useCallback(
+		(e) => {
+			e.preventDefault()
+			e.stopPropagation()
 
-    return (
-        <form 
-            className={s.form}
-            data-status={props.status}
-            onSubmit={onSubmitForm}>
-            <Layout type='grid'>
-                <Cover {...props} />
-                <Title  {...props} />
-                <Note {...props} />
-                
-                <Collection {...props} />
-                <Tags {...props} />
-                <Link {...props} />
+			props.onSave().then(() => {
+				if (props.autoWindowClose) window.close()
+			})
+		},
+		[props.onSave, props.autoWindowClose],
+	)
 
-                <div />
-                <Group>
-                    <Important {...props} />
-                    <Reminder {...props} />
-                </Group>
-                
-                <Date {...props} />
+	return (
+		<form className={s.form} data-status={props.status} onSubmit={onSubmitForm}>
+			<Layout type='grid'>
+				<Cover {...props} />
+				<Title {...props} />
+				<Note {...props} />
 
-                <Separator variant='transparent' />
-                
-                <Action {...props} />
-            </Layout>
-        </form>
-    )
+				<Collection {...props} />
+				<Tags {...props} />
+				<Link {...props} />
+
+				<div />
+				<Group>
+					<Important {...props} />
+					<Reminder {...props} />
+				</Group>
+
+				<Date {...props} />
+
+				<Separator variant='transparent' />
+
+				<Action {...props} />
+			</Layout>
+		</form>
+	)
 }

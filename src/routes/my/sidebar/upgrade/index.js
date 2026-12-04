@@ -10,37 +10,36 @@ import Pic from './pic.svg?component'
 import UserUpgrade from '~co/user/upgrade'
 
 export default function Upgrade() {
-    const [show, setShow] = useState(false)
-    const onShowClick = useCallback((e)=>{
-        e.preventDefault()
-        setShow(true)
-    }, [setShow])
+	const [show, setShow] = useState(false)
+	const onShowClick = useCallback(
+		(e) => {
+			e.preventDefault()
+			setShow(true)
+		},
+		[setShow],
+	)
 
-    const pro = useSelector(isPro)
+	const pro = useSelector(isPro)
 
-    let message = useMemo(()=>{
-        if (_.random(0,1)==1)
-            return t.s('proFeaturesList')
-        return t.s('proGreeting')
-    }, [])
-    
-    if (pro) return null
+	let message = useMemo(() => {
+		if (_.random(0, 1) == 1) return t.s('proFeaturesList')
+		return t.s('proGreeting')
+	}, [])
 
-    return (
-        <>
-            <a
-                href={config.links.pro.buy}
-                onClick={onShowClick}
-                className={s.upgrade}>
-                <span className={s.title}>
-                    <span className={s.headline}>{message}</span>
-                    {t.s('upgradeToPro')}
-                </span>
+	if (pro) return null
 
-                <Pic className={s.pic} />
-            </a>
+	return (
+		<>
+			<a href={config.links.pro.buy} onClick={onShowClick} className={s.upgrade}>
+				<span className={s.title}>
+					<span className={s.headline}>{message}</span>
+					{t.s('upgradeToPro')}
+				</span>
 
-            {show ? <UserUpgrade onClose={()=>setShow(false)} /> : null}
-        </>
-    )
+				<Pic className={s.pic} />
+			</a>
+
+			{show ? <UserUpgrade onClose={() => setShow(false)} /> : null}
+		</>
+	)
 }

@@ -6,10 +6,5 @@ import useWithWebView from '~co/highlights/useWithWebView'
 export default function PageMyItemTabWeb({ item: { _id, link }, webViewRef }) {
 	useWithWebView(webViewRef, _id)
 
-    return (
-		<WebView 
-			ref={webViewRef}
-			className={s.web} 
-			src={link} />
-	)
+	return <WebView ref={webViewRef} className={s.web} src={link} />
 }

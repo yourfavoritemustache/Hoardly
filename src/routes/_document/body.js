@@ -1,5 +1,5 @@
 import React from 'react'
 
-const DocumentBody = ()=>null
+const DocumentBody = () => null
 
 export default DocumentBody

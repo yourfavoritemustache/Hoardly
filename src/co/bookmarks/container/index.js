@@ -9,37 +9,39 @@ import Items from '../items'
 import Footer from '../footer'
 
 function BookmarksContainer(props) {
-    const { spaceId, search } = props
-    const dispatch = useDispatch()
-    const sort = useSelector(state=>state.config.raindrops_sort)
-    const searchByScore = useSelector(state=>state.config.raindrops_search_by_score)
+	const { spaceId, search } = props
+	const dispatch = useDispatch()
+	const sort = useSelector((state) => state.config.raindrops_sort)
+	const searchByScore = useSelector((state) => state.config.raindrops_search_by_score)
 
-    useEffect(()=>{
-        dispatch(load(spaceId, {
-            search,
-            sort: search && searchByScore ? 'score' : sort,
-        }))
-    }, [spaceId, search])
+	useEffect(() => {
+		dispatch(
+			load(spaceId, {
+				search,
+				sort: search && searchByScore ? 'score' : sort,
+			}),
+		)
+	}, [spaceId, search])
 
-    return (
-        <Wrap key={spaceId} {...props}>
-            <Header {...props} />
+	return (
+		<Wrap key={spaceId} {...props}>
+			<Header {...props} />
 
-            <Scroll {...props}>
-                <Items {...props} />
-                <Footer {...props} />
-            </Scroll>
-        </Wrap>
-    )
+			<Scroll {...props}>
+				<Items {...props} />
+				<Footer {...props} />
+			</Scroll>
+		</Wrap>
+	)
 }
 
 BookmarksContainer.defaultProps = {
-    spaceId:        0,
-    activeId:       0,
-    index:          0,
-    compact:        false,
-    compactLimit:   7,
-    events:         {}  //onBookmarkClick
+	spaceId: 0,
+	activeId: 0,
+	index: 0,
+	compact: false,
+	compactLimit: 7,
+	events: {}, //onBookmarkClick
 }
 
 export default BookmarksContainer

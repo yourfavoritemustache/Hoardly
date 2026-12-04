@@ -6,22 +6,17 @@ import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 
 export default function DevHelp() {
-    return (
-        <Buttons>
-            <Button
-                href={config.links.dev.github}
-                target='_blank'>
-                <Icon name='github' />
-                Github
-            </Button>
+	return (
+		<Buttons>
+			<Button href={config.links.dev.github} target='_blank'>
+				<Icon name='github' />
+				Github
+			</Button>
 
-            <Button
-                href={config.links.dev.index}
-                target='_blank'
-                variant='link'>
-                <Icon name='help' />
-                API Documentation
-            </Button>
-        </Buttons>
-    )
+			<Button href={config.links.dev.index} target='_blank' variant='link'>
+				<Icon name='help' />
+				API Documentation
+			</Button>
+		</Buttons>
+	)
 }

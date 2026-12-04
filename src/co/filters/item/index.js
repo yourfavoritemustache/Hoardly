@@ -5,46 +5,32 @@ import Icon from '~co/common/icon'
 import SuperLink from '~co/common/superLink'
 import useItemInfo from './useItemInfo'
 
-function SuggestionItem({ item, className='', forwardedRef, ...etc}) {
-    const { icon, title, info, token } = useItemInfo(item)
-    const { query } = item
+function SuggestionItem({ item, className = '', forwardedRef, ...etc }) {
+	const { icon, title, info, token } = useItemInfo(item)
+	const { query } = item
 
-    return (
-        <>
-            <Item 
-                ref={forwardedRef}
-                className={s.item+' '+className}
-                data-token={token}
-                data-id={item._id}
-                {...etc}>
-                {typeof icon == 'object' && icon}
-                {typeof icon == 'string' && (
-                    <ItemIcon className={s.icon}>
-                        <Icon 
-                            name={icon} />
-                    </ItemIcon>
-                )}
+	return (
+		<>
+			<Item ref={forwardedRef} className={s.item + ' ' + className} data-token={token} data-id={item._id} {...etc}>
+				{typeof icon == 'object' && icon}
+				{typeof icon == 'string' && (
+					<ItemIcon className={s.icon}>
+						<Icon name={icon} />
+					</ItemIcon>
+				)}
 
-                <ItemTitle>
-                    {title}
-                </ItemTitle>
+				<ItemTitle>{title}</ItemTitle>
 
-                <ItemInfo>
-                    {info}
-                </ItemInfo>
+				<ItemInfo>{info}</ItemInfo>
 
-                {!etc.onClick ? (
-                    <SuperLink 
-                        to={`/my/0/${query}`}
-                        tabIndex='0'/>
-                ) : null}
-            </Item>
+				{!etc.onClick ? <SuperLink to={`/my/0/${query}`} tabIndex='0' /> : null}
+			</Item>
 
-            {item._id == 'current' && <Separator />}
-        </>
-    )
+			{item._id == 'current' && <Separator />}
+		</>
+	)
 }
 
 export default forwardRef((props, ref) => {
-    return <SuggestionItem {...props} forwardedRef={ref} />
+	return <SuggestionItem {...props} forwardedRef={ref} />
 })

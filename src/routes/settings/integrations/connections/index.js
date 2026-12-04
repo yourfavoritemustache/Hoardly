@@ -12,61 +12,54 @@ import Icon from '~co/common/icon'
 import { Confirm } from '~co/overlay/dialog'
 
 class SettingsIntegrationsConnections extends React.Component {
-    componentDidMount() {
-        this.props.connectionsLoad()
-    }
+	componentDidMount() {
+		this.props.connectionsLoad()
+	}
 
-    onRevokeClick = async e => {
-        e.preventDefault()
-        const _id = e.currentTarget.getAttribute('data-id')
+	onRevokeClick = async (e) => {
+		e.preventDefault()
+		const _id = e.currentTarget.getAttribute('data-id')
 
-        if (await Confirm(t.s('areYouSure'), { ok: t.s('removeApp') }))
-            this.props.clientRevoke(_id)
-    }
+		if (await Confirm(t.s('areYouSure'), { ok: t.s('removeApp') })) this.props.clientRevoke(_id)
+	}
 
-    renderClient = ({ _id, name, description, site, icon })=>(
-        <Item
-            key={_id}
-            as='a'
-            href={site}
-            target='_blank'>
-            {icon && <ItemIcon><img src={icon} /></ItemIcon>}
-            <ItemTitle>{name}</ItemTitle>
-            <ItemInfo>{description}</ItemInfo>
-            <ItemActions>
-                <Button 
-                    data-id={_id}
-                    title={t.s('removeApp')}
-                    onClick={this.onRevokeClick}>
-                    <Icon name='close' />
-                </Button>
-            </ItemActions>
-        </Item>
-    )
+	renderClient = ({ _id, name, description, site, icon }) => (
+		<Item key={_id} as='a' href={site} target='_blank'>
+			{icon && (
+				<ItemIcon>
+					<img src={icon} />
+				</ItemIcon>
+			)}
+			<ItemTitle>{name}</ItemTitle>
+			<ItemInfo>{description}</ItemInfo>
+			<ItemActions>
+				<Button data-id={_id} title={t.s('removeApp')} onClick={this.onRevokeClick}>
+					<Icon name='close' />
+				</Button>
+			</ItemActions>
+		</Item>
+	)
 
-    render() {
-        const { clients } = this.props
+	render() {
+		const { clients } = this.props
 
-        if (!clients.length)
-            return null
+		if (!clients.length) return null
 
-        return (
-            <>
-                <Title>{t.s('connectedApps')}</Title>
+		return (
+			<>
+				<Title>{t.s('connectedApps')}</Title>
 
-                <div className={s.list}>
-                    {clients.map(this.renderClient)}
-                </div>
-    
-                <Separator />
-            </>
-        )
-    }
+				<div className={s.list}>{clients.map(this.renderClient)}</div>
+
+				<Separator />
+			</>
+		)
+	}
 }
 
 export default connect(
-    state => ({
-        clients: getConnectionsClients(state)
-    }),
-    { connectionsLoad, clientRevoke }
+	(state) => ({
+		clients: getConnectionsClients(state),
+	}),
+	{ connectionsLoad, clientRevoke },
 )(SettingsIntegrationsConnections)

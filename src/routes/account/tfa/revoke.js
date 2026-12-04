@@ -12,73 +12,75 @@ import Header, { Title } from '~co/common/header'
 import { Alert, Error } from '~co/overlay/dialog'
 
 export default function PageAccountTfaRevoke() {
-    const { token } = useParams()
-    const dispatch = useDispatch()
-    const navigate = useNavigate()
+	const { token } = useParams()
+	const dispatch = useDispatch()
+	const navigate = useNavigate()
 
-    const [code, setCode] = useState('')
-    const [loading, setLoading] = useState(false)
+	const [code, setCode] = useState('')
+	const [loading, setLoading] = useState(false)
 
-    const onChangeCodeField = useCallback(e=>setCode(e.target.value), [])
+	const onChangeCodeField = useCallback((e) => setCode(e.target.value), [])
 
-    const onSubmit = useCallback(e=>{
-        e.preventDefault()
-        setLoading(true)
+	const onSubmit = useCallback(
+		(e) => {
+			e.preventDefault()
+			setLoading(true)
 
-        dispatch(tfaRevoke(
-            { token, code },
-            ()=>{
-                Alert(t.s('tfaDisabledAlert'))
-                navigate('/account')
-            },
-            e=>{
-                setLoading(false)
-                Error(e)
-            }
-        ))
-    }, [code, token, navigate])
+			dispatch(
+				tfaRevoke(
+					{ token, code },
+					() => {
+						Alert(t.s('tfaDisabledAlert'))
+						navigate('/account')
+					},
+					(e) => {
+						setLoading(false)
+						Error(e)
+					},
+				),
+			)
+		},
+		[code, token, navigate],
+	)
 
-    return (<>
-        <Helmet><title>{t.s('disableTfa')}</title></Helmet>
+	return (
+		<>
+			<Helmet>
+				<title>{t.s('disableTfa')}</title>
+			</Helmet>
 
-        <form onSubmit={onSubmit}>
-            <Header data-no-shadow>
-                <Title>{t.s('disableTfa')}</Title>
-            </Header>
+			<form onSubmit={onSubmit}>
+				<Header data-no-shadow>
+					<Title>{t.s('disableTfa')}</Title>
+				</Header>
 
-            <Layout>
-                <Text
-                    autoFocus
-                    type='text'
-                    name='code'
-                    disabled={loading}
-                    required
-                    placeholder={t.s('recoveryCode')}
-                    value={code}
-                    onChange={onChangeCodeField} />
+				<Layout>
+					<Text
+						autoFocus
+						type='text'
+						name='code'
+						disabled={loading}
+						required
+						placeholder={t.s('recoveryCode')}
+						value={code}
+						onChange={onChangeCodeField}
+					/>
 
-                <Buttons>
-                    {loading ? (
-                        <Button variant='flat'>
-                            <Preloader />
-                        </Button>
-                    ) : (
-                        <Button
-                            as='input' 
-                            type='submit'
-                            variant='primary'
-                            value={t.s('disable')}
-                            disabled={!code} />
-                    )}
+					<Buttons>
+						{loading ? (
+							<Button variant='flat'>
+								<Preloader />
+							</Button>
+						) : (
+							<Button as='input' type='submit' variant='primary' value={t.s('disable')} disabled={!code} />
+						)}
 
-                    <Button
-                        as={Link}
-                        variant='outline'
-                        to='/account/login'>
-                        {t.s('cancel')}
-                    </Button>
-                </Buttons>
-            </Layout>
-        </form>
-    </>)
+						<Button as={Link} variant='outline' to='/account/login'>
+							{t.s('cancel')}
+						</Button>
+					</Buttons>
+				</Layout>
+			</form>
+		</>
+	)
 }

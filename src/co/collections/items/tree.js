@@ -8,243 +8,230 @@ import Empty from './empty'
 import { ItemHeightCallback } from '~co/common/list'
 
 export default class CollectionsTree extends React.Component {
-    state = {
-        dataCheckpoint: 0,
-        scrollToIndex: -1
-    }
+	state = {
+		dataCheckpoint: 0,
+		scrollToIndex: -1,
+	}
 
-    componentDidMount() {
-        if (typeof this.props.activeId != 'object')
-            this.scrollToId(this.props.activeId)
-    }
+	componentDidMount() {
+		if (typeof this.props.activeId != 'object') this.scrollToId(this.props.activeId)
+	}
 
-    componentDidUpdate(prev) {
-        //scroll to active
-        if (prev.activeId != this.props.activeId && 
-            typeof this.props.activeId != 'object' &&
-            this.props.data.length)
-            this.scrollToId(this.props.activeId)
+	componentDidUpdate(prev) {
+		//scroll to active
+		if (prev.activeId != this.props.activeId && typeof this.props.activeId != 'object' && this.props.data.length)
+			this.scrollToId(this.props.activeId)
 
-        if (prev.data != this.props.data ||
-            prev.customRows != this.props.customRows)
-            this.setState({ dataCheckpoint: this.state.dataCheckpoint+1 })
+		if (prev.data != this.props.data || prev.customRows != this.props.customRows)
+			this.setState({ dataCheckpoint: this.state.dataCheckpoint + 1 })
 
-        //scroll to blank new collection
-        if (prev.blankId != this.props.blankId)
-            this.scrollToId(this.props.blankId)
-    }
+		//scroll to blank new collection
+		if (prev.blankId != this.props.blankId) this.scrollToId(this.props.blankId)
+	}
 
-    scrollToId = (id)=>
-        setTimeout(()=>{
-            this.setState({
-                scrollToIndex: this.props.data
-                    .findIndex(({item})=>item && item._id == id)
-            })  
-        })
-    
-    //rendering rows
-    rowRenderer = (index, provided, snapshot={})=>{
-        const { isDragging, combineTargetFor } = snapshot
-        const row = this.props.data[index]
+	scrollToId = (id) =>
+		setTimeout(() => {
+			this.setState({
+				scrollToIndex: this.props.data.findIndex(({ item }) => item && item._id == id),
+			})
+		})
 
-        if (!row)
-            return this.props.customRowRenderer ?
-                this.props.customRowRenderer(this.props.customRows[index - this.props.data.length]) :
-                null
+	//rendering rows
+	rowRenderer = (index, provided, snapshot = {}) => {
+		const { isDragging, combineTargetFor } = snapshot
+		const row = this.props.data[index]
 
-        let Component, active = false, multiselect = false
-        switch(row.type) {
-            case 'group':
-                Component = Group
-            break
+		if (!row)
+			return this.props.customRowRenderer
+				? this.props.customRowRenderer(this.props.customRows[index - this.props.data.length])
+				: null
 
-            case 'collection':
-                Component = Item
-                
-                switch(typeof this.props.activeId){
-                    case 'object':
-                        active = this.props.activeId.includes(row.item._id)
-                        multiselect = true
-                    break
+		let Component,
+			active = false,
+			multiselect = false
+		switch (row.type) {
+			case 'group':
+				Component = Group
+				break
 
-                    default:
-                        active = this.props.activeId == row.item._id
-                    break
-                }
-            break
+			case 'collection':
+				Component = Item
 
-            default:
-                return null
-        }
+				switch (typeof this.props.activeId) {
+					case 'object':
+						active = this.props.activeId.includes(row.item._id)
+						multiselect = true
+						break
 
-        return (
-            <Component 
-                //item,etc
-                {...row}
-                //tree specififc
-                active={active}
-                multiselect={multiselect}
-                events={this.props.events}
-                actions={this.props.actions}
-                //drag/drop specific
-                isDragging={isDragging}
-                isDropping={combineTargetFor?true:false}
-                />
-        )
-    }
+					default:
+						active = this.props.activeId == row.item._id
+						break
+				}
+				break
 
-    //drag/drop
-    rowIsDraggable = (index)=>{
-        //disable when multiselect
-        if (typeof this.props.activeId == 'object')
-            return false
+			default:
+				return null
+		}
 
-        const row = this.props.data[index]
+		return (
+			<Component
+				//item,etc
+				{...row}
+				//tree specififc
+				active={active}
+				multiselect={multiselect}
+				events={this.props.events}
+				actions={this.props.actions}
+				//drag/drop specific
+				isDragging={isDragging}
+				isDropping={combineTargetFor ? true : false}
+			/>
+		)
+	}
 
-        //disable for system collections
-        if (row)
-            switch(row.type){
-                case 'collection':
-                    if (row.item._id <= 0){
-                        if (row.item._id==-101)
-                            return true
-                        else
-                            return false
-                    }
-                    return true
+	//drag/drop
+	rowIsDraggable = (index) => {
+		//disable when multiselect
+		if (typeof this.props.activeId == 'object') return false
 
-                case 'group':
-                    return row.system ? false : true
-            }
+		const row = this.props.data[index]
 
-        return false
-    }
+		//disable for system collections
+		if (row)
+			switch (row.type) {
+				case 'collection':
+					if (row.item._id <= 0) {
+						if (row.item._id == -101) return true
+						else return false
+					}
+					return true
 
-    rowIsDroppable = (from, to)=>{
-        const origin = this.props.data[from]
-        const target = this.props.data[to]
+				case 'group':
+					return row.system ? false : true
+			}
 
-        if (origin && origin.item && target)
-            switch(origin.type){
-                case 'collection': 
-                    if (!origin.item.access || !origin.item.access.draggable)
-                        return false
+		return false
+	}
 
-                    if (target.item)
-                        return target.item.access && (target.item.access.root || target.item.access.draggable)
-                    
-                    return true
-            }
+	rowIsDroppable = (from, to) => {
+		const origin = this.props.data[from]
+		const target = this.props.data[to]
 
-        return false
-    }
+		if (origin && origin.item && target)
+			switch (origin.type) {
+				case 'collection':
+					if (!origin.item.access || !origin.item.access.draggable) return false
 
-    onDragStart = (index)=>{
-        const row = this.props.data[index]
+					if (target.item) return target.item.access && (target.item.access.root || target.item.access.draggable)
 
-        if (row)
-            switch(row.type) {
-                case 'collection':{
-                    const { item } = row
+					return true
+			}
 
-                    if (item.expanded)
-                        this.props.actions.oneToggle(item._id)
-                }break
-            }
-    }
+		return false
+	}
 
-    onDragEnd = async(from, to, action)=>{
-        const origin = this.props.data[from]
-        const target = this.props.data[to]
+	onDragStart = (index) => {
+		const row = this.props.data[index]
 
-        if (!origin || !target) return
+		if (row)
+			switch (row.type) {
+				case 'collection':
+					{
+						const { item } = row
 
-        switch (origin.type) {
-            case 'collection':{
-                if (action=='move')
-                    if (target.type == 'collection'){
-                        if (to >= from)
-                            this.props.actions.oneReorder(origin.item._id, { after: target.item._id })
-                        else if (to <= from)
-                            this.props.actions.oneReorder(origin.item._id, { before: target.item._id })
-                    }
-                    else {
-                        //to end of previous group
-                        if (to < from &&
-                            this.props.data[to-1]){
-                            const prev = this.props.data[to-1]
+						if (item.expanded) this.props.actions.oneToggle(item._id)
+					}
+					break
+			}
+	}
 
-                            this.props.actions.oneReorder(
-                                origin.item._id, 
-                                prev.item ? 
-                                    { after: this.props.data[to-1].item._id } : 
-                                    { to: prev._id }
-                            )
-                        }
-                        //to start of current group
-                        else
-                            action = 'combine'
-                    }
+	onDragEnd = async (from, to, action) => {
+		const origin = this.props.data[from]
+		const target = this.props.data[to]
 
-                if (action=='combine')
-                    this.props.actions.oneReorder(origin.item._id, { to: target.item ? target.item._id : target._id })
-            }break
-            
-            case 'group':{
-                let after, before
+		if (!origin || !target) return
 
-                if (to > from) {
-                    if (target.type == 'group')
-                        after = target._id
-                    else
-                        for(let i=to-1; i>0; i--)
-                            if (this.props.data[i].type=='group'){
-                                after=this.props.data[i]._id
-                                break
-                            }
-                } else if (to < from) {
-                    if (target.type == 'group')
-                        before = target._id
-                    else
-                        for(let i=to+1; i<this.props.data.length; i++)
-                            if (this.props.data[i].type=='group'){
-                                before=this.props.data[i]._id
-                                break
-                            }
-                }
+		switch (origin.type) {
+			case 'collection':
+				{
+					if (action == 'move')
+						if (target.type == 'collection') {
+							if (to >= from) this.props.actions.oneReorder(origin.item._id, { after: target.item._id })
+							else if (to <= from) this.props.actions.oneReorder(origin.item._id, { before: target.item._id })
+						} else {
+							//to end of previous group
+							if (to < from && this.props.data[to - 1]) {
+								const prev = this.props.data[to - 1]
 
-                if (after || before)
-                    this.props.actions.groupReorder(origin._id, { after, before })
-            }break
-        }
-    }
+								this.props.actions.oneReorder(
+									origin.item._id,
+									prev.item ? { after: this.props.data[to - 1].item._id } : { to: prev._id },
+								)
+							}
+							//to start of current group
+							else action = 'combine'
+						}
 
-    render() {
-        const { data, activeId, customRows=[] } = this.props
-        const { dataCheckpoint, scrollToIndex } = this.state
+					if (action == 'combine')
+						this.props.actions.oneReorder(origin.item._id, { to: target.item ? target.item._id : target._id })
+				}
+				break
 
-        if (!data.length)
-            return <Empty />
+			case 'group':
+				{
+					let after, before
 
-        return (
-            <ItemHeightCallback>{itemHeight=>
-                <Tree            
-                    className={s.tree}
-                        
-                    //base
-                    item={this.rowRenderer}
-                    totalCount={data.length + customRows.length}
-                    dataKey={String(activeId)+(typeof activeId)+dataCheckpoint} //only used to re-render when data re-ordered from outside
-                    scrollToIndex={scrollToIndex}
-                    itemHeight={itemHeight}
-    
-                    //custom
-                    rowIsDraggable={this.rowIsDraggable}
-                    rowIsDroppable={this.rowIsDroppable}
-                    onDragStart={this.onDragStart}
-                    onDragEnd={this.onDragEnd} 
-                    />
-            }</ItemHeightCallback>
-        )
-    }
+					if (to > from) {
+						if (target.type == 'group') after = target._id
+						else
+							for (let i = to - 1; i > 0; i--)
+								if (this.props.data[i].type == 'group') {
+									after = this.props.data[i]._id
+									break
+								}
+					} else if (to < from) {
+						if (target.type == 'group') before = target._id
+						else
+							for (let i = to + 1; i < this.props.data.length; i++)
+								if (this.props.data[i].type == 'group') {
+									before = this.props.data[i]._id
+									break
+								}
+					}
+
+					if (after || before) this.props.actions.groupReorder(origin._id, { after, before })
+				}
+				break
+		}
+	}
+
+	render() {
+		const { data, activeId, customRows = [] } = this.props
+		const { dataCheckpoint, scrollToIndex } = this.state
+
+		if (!data.length) return <Empty />
+
+		return (
+			<ItemHeightCallback>
+				{(itemHeight) => (
+					<Tree
+						className={s.tree}
+
+						//base
+						item={this.rowRenderer}
+						totalCount={data.length + customRows.length}
+						dataKey={String(activeId) + typeof activeId + dataCheckpoint} //only used to re-render when data re-ordered from outside
+						scrollToIndex={scrollToIndex}
+						itemHeight={itemHeight}
+
+						//custom
+						rowIsDraggable={this.rowIsDraggable}
+						rowIsDroppable={this.rowIsDroppable}
+						onDragStart={this.onDragStart}
+						onDragEnd={this.onDragEnd}
+					/>
+				)}
+			</ItemHeightCallback>
+		)
+	}
 }

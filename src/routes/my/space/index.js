@@ -12,32 +12,38 @@ import SearchIn from './search_in'
 import Bookmarks from './bookmarks'
 
 export default function PageMySpace() {
-    const params = useParams()
+	const params = useParams()
 
-    //used for browser tab title
-    const getCollection = useMemo(makeCollection, [])
-    const { title } = useSelector(state=>getCollection(state, params.cId))
+	//used for browser tab title
+	const getCollection = useMemo(makeCollection, [])
+	const { title } = useSelector((state) => getCollection(state, params.cId))
 
-    //update last visited space
-    const dispatch = useDispatch()
-    useEffect(()=>{ dispatch(setVisitedSpace(params)) }, [params])
+	//update last visited space
+	const dispatch = useDispatch()
+	useEffect(() => {
+		dispatch(setVisitedSpace(params))
+	}, [params])
 
-    return (
-        <AccentColor _id={params.cId}>{style=>(<>
-            <Helmet>
-                <title>{title}</title>
-            </Helmet>
+	return (
+		<AccentColor _id={params.cId}>
+			{(style) => (
+				<>
+					<Helmet>
+						<title>{title}</title>
+					</Helmet>
 
-            <Main style={style}>
-                <Header {...params} />
-                <SearchIn {...params} />
+					<Main style={style}>
+						<Header {...params} />
+						<SearchIn {...params} />
 
-                <Content>    
-                    <Bookmarks {...params} />
-                </Content>
-            </Main>
+						<Content>
+							<Bookmarks {...params} />
+						</Content>
+					</Main>
 
-            <Outlet />
-        </>)}</AccentColor>
-    )
+					<Outlet />
+				</>
+			)}
+		</AccentColor>
+	)
 }

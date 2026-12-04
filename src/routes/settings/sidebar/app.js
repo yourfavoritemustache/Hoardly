@@ -8,17 +8,19 @@ import { Item, ItemIcon, ItemTitle, ItemLink } from '~co/common/list'
 import Icon from '~co/common/icon'
 
 export default function SettingsSidebarApp() {
-    return (
-        <>
-            <Section>
-                <SectionTitle>Raindrop.io {pjson.version}</SectionTitle>
-            </Section>
+	return (
+		<>
+			<Section>
+				<SectionTitle>Raindrop.io {pjson.version}</SectionTitle>
+			</Section>
 
-            <Item>
-                <ItemIcon><Icon name='help' /></ItemIcon>
-                <ItemTitle>{t.s('help')}</ItemTitle>
-                <ItemLink href={config.links.help.index} target='_blank' />
-            </Item>
-        </>
-    )
+			<Item>
+				<ItemIcon>
+					<Icon name='help' />
+				</ItemIcon>
+				<ItemTitle>{t.s('help')}</ItemTitle>
+				<ItemLink href={config.links.help.index} target='_blank' />
+			</Item>
+		</>
+	)
 }

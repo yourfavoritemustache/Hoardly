@@ -4,35 +4,32 @@ import dateFnsFormat from 'date-fns/format'
 
 let _format
 function getFormat() {
-    if (!_format)
-        _format = new Intl.DateTimeFormat(
-            undefined,
-            {
-                year: 'numeric',
-                month: 'long',
-            }
-        ).format
+	if (!_format)
+		_format = new Intl.DateTimeFormat(undefined, {
+			year: 'numeric',
+			month: 'long',
+		}).format
 
-    return _format
+	return _format
 }
 
 export const monthDate = (original) => {
-    let d
-    try{ d = parseDate(original) } catch(e){}
+	let d
+	try {
+		d = parseDate(original)
+	} catch (e) {}
 
-    try{
-        return getFormat()(d)
-    }catch(e){}
+	try {
+		return getFormat()(d)
+	} catch (e) {}
 
-    try{
-        return dateFnsFormat(d, 'MMMM yyyy')
-    }catch(e){}
+	try {
+		return dateFnsFormat(d, 'MMMM yyyy')
+	} catch (e) {}
 
-    return ''
+	return ''
 }
 
-export const MonthDate = React.memo(
-    function({ date }) {
-        return monthDate(date)
-    }
-)
+export const MonthDate = React.memo(function ({ date }) {
+	return monthDate(date)
+})

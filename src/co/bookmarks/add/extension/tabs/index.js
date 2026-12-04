@@ -5,12 +5,10 @@ import { MenuItem } from '~co/overlay/popover'
 import Icon from '~co/common/icon'
 
 export default function BookmarksAddExtensionTabs({ spaceId }) {
-    return (
-        <MenuItem 
-            as={Link}
-            to={`/extension/tabs/${spaceId}`}>
-            <Icon name='add_tabs' />
-            {t.s('saveTabs')}…
-        </MenuItem>
-    )
+	return (
+		<MenuItem as={Link} to={`/extension/tabs/${spaceId}`}>
+			<Icon name='add_tabs' />
+			{t.s('saveTabs')}…
+		</MenuItem>
+	)
 }
