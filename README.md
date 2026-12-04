@@ -9,4 +9,5 @@ Started as a copy of [raindropio/app](https://github.com/raindropio/app) (MIT), 
 - `npm ci` to install
 - `npm run local` starts the web app at http://localhost:2000
 - `npm run build` builds the web app into `dist/web/prod`
-- `npm run check` runs the tests and the build
+- `npm run check` checks formatting, runs the tests and builds
+- `npm run check:fast` formats the files changed since its last run

@@ -18,6 +18,6 @@ Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
 
 - Edit files with Edit/Write. Shell scripts (heredocs, `sed`, `python`, `node -e`) mangle quotes, backslashes and line endings.
 - After committing ticket work, push the branch. Push before closing an issue whose comment cites a commit.
-- While iterating, `npm run check:fast` (format and types on changed files); `npm run check` once before committing.
+- While iterating, `npm run check:fast` (formats changed files; no type checker yet); `npm run check` once before committing.
 - Reviewing a diff: `CODING_STANDARDS.md`.
 - Every pull request adds or extends its entry at the top of `NEWS.md` (same format as the existing entries) before it is pushed, and again when later commits change what it does. CI fails a PR that leaves `NEWS.md` untouched.
