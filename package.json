@@ -7,7 +7,8 @@
 	"main": "index.js",
 	"sideEffects": false,
 	"scripts": {
-		"check": "npm test && npm run build",
+		"check": "prettier --check . && npm test && npm run build",
+		"check:fast": "prettier --write --cache .",
 		"test": "vitest run",
 		"local": "webpack serve --config build/web.js",
 		"local:extension:chrome": "webpack serve --config build/extension.js --env vendor=chrome",
@@ -25,7 +26,6 @@
 		"build:electron": "webpack --config build/electron.js --env production",
 		"size": "webpack --config build/web.js --env production --profile --json > dist/web-stats.json && webpack-bundle-analyzer dist/web-stats.json dist/web",
 		"size:extension:chrome": "webpack --config build/extension.js --env production --env vendor=chrome --profile --json > dist/extension-chrome-stats.json && webpack-bundle-analyzer dist/extension-chrome-stats.json dist/chrome/prod",
-		"deploy:prod": "git branch -f release/production master && git push --force origin release/production",
 		"postinstall": "patch-package"
 	},
 	"dependencies": {
@@ -90,6 +90,7 @@
 		"lodash-webpack-plugin": "^0.11.0",
 		"mini-css-extract-plugin": "^2.6.0",
 		"patch-package": "^6.2.2",
+		"prettier": "^3.10.2",
 		"prop-types": "^15.7.2",
 		"raw-loader": "^4.0.2",
 		"serve": "^13.0.0",
