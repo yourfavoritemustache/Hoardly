@@ -3,7 +3,6 @@ import t from '~t'
 import { connect } from 'react-redux'
 import { refresh } from '~data/actions/bookmarks'
 import { makeSpaceElements, makeSelectMode, status } from '~data/selectors/bookmarks'
-import config from '~config'
 import { target, openTab } from '~target'
 import localStorage from '~modules/localStorage'
 
@@ -71,12 +70,7 @@ class BookmarkOpenAll extends React.Component {
 				return (
 					<>
 						<Header title={t.s('havingProblems')} data-no-shadow />
-						<Content data-indent>
-							{t.s('openAllTabsHelp')}{' '}
-							<a href={config.links.help['open-multiple-links']} target='_blank'>
-								{t.s('learnMore')}
-							</a>
-						</Content>
+						<Content data-indent>{t.s('openAllTabsHelp')}</Content>
 					</>
 				)
 

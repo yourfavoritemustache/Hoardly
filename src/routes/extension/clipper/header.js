@@ -46,7 +46,7 @@ function ClipperHeader({ status, item }) {
 
 	return (
 		<Header data-no-shadow data-static>
-			<Button as='a' href={config.links.app.index + collectionPath} target='_blank' title='Raindrop.io'>
+			<Button as='a' href={config.links.app.index + collectionPath} target='_blank' title='Hoardly'>
 				<LogoIcon className={s.logo} />
 			</Button>
 

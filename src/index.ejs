@@ -6,19 +6,15 @@
 	<meta name="color-scheme" content="dark light" />
 	<meta name="darkreader-lock" />
 	
-	<title>Raindrop.io</title>
+	<title>Hoardly</title>
 	
 	<%if (process.env.APP_TARGET != 'extension') { %>
 		<meta name="google" value="notranslate" />
 		<meta name="description" content="All-in-one bookmark manager">
 
 		<!-- security -->
-		<meta http-equiv="Content-Security-Policy" content="default-src *; script-src 'self' <%= require('./config/csp.js').hosts %> <%= process.env.NODE_ENV === 'development' ? '\'unsafe-inline\' \'unsafe-eval\'' : '' %>; style-src 'self' 'unsafe-inline'; img-src * blob: data:; object-src 'self' up.raindrop.io;">
-		
-		<!-- native apps -->
-		<meta name='apple-itunes-app' content='app-id=1021913807' />
-		<meta name='google-play-app' content='app-id=io.raindrop.raindropio' />
-		
+		<meta http-equiv="Content-Security-Policy" content="default-src *; script-src 'self' <%= require('./config/csp.js').hosts %> <%= process.env.NODE_ENV === 'development' ? '\'unsafe-inline\' \'unsafe-eval\'' : '' %>; style-src 'self' 'unsafe-inline'; img-src * blob: data:; object-src 'self';">
+
 		<!-- icons -->
 		<link rel='icon' href='<%= require("./assets/brand/favicon.ico").default %>' />
 		<link rel='apple-touch-icon' href='<%= require("./assets/brand/icon_180.png").default %>' />
@@ -26,11 +22,10 @@
 
 		<!-- og/twitter cards -->
 		<meta name='twitter:card' content='app' />
-		<meta name='twitter:site' content='@raindrop_io' />
 		<meta name='twitter:description' content='All in One Bookmark Manager. For your inspiration, read later, media and stuff.' />
 		<meta name='twitter:image' content='<%= require("./assets/brand/og.png").default %>' />
 		<meta property='og:type' content='product' />
-		<meta property='og:title' content='Raindrop.io &mdash; All in One Bookmark Manager' />
+		<meta property='og:title' content='Hoardly &mdash; All in One Bookmark Manager' />
 		<meta property='og:description' content='For your inspiration, read later, media and stuff' />
 		<meta property='og:image' content='<%= require("./assets/brand/og.png").default %>' />
 	<% } %>
@@ -39,13 +34,12 @@
 
 	<!-- performance -->
 	<%if (process.env.NODE_ENV == 'production') { %>
-		<link rel="preconnect" href="https://api.raindrop.io" >
 		<link rel="preconnect" href="https://rdl.ink">
 	<% } %>
 </head>
 <body>
 	<noscript>
-		<br><br><center>Javascript must be enabled in order for you to use Raindrop.io. However, it seems Javascript is either disabled or not supported by your browser.</center>
+		<br><br><center>Javascript must be enabled in order for you to use Hoardly. However, it seems Javascript is either disabled or not supported by your browser.</center>
 	</noscript>
 	
 	<div id="react"></div>

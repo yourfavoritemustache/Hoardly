@@ -25,11 +25,10 @@ module.exports = ({ vendor, production = false }, l) => {
 				}
 			: {}),
 
-		name: 'Raindrop.io' + (!production ? ' (Dev)' : ''),
+		name: 'Hoardly' + (!production ? ' (Dev)' : ''),
 		description: '__MSG_appDesc__',
-		homepage_url: 'https://app.raindrop.io',
-		author: 'Mussabekov Rustem',
-		short_name: 'Raindrop.io',
+		homepage_url: 'https://hoardly.pages.dev',
+		short_name: 'Hoardly',
 		default_locale: 'en',
 
 		...(vendor == 'firefox'
@@ -123,17 +122,6 @@ module.exports = ({ vendor, production = false }, l) => {
 		omnibox: {
 			keyword: 'rd',
 		},
-
-		// chrome_settings_overrides: {
-		// 	search_provider: {
-		// 		name: 'Raindrop.io',
-		// 		is_default: false,
-		// 		encoding: 'utf-8',
-		// 		search_url: 'https://app.raindrop.io/my/0/{searchTerms}',
-		// 		keyword: 'rd',
-		// 		favicon_url: file(l, '../../../assets/brand/favicon.ico')
-		// 	}
-		// },
 
 		commands: {
 			...(vendor != 'safari'

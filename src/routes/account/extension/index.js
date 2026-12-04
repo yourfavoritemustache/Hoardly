@@ -30,7 +30,7 @@ function Web() {
 	return (
 		<div className={s.page}>
 			<p>
-				Click <b>Raindrop.io extension</b> icon to get started
+				Click <b>Hoardly extension</b> icon to get started
 			</p>
 
 			<Button variant='outline' onClick={() => window.close()}>

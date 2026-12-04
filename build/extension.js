@@ -4,7 +4,6 @@ const { merge } = require('webpack-merge')
 const common = require('./common')
 
 const HtmlWebpackPlugin = require('html-webpack-plugin')
-const CopyPlugin = require('copy-webpack-plugin')
 const ZipPlugin = require('zip-webpack-plugin')
 
 module.exports = (env = {}, args = {}) => {
@@ -57,7 +56,7 @@ module.exports = (env = {}, args = {}) => {
 
 		plugins: [
 			new HtmlWebpackPlugin({
-				title: 'Raindrop.io',
+				title: 'Hoardly',
 				template: './index.ejs',
 				filename: 'sidepanel.html',
 				scriptLoading: 'blocking',
@@ -68,10 +67,6 @@ module.exports = (env = {}, args = {}) => {
 			new webpack.DefinePlugin({
 				'process.env.APP_TARGET': JSON.stringify('extension'),
 				'process.env.EXTENSION_VENDOR': JSON.stringify(env.vendor),
-			}),
-
-			new CopyPlugin({
-				patterns: [{ from: 'assets/target/extension/welcome', to: 'welcome' }],
 			}),
 
 			...(env.production

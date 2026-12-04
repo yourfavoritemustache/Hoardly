@@ -48,7 +48,6 @@ module.exports = (env = {}, args = {}) =>
 					{ from: 'assets/sw.js', to: 'sw.js' },
 					{ from: 'assets/robots.txt', to: 'robots.txt' },
 					{ from: 'assets/_headers', to: '_headers', toType: 'file' },
-					{ from: 'assets/_redirects', to: '_redirects', toType: 'file' },
 				],
 			}),
 
@@ -56,8 +55,8 @@ module.exports = (env = {}, args = {}) =>
 			new WebpackPwaManifest({
 				filename: 'manifest.webmanifest',
 
-				name: 'Raindrop.io',
-				short_name: 'Raindrop',
+				name: 'Hoardly',
+				short_name: 'Hoardly',
 				description: 'All in One Bookmark Manager',
 				categories: ['productivity', 'news'],
 
@@ -92,23 +91,6 @@ module.exports = (env = {}, args = {}) =>
 				//         //android not send `url` param, instead a `text` param with text and link
 				//     }
 				// },
-
-				related_applications: [
-					{
-						platform: 'play',
-						url: 'https://play.google.com/store/apps/details?id=io.raindrop.raindropio',
-						id: 'io.raindrop.raindropio',
-					},
-					{
-						platform: 'itunes',
-						url: 'https://apps.apple.com/app/id1021913807',
-					},
-					{
-						platform: 'chrome_web_store',
-						url: 'https://chromewebstore.google.com/detail/ldgfbffkinooeloadekpmfoklnobpien',
-						id: 'ldgfbffkinooeloadekpmfoklnobpien',
-					},
-				],
 
 				edge_side_panel: {
 					preferred_width: 400,

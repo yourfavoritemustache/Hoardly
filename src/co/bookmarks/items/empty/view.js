@@ -2,8 +2,6 @@ import styles from './view.module.styl'
 import React from 'react'
 import { Link } from 'react-router-dom'
 import t from '~t'
-import config from '~config'
-import { target } from '~target'
 
 import Button from '~co/common/button'
 import Icon from '~co/common/icon'
@@ -59,17 +57,6 @@ export default class BookmarksEmptyView extends React.PureComponent {
 										<h2>{t.s('noBookmarks')}</h2>
 										<p>{t.s('noItemsTip')}</p>
 
-										{target != 'extension' && (
-											<>
-												<br />
-												<Button as='a' href={config.links.download} target='_blank' variant='outline'>
-													<Icon name='open' size='micro' />
-													{t.s('installBrowserExtension')}
-												</Button>
-											</>
-										)}
-
-										<br />
 										<br />
 
 										<Button as={Link} to='/settings/import' variant='outline'>

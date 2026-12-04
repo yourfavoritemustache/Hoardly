@@ -88,7 +88,7 @@ module.exports = ({ production, filename = '[name].[contenthash]' }, { profile }
 
 		//HTML
 		new HtmlWebpackPlugin({
-			title: 'Raindrop.io',
+			title: 'Hoardly',
 			template: './index.ejs',
 			scriptLoading: 'blocking',
 			inject: 'body',

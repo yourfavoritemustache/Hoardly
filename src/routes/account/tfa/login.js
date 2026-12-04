@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useMemo } from 'react'
 import t from '~t'
 import { API_ENDPOINT_URL } from '~data/constants/app'
-import links from '~config/links'
 import sessionStorage from '~modules/sessionStorage'
 
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -72,10 +71,6 @@ export default function PageAccountTfaLogin() {
 					<Buttons variant='between'>
 						<Button as={Link} variant='link' to={`/account/tfa/revoke/${token}`} tabIndex='1'>
 							{t.s('disable')}
-						</Button>
-
-						<Button href={links.help.tfa} variant='link' target='_blank'>
-							{t.s('help')}
 						</Button>
 					</Buttons>
 				</Layout>
