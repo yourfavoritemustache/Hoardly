@@ -2,9 +2,7 @@ import React from 'react'
 import t from '~t'
 import { API_ENDPOINT_URL } from '~data/constants/app'
 import Popover, { Menu, MenuItem, MenuSeparator } from '~co/overlay/popover'
-import Icon from '~co/common/icon'
 import { target } from '~target'
-import { useSelector } from 'react-redux'
 
 export default function BookmarksItemContextmenu({
 	_id,
@@ -12,7 +10,6 @@ export default function BookmarksItemContextmenu({
 	important,
 	access,
 	reparse,
-	cache,
 	fileType,
 	type,
 	onContextMenuClose,
@@ -22,8 +19,6 @@ export default function BookmarksItemContextmenu({
 	onImportantClick,
 	onReparseClick,
 }) {
-	const ai_assistant = useSelector((state) => state.config.ai_assistant)
-
 	return (
 		<Popover onClose={onContextMenuClose}>
 			<Menu>
@@ -35,23 +30,9 @@ export default function BookmarksItemContextmenu({
 
 				<MenuSeparator />
 
-				{ai_assistant ? (
-					<MenuItem to={`item/${_id}/ask`}>
-						{t.s('ask')} &nbsp;
-						<Icon name='ai' />
-					</MenuItem>
-				) : null}
-
 				{target != 'extension' && (
 					<MenuItem to={`item/${_id}/${type == 'link' ? 'web' : 'preview'}`}>{t.s('preview')}</MenuItem>
 				)}
-
-				{access && access.level >= 2 ? (
-					<MenuItem to={`item/${_id}/cache`}>
-						{cache && cache != 'ready' ? '⚠️ ' : ''}
-						{t.s('openWebArchive')}
-					</MenuItem>
-				) : null}
 
 				{fileType ? (
 					<MenuItem href={`${API_ENDPOINT_URL}raindrop/${_id}/file?download`}>{t.s('download')}</MenuItem>

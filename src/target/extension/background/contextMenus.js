@@ -1,7 +1,6 @@
 import browser from 'webextension-polyfill'
 import config from '~config'
 import { open } from './action'
-import { addCurrentTabSelection } from './highlights'
 import { environment } from '../environment'
 
 async function onClicked({ menuItemId, pageUrl, srcUrl, linkUrl }, { windowId }) {
@@ -17,9 +16,6 @@ async function onClicked({ menuItemId, pageUrl, srcUrl, linkUrl }, { windowId })
 
 		case 'save_image':
 			return open(`/add?link=${encodeURIComponent(srcUrl)}`)
-
-		case 'save_highlight':
-			return addCurrentTabSelection()
 
 		case 'save_tabs':
 			return open('/extension/tabs/-1')
@@ -70,11 +66,6 @@ async function init() {
 			id: 'save_image',
 			title: browser.i18n.getMessage('saveImage') + suffix,
 			contexts: ['image'],
-		}),
-		browser.contextMenus.create({
-			id: 'save_highlight',
-			title: browser.i18n.getMessage('saveHighlight') + suffix,
-			contexts: ['selection'],
 		}),
 
 		...(browser.sidePanel || browser.sidebarAction

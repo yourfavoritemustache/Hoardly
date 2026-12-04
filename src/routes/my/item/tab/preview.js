@@ -3,7 +3,6 @@ import React, { useState, useCallback, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { API_ENDPOINT_URL } from '~data/constants/app'
 
-import useWithWebView from '~co/highlights/useWithWebView'
 import Preloader from '~co/common/webview/preloader'
 
 function getPreviewLink(_id) {
@@ -16,9 +15,6 @@ export function PreloadPreviewLink({ item }) {
 }
 
 export default function PageMyItemTabPreview({ item: { _id }, webViewRef }) {
-	//highlights
-	useWithWebView(webViewRef, _id)
-
 	//article style
 	const { font_color, font_family, font_size } = useSelector((state) => state.config)
 	const theme = useSelector((state) => state.local.theme)

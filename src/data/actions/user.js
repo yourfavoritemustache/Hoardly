@@ -10,10 +10,8 @@ import {
 	USER_LOGIN_TFA,
 	USER_LOST_PASSWORD,
 	USER_RECOVER_PASSWORD,
-	USER_SUBSCRIPTION_LOAD_REQ,
 	USER_UPDATE_REQ,
 	USER_AVATAR_UPLOAD_REQ,
-	USER_BACKUP,
 	USER_TFA_CONFIGURE,
 	USER_TFA_VERIFY,
 	USER_TFA_REVOKE,
@@ -40,12 +38,6 @@ export const save = (user, onSuccess, onFail) => ({
 export const avatarUpload = (avatar, onSuccess, onFail) => ({
 	type: USER_AVATAR_UPLOAD_REQ,
 	avatar,
-	onSuccess: wrapFunc(onSuccess),
-	onFail: wrapFunc(onFail),
-})
-
-export const backup = (onSuccess, onFail) => ({
-	type: USER_BACKUP,
 	onSuccess: wrapFunc(onSuccess),
 	onFail: wrapFunc(onFail),
 })
@@ -103,10 +95,6 @@ export const recoverPassword = ({ token, password }, onSuccess, onFail) => ({
 export const logout = (all = false) => ({
 	type: USER_LOGOUT_REQ,
 	all,
-})
-
-export const loadSubscription = () => ({
-	type: USER_SUBSCRIPTION_LOAD_REQ,
 })
 
 export const tfaConfigure = (onSuccess, onFail) => ({

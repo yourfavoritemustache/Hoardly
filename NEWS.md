@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Remove Pro and dropped features (#24, 2026-12-04)
+
+Deleted from the copied app everything Hoardly doesn't have. Pro and subscription: the settings page, upgrade dialog, sidebar banner and account-type line, and every Pro gate (Reminders now always work). Highlights: the item panel, extension highlighter, highlights filter, view option and import count. Sharing and collaborators: the collection Share dialog and header button, the join route, shared-collection icons and creator avatars. OAuth apps, with the whole Integrations settings page: what was left there was a list of third-party apps built for Raindrop's API. Personal tokens (#43) will bring the page back. Backups: the settings page and export's backup link (export now always lists its formats). AI: Ask, suggested Collections and Tags, and the AI settings. Also removed the permanent-copy tab ("web archive"), which only Pro had. Sentry, reCAPTCHA and Plausible analytics are gone, with their packages, CSP hosts and the `functions/pb` proxy. Webpack now also resolves nested `node_modules`, because downshift needs its own `tslib` 2 once Sentry's `tslib` 1 left.
+
 ## Import Raindrop app copy (#45, 2026-12-03)
 
 Copied `raindropio/app` at commit `54c7ea43f21c27ac80bbcabbdfee6b2549c4fe24` (MIT) unchanged to the repo root in one commit. Then renamed `LICENSE.md` to `LICENSE` with Hoardly's copyright line added, restored Hoardly's `README.md` with dev commands, added Vitest and Prettier (set to Raindrop's style: single quotes, no semicolons, tabs) and formatted the whole repo once, added `npm run check` (format check, tests, web build) and `npm run check:fast` (formats changed files), set `.node-version` to 24, ignored `.env`, removed Raindrop's `deploy:prod` script, release workflow and `vercel.json`, and added the `check` CI workflow (runs `npm run check`, and fails a PR that leaves `NEWS.md` untouched).

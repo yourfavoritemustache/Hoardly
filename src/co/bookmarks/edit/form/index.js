@@ -1,7 +1,5 @@
 import s from './index.module.styl'
-import React, { useCallback, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
-import { suggestFields } from '~data/actions/bookmarks'
+import React, { useCallback } from 'react'
 
 import { Layout, Separator, Group } from '~co/common/form'
 import Cover from './cover'
@@ -16,13 +14,6 @@ import Important from './important'
 import Date from './date'
 
 export default function BookmarkEditForm(props) {
-	const dispatch = useDispatch()
-
-	//load suggestions
-	useEffect(() => {
-		dispatch(suggestFields(props.item))
-	}, [props.item._id, props.status])
-
 	const onSubmitForm = useCallback(
 		(e) => {
 			e.preventDefault()

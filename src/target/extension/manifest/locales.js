@@ -32,10 +32,6 @@ module.exports = ({ emitFile }) => {
 					message: s(lang, 'saveLink'),
 					description: '',
 				},
-				savePageOrHighlight: {
-					message: s(lang, 'extSavePageOrHighlight'),
-					description: '',
-				},
 				saveLink: {
 					message: s(lang, 'extSaveLink'),
 					description: '',
@@ -46,10 +42,6 @@ module.exports = ({ emitFile }) => {
 				},
 				saveVideo: {
 					message: s(lang, 'extSaveVideo'),
-					description: '',
-				},
-				saveHighlight: {
-					message: s(lang, 'addHighlights'),
 					description: '',
 				},
 				saveTabs: {

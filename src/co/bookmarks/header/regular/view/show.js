@@ -30,7 +30,6 @@ class BookmarksHeaderViewShow extends React.Component {
 			['title', t.s('title')],
 			['note', t.s('note')],
 			['excerpt', t.s('description')],
-			['highlights', t.s('highlights')],
 			['tags', t.s('tags')],
 			['info', t.s('bookmarkInfo')],
 		]

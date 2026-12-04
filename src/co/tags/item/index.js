@@ -17,7 +17,6 @@ class TagsItem extends React.PureComponent {
 	state = {
 		rename: false,
 		menu: false,
-		sharing: false,
 	}
 
 	handlers = {

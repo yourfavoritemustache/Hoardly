@@ -12,7 +12,6 @@ import {
 	BOOKMARK_REPARSE,
 	BOOKMARK_MOVE,
 	BOOKMARK_REORDER,
-	BOOKMARK_SUGGEST_FIELDS,
 	BOOKMARKS_REPARSE_INPLACE,
 } from '../../constants/bookmarks'
 
@@ -94,11 +93,6 @@ export const oneUpdate = (_id, set = {}, onSuccess, onFail) => ({
 	set,
 	onSuccess: wrapFunc(onSuccess),
 	onFail: wrapFunc(onFail),
-})
-
-export const suggestFields = (obj = {}) => ({
-	type: BOOKMARK_SUGGEST_FIELDS,
-	obj, //{link, title, excerpt, ...etc}
 })
 
 //Many

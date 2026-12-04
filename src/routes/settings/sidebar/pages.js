@@ -30,10 +30,7 @@ export default function PageSettingsSidebarPages() {
 				...(target == 'extension' ? [{ to: 'extension', title: t.s('browserExtension'), icon: 'extension' }] : []),
 				{ to: 'app', title: t.s('app'), icon: 'sidebar_alt' },
 				{ to: 'account', title: t.s('account'), icon: 'user' },
-				{ to: 'pro', title: t.s('subscription'), icon: 'diamond' },
 				{ to: 'import', title: t.s('import'), icon: 'import' },
-				{ to: 'integrations', title: t.s('integrations'), icon: 'integrations' },
-				{ to: 'backups', title: t.s('backups'), icon: 'export' },
 				{ to: 'tfa', title: '2FA', icon: 'lock' },
 			].map((page) => ({
 				...page,

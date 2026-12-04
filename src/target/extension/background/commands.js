@@ -2,15 +2,11 @@ import browser from 'webextension-polyfill'
 import config from '~config'
 import { currentTab } from '~target'
 import { open } from './action'
-import { addCurrentTabSelection } from './highlights'
 import Api from '~data/modules/api'
 
 async function onCommand(command, tab) {
 	switch (command) {
 		case 'save_page': {
-			//save highlight if text is selected
-			if (await addCurrentTabSelection()) return
-
 			const { url = '' } = tab || (await currentTab())
 
 			let openAction = false

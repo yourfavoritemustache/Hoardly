@@ -6,7 +6,6 @@ import selectMode from './selectMode'
 import sort from './sort'
 import html from './html'
 import recent from './recent'
-import highlights from './highlights'
 
 import { blankSelectMode } from '../../helpers/bookmarks'
 
@@ -39,10 +38,6 @@ export default function (state = initialState, action = {}) {
 	const caseRecent = recent(state, action)
 	if (caseRecent) state = caseRecent
 
-	//Highlights
-	const caseHighlights = highlights(state, action)
-	if (caseHighlights) state = caseHighlights
-
 	switch (action.type) {
 		case 'RESET': {
 			return initialState
@@ -64,7 +59,6 @@ const initialState = Immutable({
 	elements: {},
 	meta: {},
 	html: {},
-	suggestedFields: {}, //{ urlString: { collections: [], tags: [], new_tags: [] } }
 
 	selectMode: blankSelectMode,
 })

@@ -11,14 +11,12 @@ import NotFound from './notFound'
 
 //tabs
 import Any from './tab/any'
-import Cache from './tab/cache'
 import Edit from './tab/edit'
 import Preview from './tab/preview'
-import Ask from './tab/ask'
 import Web from './tab/web'
 
 export default function PageMyItem() {
-	const { itemId, cId } = useParams()
+	const { itemId } = useParams()
 	const dispatch = useDispatch()
 
 	//webview
@@ -48,8 +46,6 @@ export default function PageMyItem() {
 			...(target != 'extension' && item.type != 'link' ? ['preview'] : []),
 			...(target != 'extension' ? ['web'] : []),
 			...(access && access.level >= 3 ? ['edit'] : []),
-			...(!item.fileType && access && access.level >= 3 ? ['cache'] : []),
-			'ask',
 		],
 		[item, access],
 	)
@@ -58,13 +54,11 @@ export default function PageMyItem() {
 		<Routes>
 			<Route element={<NotFound item={item} isLoading={isLoading} />}>
 				<Route element={<Layout tabs={tabs} item={item} webViewRef={webViewRef} />}>
-					{tabs.includes('cache') ? <Route path='cache' element={<Cache item={item} />} /> : null}
 					{tabs.includes('edit') ? <Route path='edit' element={<Edit item={item} />} /> : null}
 					{tabs.includes('preview') ? (
 						<Route path='preview' element={<Preview item={item} webViewRef={webViewRef} />} />
 					) : null}
 					{tabs.includes('web') ? <Route path='web' element={<Web item={item} webViewRef={webViewRef} />} /> : null}
-					{tabs.includes('ask') ? <Route path='ask' element={<Ask item={item} cId={cId} />} /> : null}
 
 					<Route path='*' element={<Any tabs={tabs} />} />
 				</Route>

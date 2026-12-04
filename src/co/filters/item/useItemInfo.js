@@ -60,11 +60,6 @@ export default function useItemInfo({ _id, query = '', count, top, ...other }) {
 			icon = 'note'
 			break
 
-		case 'highlights':
-			title = t.s('highlights')
-			icon = 'highlights'
-			break
-
 		case 'lang':
 			icon = 'public'
 			if (top) title = t.s('language')

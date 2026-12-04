@@ -109,7 +109,6 @@ const initialState = Immutable({
 			duplicates: 0,
 			folders: 0,
 			tags: 0,
-			highlights: 0,
 		},
 	},
 	parcel: {

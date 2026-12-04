@@ -10,7 +10,6 @@ import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 import CollectionIcon from '~co/collections/item/icon'
 import Picker from '~co/collections/picker'
-import Suggested from './suggested'
 
 export default function BookmarkEditFormCollection({ item, onChange, onSave }) {
 	const dispatch = useDispatch()
@@ -60,8 +59,6 @@ export default function BookmarkEditFormCollection({ item, onChange, onSave }) {
 					<span>{pathText || t.s('selectCollection') + '…'}</span>
 					<Icon name='arrow' />
 				</Button>
-
-				<Suggested item={item} events={pickerEvents} />
 			</div>
 
 			{pick && <Picker activeId={item.collectionId} events={pickerEvents} onClose={onPickerClose} />}

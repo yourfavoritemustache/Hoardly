@@ -169,12 +169,6 @@ function getItem() {
 
 	if (item.excerpt) item.excerpt = item.excerpt.slice(0, 10000)
 
-	//highlights
-	try {
-		const selectedText = window.getSelection().getRangeAt(0).toString().trim()
-		if (selectedText != '') item.highlights = [{ _id: String(Date.now()), text: selectedText }]
-	} catch (e) {}
-
 	//remove empty keys
 	for (const i in item) if (!item[i]) delete item[i]
 

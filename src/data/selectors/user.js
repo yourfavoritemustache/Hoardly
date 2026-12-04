@@ -17,7 +17,3 @@ export const errorReason = ({ user = {} }) => {
 export const isNotAuthorized = ({ user = {} }) => user.getIn(['status', 'authorized']) == 'no'
 
 export const isLogged = ({ user = {} }) => user.status == 'loaded'
-
-export const isPro = ({ user = {} }) => (user.getIn(['current', 'pro']) ? true : false)
-
-export const subscription = ({ user = {} }) => user.subscription

@@ -4,10 +4,8 @@ import { bindActionCreators } from 'redux'
 import {
 	bookmark,
 	tags,
-	makeHighlights,
 	makeIsSelected,
 	makeHighlight,
-	makeCreatorRef,
 	makeSelectModeEnabled,
 	selectModeWorking,
 	getCoverSize,
@@ -118,8 +116,6 @@ export default connect(
 	() => {
 		const getIsSelected = makeIsSelected()
 		const getHighlight = makeHighlight()
-		const getHighlights = makeHighlights()
-		const getCreatorRef = makeCreatorRef()
 		const getSelectModeEnabled = makeSelectModeEnabled()
 
 		return (state, { _id, spaceId, view }) => {
@@ -129,12 +125,10 @@ export default connect(
 			return {
 				item,
 				tags: tags(state, _id),
-				highlights: getHighlights(state, _id, 3),
 				selected: selectModeEnabled ? getIsSelected(state, spaceId, _id) : false,
 				selectModeEnabled,
 				selectDisabled: selectModeWorking(state) ? true : false,
 				highlight: getHighlight(state, spaceId, _id),
-				creatorRef: getCreatorRef(state, _id),
 				coverSize: getCoverSize(state, view),
 			}
 		}

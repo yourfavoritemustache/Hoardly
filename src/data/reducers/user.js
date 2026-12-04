@@ -16,27 +16,22 @@ import {
 	USER_LOGIN_NATIVE,
 	USER_LOGIN_JWT,
 	USER_LOGIN_TFA,
-	USER_SUBSCRIPTION_LOAD_REQ,
-	USER_SUBSCRIPTION_LOAD_SUCCESS,
-	USER_SUBSCRIPTION_LOAD_ERROR,
 } from '../constants/user'
 import { REHYDRATE } from 'redux-persist/src/constants'
 import { COLLECTIONS_LOAD_SUCCESS } from '../constants/collections'
 
 import Immutable from 'seamless-immutable'
-import { normalizeUser, blankCurrent, blankSubscription } from '../helpers/user'
+import { normalizeUser, blankCurrent } from '../helpers/user'
 
 export default function (state = initialState, action) {
 	switch (action.type) {
 		case REHYDRATE: {
-			const { current, subscription, status } = (action.payload && action.payload.user) || {}
+			const { current, status } = (action.payload && action.payload.user) || {}
 
 			if (!current) return state
 
 			//do not restore state for unlogged user
 			if (!status || status.authorized == 'no') return state
-
-			if (subscription && !subscription.loading) state = state.set('subscription', subscription)
 
 			return state
 				.set('fromCache', true)
@@ -116,11 +111,10 @@ export default function (state = initialState, action) {
 			//nothing changed
 			if (state.status.authorized == 'yes' && state.current?.lastUpdate == action?.user?.lastUpdate) return state
 
-			//reset all, set new user and keep old subscription value
+			//reset all, set new user
 			return initialState
 				.set('status', initialState.status.set('authorized', 'yes'))
 				.set('current', normalizeUser(action.user))
-				.set('subscription', state.subscription)
 		}
 
 		case USER_UPDATE_ERROR: {
@@ -140,18 +134,6 @@ export default function (state = initialState, action) {
 		//happen on logout too
 		case USER_NOT_AUTHORIZED: {
 			return initialState.set('status', initialState.status.set('authorized', 'no'))
-		}
-
-		case USER_SUBSCRIPTION_LOAD_REQ: {
-			return state.setIn(['subscription', 'loading'], true)
-		}
-
-		case USER_SUBSCRIPTION_LOAD_SUCCESS: {
-			return state.set('subscription', action.subscription)
-		}
-
-		case USER_SUBSCRIPTION_LOAD_ERROR: {
-			return state.set('subscription', blankSubscription)
 		}
 
 		default: {
@@ -194,5 +176,4 @@ const initialState = Immutable({
 		tfa: '',
 	},
 	current: blankCurrent,
-	subscription: blankSubscription,
 })

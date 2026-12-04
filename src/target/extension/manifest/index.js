@@ -152,7 +152,7 @@ module.exports = ({ vendor, production = false }, l) => {
 								default: 'Alt+X',
 								mac: 'MacCtrl+X',
 							},
-				description: '__MSG_savePageOrHighlight__',
+				description: '__MSG_savePage__',
 			},
 
 			open_raindrop_web: {
