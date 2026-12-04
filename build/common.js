@@ -84,7 +84,8 @@ module.exports = ({ production, filename = '[name].[contenthash]' }, { profile }
 		new webpack.DefinePlugin({
 			'process.env.NODE_ENV': JSON.stringify(production ? 'production' : 'development'),
 			RAINDROP_ENVIRONMENT: JSON.stringify('browser'),
-			// Defaults reach the local Supabase started by `supabase start` (its fixed demo anon key)
+			// Defaults reach the local Supabase started by `supabase start` (its fixed demo anon key).
+			// shortcut: production builds fall back to localhost too, upgrade to failing the build once deploys set these
 			'process.env.SUPABASE_URL': JSON.stringify(process.env.SUPABASE_URL || 'http://127.0.0.1:54321'),
 			'process.env.SUPABASE_PUBLISHABLE_KEY': JSON.stringify(
 				process.env.SUPABASE_PUBLISHABLE_KEY ||

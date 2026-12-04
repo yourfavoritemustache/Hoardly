@@ -44,9 +44,12 @@ select is_empty(
 		not c.relrowsecurity
 		or not exists (select from pg_attribute a where a.attrelid = c.oid and a.attname = 'owner_id' and a.atttypid = 'uuid'::regtype and a.attnotnull)
 		or not exists (select from pg_attribute a where a.attrelid = c.oid and a.attname = 'id' and a.atttypid = 'bigint'::regtype and a.attidentity <> '')
+		or not exists (select from pg_policies p where p.schemaname = 'public' and p.tablename = c.relname and p.policyname = 'owner')
+		or exists (select from pg_policies p where p.schemaname = 'public' and p.tablename = c.relname and p.policyname <> 'owner')
+		or has_table_privilege('anon', c.oid, 'select, insert, update, delete')
 	)
 	$$,
-	'every public table has RLS, owner_id and a bigint identity id'
+	'every public table has the owner rule: RLS with only the owner policy, owner_id, a bigint identity id, no anon access'
 );
 
 select * from finish();
