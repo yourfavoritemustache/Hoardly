@@ -1,4 +1,3 @@
-import s from './index.module.styl'
 import React from 'react'
 import t from '~t'
 import { connect } from 'react-redux'
