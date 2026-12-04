@@ -12,7 +12,7 @@ export default function AccountElectron() {
 	return (
 		<>
 			<Header data-no-shadow style={{ minHeight: 0 }}>
-				<Title>{t.s('welcome')} Raindrop.io</Title>
+				<Title>{t.s('welcome')} Hoardly</Title>
 			</Header>
 
 			<Layout>

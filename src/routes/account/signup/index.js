@@ -91,18 +91,6 @@ class AccountSignup extends React.Component {
 						<Button as='input' type='submit' variant='primary' data-block value={t.s('register')} />
 					)}
 
-					<div className={s.acceptLicence}>
-						<span
-							dangerouslySetInnerHTML={{
-								__html: t.format(
-									'privacyTermsFull',
-									`<a href='https://help.raindrop.io/terms' target='_blank'>${t.s('termsOfService')}</a>`,
-									`<a href='https://help.raindrop.io/privacy' target='_blank'>${t.s('privacyPolicy')}</a>`,
-								),
-							}}
-						/>
-					</div>
-
 					<Social {...this.props} disabled={status == 'loading'} />
 
 					<Button as={Link} to='/account/login' variant='link' data-block>

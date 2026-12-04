@@ -7,12 +7,11 @@ import { useLocation } from 'react-router-dom'
 import { Layout } from '~co/common/form'
 import Alert from '~co/common/alert'
 import { Header } from '~co/screen/splitview/main'
-import { Title, Space } from '~co/common/header'
+import { Title } from '~co/common/header'
 
 import File from './file'
 // import Mode from './mode'
 import Parcel from './parcel'
-import Help from './help'
 
 export default function Import() {
 	const { pathname } = useLocation()
@@ -39,8 +38,6 @@ export default function Import() {
 		<>
 			<Header data-fancy>
 				<Title>{t.s('import')}</Title>
-				<Space />
-				<Help />
 			</Header>
 
 			<Layout type='grid'>

@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Debrand to Hoardly (#25, 2026-12-04)
+
+Replaced `src/assets/brand` with Hoardly's own logo (white H on an amber rounded square): icons, favicon, PWA and extension icons, social card; dropped the unused 64 and 512 px icons and the `raindrop_logo` icon. "Raindrop" / "Raindrop.io" became "Hoardly" in the 18 language files, page titles, PWA and extension manifests, and the settings sidebar. `src/config/links.js` now holds only the app URL, `https://hoardly.pages.dev`, which also feeds the CSP and the sign-in redirect allow-list; every link to Raindrop's site, help center, blog, download page, terms and app stores is gone, with the help buttons that used them. Removed the extension's Raindrop welcome page (and the install hook that opened it), the `/legacy/4` redirect, and Raindrop's issue templates. Raindrop's UI icons and internal names (`raindrop`, `raindrops`) stay; the `api.raindrop.io` endpoint stays until the adapter replaces it.
+
 ## Remove Pro and dropped features (#24, 2026-12-04)
 
 Deleted from the copied app everything Hoardly doesn't have. Pro and subscription: the settings page, upgrade dialog, sidebar banner and account-type line, and every Pro gate (Reminders now always work). Highlights: the item panel, extension highlighter, highlights filter, view option and import count. Sharing and collaborators: the collection Share dialog and header button, the join route, shared-collection icons and creator avatars. OAuth apps, with the whole Integrations settings page: what was left there was a list of third-party apps built for Raindrop's API. Personal tokens (#43) will bring the page back. Backups: the settings page and export's backup link (export now always lists its formats). AI: Ask, suggested Collections and Tags, and the AI settings. Also removed the permanent-copy tab ("web archive"), which only Pro had. Sentry, reCAPTCHA and Plausible analytics are gone, with their packages, CSP hosts and the `functions/pb` proxy. Webpack now also resolves nested `node_modules`, because downshift needs its own `tslib` 2 once Sentry's `tslib` 1 left.

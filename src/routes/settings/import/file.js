@@ -3,7 +3,6 @@ import React from 'react'
 import t from '~t'
 import { connect } from 'react-redux'
 import { upload, cancel } from '~data/actions/import'
-import config from '~config'
 
 import { Error } from '~co/overlay/dialog'
 import { Label } from '~co/common/form'
@@ -87,12 +86,6 @@ class ImportFile extends React.Component {
 							</b>
 							.<br />
 							{t.s('importInfo2')}
-							<br />
-							<br />
-							<a href={config.links.help.import + '#supported-formats'} target='_blank'>
-								{t.s('help')}
-								<Icon name='open' size='micro' style={{ marginLeft: 6 }} />
-							</a>
 						</Alert>
 						<br />
 

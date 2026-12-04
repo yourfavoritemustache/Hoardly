@@ -1,24 +1,18 @@
 import s from './note.module.styl'
 import t from '~t'
 import React, { useCallback } from 'react'
-import links from '~config/links'
 
 import { Text, Label } from '~co/common/form'
 import Icon from '~co/common/icon'
 import Button from '~co/common/button'
-import { Confirm } from '~co/overlay/dialog'
+import { Alert } from '~co/overlay/dialog'
 
 export default function BookmarkEditFormNote({ autoFocus, item: { note }, onCommit, onChange }) {
 	const onChangeField = useCallback((e) => onChange({ [e.target.getAttribute('name')]: e.target.value }), [])
 
 	const onMarkdownClick = useCallback((e) => {
 		e.preventDefault()
-		Confirm(t.s('note'), {
-			description: t.s('markdownSupported'),
-			cancel: t.s('howToUse'),
-		}).then((ok) => {
-			if (!ok) window.open(links.help['add-note'])
-		})
+		Alert(t.s('note'), { description: t.s('markdownSupported') })
 	}, [])
 
 	return (

@@ -10,7 +10,7 @@ export default class Document extends React.Component {
 	render() {
 		return (
 			<>
-				<Helmet defer={false} titleTemplate='%s' defaultTitle='Raindrop.io'></Helmet>
+				<Helmet defer={false} titleTemplate='%s' defaultTitle='Hoardly'></Helmet>
 
 				<HTML />
 				<Body />
