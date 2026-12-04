@@ -31,7 +31,6 @@ export default function PageSettingsSidebarPages() {
 				{ to: 'app', title: t.s('app'), icon: 'sidebar_alt' },
 				{ to: 'account', title: t.s('account'), icon: 'user' },
 				{ to: 'import', title: t.s('import'), icon: 'import' },
-				{ to: 'integrations', title: t.s('integrations'), icon: 'integrations' },
 				{ to: 'tfa', title: '2FA', icon: 'lock' },
 			].map((page) => ({
 				...page,
