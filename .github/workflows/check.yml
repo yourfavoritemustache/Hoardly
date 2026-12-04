@@ -17,6 +17,25 @@ jobs:
       - run: npm ci
       - run: npm run check
 
+  supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: npm ci
+      - run: supabase start
+      - run: supabase test db
+      - name: Adapter against local Supabase
+        run: |
+          supabase status -o json | jq -r '"SUPABASE_URL=\(.API_URL)\nSUPABASE_PUBLISHABLE_KEY=\(.ANON_KEY)"' >> "$GITHUB_ENV"
+      - run: test -n "$SUPABASE_URL" && npx vitest run src/data/modules/adapter.supabase.test.js
+
   news:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

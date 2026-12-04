@@ -10,6 +10,11 @@
 
 ## Database
 
+- Schema changes are new files in `supabase/migrations`; a migration already on `main` is never edited.
+- Tables go in `public` with `id bigint generated always as identity primary key`, and get `select public.add_owner_rule('public.<table>')` right after `create table` (adds `owner_id`, RLS `owner_id = auth.uid()`, grants to `authenticated` only). A pgTAP test fails any `public` table without it.
+- The app and scripts reach data only through functions in the `api` schema, left `security invoker` so RLS applies.
+- Every `api` function has a pgTAP test in `supabase/tests/database`.
+
 ## Spec
 
 - Behaviour that departs from the issue (a feature it put out of scope, a different default) is either removed or recorded as a comment on the issue. A PR body states defaults and rules only after checking them against the code.
