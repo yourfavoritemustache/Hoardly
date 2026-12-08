@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Supabase foundation and test harness (#26, 2026-12-04)
+
+Added the Supabase project in `supabase/`: PostgREST exposes only the `api` schema; tables go in `public`. The first migration creates `api`, a health-check function `api.ping()`, and `public.add_owner_rule(table)`, which every table gets: `owner_id` defaulting to the signed-in user, RLS `owner_id = auth.uid()`, and grants to signed-in users only. pgTAP tests (`supabase test db`) check the owner rule and fail any `public` table that lacks it or a `bigint` identity `id`. `src/data/modules/adapter.js` routes Raindrop endpoints to supabase-js `rpc` calls and turns PostgREST errors into `ApiError`; `api.js` uses it for the endpoints it knows (only `ping` so far) and fetch for the rest. The build reads `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, defaulting to a local `supabase start`. CI gains a `supabase` job that starts the stack, runs pgTAP, and runs the adapter against it, including a check that `public` can't be reached over HTTP. Added `@supabase/supabase-js`.
+
 ## Debrand to Hoardly (#25, 2026-12-04)
 
 Replaced `src/assets/brand` with Hoardly's own logo (white H on an amber rounded square): icons, favicon, PWA and extension icons, social card; dropped the unused 64 and 512 px icons and the `raindrop_logo` icon. "Raindrop" / "Raindrop.io" became "Hoardly" in the 18 language files, page titles, PWA and extension manifests, and the settings sidebar. `src/config/links.js` now holds only the app URL, `https://hoardly.pages.dev`, which also feeds the CSP, the sign-in redirect allow-list and `APP_DOMAIN` (the base for relative links); every link to Raindrop's site, help center, blog, download page, terms and app stores is gone, with the help buttons that used them. Removed the extension's Raindrop welcome page (and the install hook that opened it), the `/legacy/4` redirect, Raindrop's issue templates, and the unused Safari Xcode project (`build/xcode`). Raindrop's UI icons and internal names (`raindrop`, `raindrops`) stay; the `api.raindrop.io` endpoint stays until the adapter replaces it.

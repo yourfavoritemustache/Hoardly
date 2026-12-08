@@ -2,8 +2,16 @@ import { delay, race, call } from 'redux-saga/effects'
 import { runSaga } from 'redux-saga'
 import { API_ENDPOINT_URL, APP_BASE_URL, API_RETRIES, API_TIMEOUT } from '../constants/app'
 import ApiError from './error'
+import adapter from './adapter'
+import supabase from './supabase'
+
+// Endpoints the adapter knows go to Supabase; the rest still go over fetch.
+const adapt = adapter(supabase)
 
 function* get(url, overrideOptions = {}) {
+	const adapted = adapt('GET', url)
+	if (adapted) return yield adapted
+
 	const res = yield req(url, overrideOptions, API_RETRIES)
 
 	var json = {}
@@ -20,6 +28,9 @@ function* get(url, overrideOptions = {}) {
 }
 
 function* put(url, data = {}, options = {}) {
+	const adapted = adapt('PUT', url, data)
+	if (adapted) return yield adapted
+
 	const res = yield req(url, {
 		...options,
 		method: 'PUT',
@@ -36,6 +47,9 @@ function* put(url, data = {}, options = {}) {
 }
 
 function* post(url, data = {}, options = {}, retries = 0) {
+	const adapted = adapt('POST', url, data)
+	if (adapted) return yield adapted
+
 	const res = yield req(
 		url,
 		{
@@ -85,6 +99,9 @@ function* upload(url, _body, options = {}, retries = 0) {
 }
 
 function* del(url, data = {}, options = {}) {
+	const adapted = adapt('DELETE', url, data)
+	if (adapted) return yield adapted
+
 	const res = yield req(url, {
 		...options,
 		method: 'DELETE',
