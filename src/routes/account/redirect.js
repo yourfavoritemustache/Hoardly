@@ -26,7 +26,7 @@ export default function AccountRedirect() {
 			redirect &&
 			isURL(redirect, {
 				require_host: false,
-				host_whitelist: ['hoardly.pages.dev'],
+				host_whitelist: ['hoardly-app.pages.dev'],
 			})
 		)
 			sessionStorage.setItem('redirect', new URL(redirect, location.href).toString())

@@ -1,26 +1,23 @@
-import React, { useState, useCallback, useMemo } from 'react'
+import React, { useState, useCallback } from 'react'
 import t from '~t'
-import { API_ENDPOINT_URL } from '~data/constants/app'
-import sessionStorage from '~modules/sessionStorage'
+import { useDispatch } from 'react-redux'
+import { loginWithTFA } from '~data/actions/user'
 
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet'
-import { Layout, Text, Buttons, Separator } from '~co/common/form'
+import { Layout, Text, Buttons } from '~co/common/form'
 import Button from '~co/common/button'
 import Header, { Title } from '~co/common/header'
 import Alert from '~co/common/alert'
 
+// token is the TOTP factor id from sign-in. Lost authenticator: delete the factor in the Supabase dashboard.
 export default function PageAccountTfaLogin() {
 	const { token } = useParams()
+	const dispatch = useDispatch()
 	const [code, setCode] = useState('')
 	const [valid, setValid] = useState(false)
-	const [search] = useSearchParams()
-	const redirect = sessionStorage.getItem('redirect') || ''
-
-	const error = useMemo(() => {
-		const { error } = Object.fromEntries(new URLSearchParams(search)) || {}
-		return error
-	}, [search])
+	const [loading, setLoading] = useState(false)
+	const [error, setError] = useState('')
 
 	const onChangeCodeField = useCallback((e) => {
 		setCode(e.target.value)
@@ -29,13 +26,28 @@ export default function PageAccountTfaLogin() {
 		if (e.target.value.length == 6) e.target.closest('form').requestSubmit()
 	}, [])
 
+	const onSubmit = useCallback(
+		(e) => {
+			e.preventDefault()
+			setLoading(true)
+			setError('')
+			dispatch(
+				loginWithTFA({ token, code }, undefined, (e) => {
+					setLoading(false)
+					setError(e.message)
+				}),
+			)
+		},
+		[token, code],
+	)
+
 	return (
 		<>
 			<Helmet>
 				<title>{t.s('tfa')}</title>
 			</Helmet>
 
-			<form method='POST' action={`${API_ENDPOINT_URL}auth/tfa/${token}`}>
+			<form onSubmit={onSubmit}>
 				<Header data-no-shadow>
 					<Title>{t.s('tfa')}</Title>
 				</Header>
@@ -56,21 +68,11 @@ export default function PageAccountTfaLogin() {
 						onChange={onChangeCodeField}
 					/>
 
-					<input type='hidden' name='redirect' value={redirect} />
-
 					<Buttons>
-						<Button as='input' type='submit' variant='primary' value={t.s('signIn')} disabled={!valid} />
+						<Button as='input' type='submit' variant='primary' value={t.s('signIn')} disabled={!valid || loading} />
 
 						<Button as={Link} variant='outline' to='/account/login'>
 							{t.s('cancel')}
-						</Button>
-					</Buttons>
-
-					<Separator />
-
-					<Buttons variant='between'>
-						<Button as={Link} variant='link' to={`/account/tfa/revoke/${token}`} tabIndex='1'>
-							{t.s('disable')}
 						</Button>
 					</Buttons>
 				</Layout>

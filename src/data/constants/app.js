@@ -1,4 +1,4 @@
-export const APP_DOMAIN = 'hoardly.pages.dev'
+export const APP_DOMAIN = 'hoardly-app.pages.dev'
 
 export const APP_BASE_URL = `https://${APP_DOMAIN}`,
 	WORKERS_BASE_URL = 'https://rdl.ink',

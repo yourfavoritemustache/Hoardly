@@ -27,7 +27,7 @@ module.exports = ({ vendor, production = false }, l) => {
 
 		name: 'Hoardly' + (!production ? ' (Dev)' : ''),
 		description: '__MSG_appDesc__',
-		homepage_url: 'https://hoardly.pages.dev',
+		homepage_url: 'https://hoardly-app.pages.dev',
 		short_name: 'Hoardly',
 		default_locale: 'en',
 

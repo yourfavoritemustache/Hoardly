@@ -17,10 +17,14 @@ export default function SettingsTfaRevoke() {
 	const [confirm, setConfirm] = useState(false)
 	const [code, setCode] = useState('')
 
-	const onSubmit = useCallback(() => {
-		setConfirm(false)
-		dispatch(tfaRevoke({ code }, () => {}, Error))
-	}, [code])
+	const onSubmit = useCallback(
+		(e) => {
+			e.preventDefault()
+			setConfirm(false)
+			dispatch(tfaRevoke({ code }, () => {}, Error))
+		},
+		[code],
+	)
 
 	if (!enabled) return null
 
@@ -36,7 +40,7 @@ export default function SettingsTfaRevoke() {
 
 					<form onSubmit={onSubmit}>
 						<Layout>
-							<Label>Enter authentication app code or recovery code</Label>
+							<Label>{t.s('enterTotp')}</Label>
 							<Text
 								autoFocus
 								required

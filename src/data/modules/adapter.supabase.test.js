@@ -18,4 +18,32 @@ describe.skipIf(!url || !key)('adapter against local Supabase', () => {
 		expect(res.status).toBe(406)
 		expect((await res.json()).code).toBe('PGRST106')
 	})
+
+	it('refuses sign-up', async () => {
+		const { error } = await createClient(url, key).auth.signUp({ email: 'new@test.local', password: 'secret-password' })
+		expect(error.code).toBe('signup_disabled')
+	})
+})
+
+// Also needs SUPABASE_SERVICE_ROLE_KEY, to make the owner's account as the dashboard would
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+describe.skipIf(!url || !key || !serviceKey)('sign-in against local Supabase', () => {
+	it('signs the owner in and out', async () => {
+		const email = `owner-${Date.now()}@test.local`
+		const password = 'secret-password'
+		const { error } = await createClient(url, serviceKey).auth.admin.createUser({
+			email,
+			password,
+			email_confirm: true,
+		})
+		expect(error).toBeNull()
+
+		const call = adapter(createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } }))
+		expect(await call('POST', 'auth/email/login', { email, password })).toEqual({ result: true })
+		expect((await call('GET', 'user')).user).toMatchObject({ email, tfa: { enabled: false } })
+
+		await call('GET', 'auth/logout?no_redirect&')
+		await expect(call('GET', 'user')).rejects.toMatchObject({ status: 401 })
+	})
 })
