@@ -47,3 +47,26 @@ describe.skipIf(!url || !key || !serviceKey)('sign-in against local Supabase', (
 		await expect(call('GET', 'user')).rejects.toMatchObject({ status: 401 })
 	})
 })
+
+describe.skipIf(!url || !key || !serviceKey)('bookmarks against local Supabase', () => {
+	it('saves by URL, lists it in Unsorted and edits it', async () => {
+		const email = `bookmarks-${Date.now()}@test.local`
+		const password = 'secret-password'
+		await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const call = adapter(createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } }))
+		await call('POST', 'auth/email/login', { email, password })
+
+		const link = 'https://unreachable.invalid/page'
+		const {
+			items: [item],
+		} = await call('POST', 'raindrops', { items: [{ link, collectionId: -1 }] })
+		expect(item).toMatchObject({ title: link, link, domain: 'unreachable.invalid', collectionId: -1, type: 'link' })
+
+		const listed = await call('GET', 'raindrops/-1?sort=-created&perpage=40')
+		expect(listed).toMatchObject({ count: 1, items: [{ _id: item._id }] })
+
+		const { item: edited } = await call('PUT', `raindrop/${item._id}`, { title: 'Edited', important: true })
+		expect(edited).toMatchObject({ title: 'Edited', important: true, link })
+		expect((await call('GET', 'raindrops/0?search=%E2%9D%A4%EF%B8%8F')).count).toBe(1)
+	})
+})

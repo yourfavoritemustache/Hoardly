@@ -52,6 +52,101 @@ const routes = {
 		await check(auth.mfa.unenroll({ factorId: totp[0].id }))
 		return { result: true, user: await currentUser(auth) }
 	},
+
+	// shortcut: no Collections yet, only the built-in spaces; answer from list_collections once Collections exist
+	'GET collections/all': async () => ({ result: true, items: [] }),
+
+	// Bookmark counts for the sidebar's All and Unsorted
+	'GET user/stats': async ({ rpc }) => {
+		const count = async (space) => (await rpc('list_bookmarks', { space, per_page: 1 }))[0]?.count ?? 0
+		return {
+			result: true,
+			items: [
+				{ _id: 0, count: await count('all') },
+				{ _id: -1, count: await count('unsorted') },
+			],
+		}
+	},
+
+	// Constant: a space loads once and then follows local changes; there is no live refresh across tabs or devices
+	'GET collection/:id/lastAction': async () => ({ result: true, lastAction: 'static', version: '' }),
+
+	'GET raindrops/:id': async ({ rpc }, data, params, id) => {
+		const search = params.get('search') || ''
+		const favorites = search == '❤️'
+		const rows = await rpc('list_bookmarks', {
+			space: favorites ? 'favorites' : spaces[id] || String(id),
+			// shortcut: the only filter understood is Favorites; pass search through once search is built
+			search: favorites ? '' : search,
+			// shortcut: sorts other than newest/oldest fall back to newest; add them to list_bookmarks when sorting by name, domain or manual order is built
+			sort: params.get('sort') == 'created' ? 'oldest' : 'newest',
+			page: Number(params.get('page')) || 0,
+			per_page: Number(params.get('perpage')) || 50,
+		})
+		return { result: true, items: rows.map(toItem), count: rows[0]?.count ?? 0 }
+	},
+
+	// Saves at once, without parsing the page first; save_bookmarks sets needs_details for page details
+	'POST raindrop': async ({ rpc }, data) => {
+		const [row] = await rpc('save_bookmarks', { items: [toRow(data)] })
+		return { result: true, item: toItem(row) }
+	},
+
+	'POST raindrops': async ({ rpc }, { items }) => {
+		const rows = await rpc('save_bookmarks', { items: items.map(toRow) })
+		return { result: true, items: rows.map(toItem) }
+	},
+
+	'GET raindrop/:id': async ({ rpc }, data, params, id) => {
+		const [row] = await rpc('get_bookmark', { id })
+		if (!row) throw new ApiError({ status: 404 })
+		return { result: true, item: toItem(row) }
+	},
+
+	'PUT raindrop/:id': async ({ rpc }, data, params, id) => {
+		const [row] = await rpc('update_bookmark', { id, patch: toRow(data) })
+		if (!row) throw new ApiError({ status: 404 })
+		return { result: true, item: toItem(row) }
+	},
+}
+
+// Raindrop's special collection ids
+const spaces = { [-1]: 'unsorted', 0: 'all' }
+
+// Bookmark row → Raindrop item
+function toItem(row) {
+	return {
+		_id: row.id,
+		title: row.title,
+		excerpt: row.description,
+		link: row.url,
+		domain: row.domain,
+		cover: row.cover_url || '',
+		media: row.cover_url ? [{ link: row.cover_url }] : [],
+		note: row.note,
+		important: row.favorite,
+		type: row.type,
+		created: row.created_at,
+		lastUpdate: row.updated_at,
+		collectionId: row.collection_id ?? -1,
+		reminder: row.remind_at ? { date: row.remind_at } : undefined,
+		tags: [],
+	}
+}
+
+// Raindrop item (or the changed part of one) → Bookmark columns; fields Hoardly does not store are dropped
+function toRow(item) {
+	const row = {}
+	if ('title' in item) row.title = item.title
+	if ('excerpt' in item) row.description = item.excerpt
+	if ('link' in item) row.url = item.link
+	if ('note' in item) row.note = item.note
+	if ('important' in item) row.favorite = Boolean(item.important)
+	if ('cover' in item) row.cover_url = item.cover || null
+	if ('type' in item) row.type = item.type
+	if ('collectionId' in item) row.collection_id = item.collectionId > 0 ? item.collectionId : null
+	if ('reminder' in item) row.remind_at = item.reminder?.date || null
+	return row
 }
 
 async function currentUser(auth) {
@@ -78,9 +173,13 @@ export default function adapter(client) {
 		return data
 	}
 
+	// A numeric path segment is the route's :id
 	return (method, url, data) => {
 		const [path, query] = url.split('?')
-		return routes[`${method} ${path}`]?.({ rpc, auth: client.auth }, data, new URLSearchParams(query))
+		const idSegment = /\/(-?\d+)(?=\/|$)/
+		const id = path.match(idSegment)?.[1]
+		const route = routes[`${method} ${path.replace(idSegment, '/:id')}`]
+		return route?.({ rpc, auth: client.auth }, data, new URLSearchParams(query), id && Number(id))
 	}
 }
 

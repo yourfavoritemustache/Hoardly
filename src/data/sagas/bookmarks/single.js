@@ -23,7 +23,6 @@ import {
 	BOOKMARK_SCREENSHOT,
 	BOOKMARK_REPARSE,
 	BOOKMARK_MOVE,
-	BOOKMARKS_REPARSE_INPLACE,
 } from '../../constants/bookmarks'
 
 import { getBookmark, getBookmarkScreenshotIndex, getMeta } from '../../helpers/bookmarks'
@@ -47,7 +46,6 @@ export default function* () {
 
 	//many
 	yield takeEvery(BOOKMARKS_CREATE_REQ, createBookmarks)
-	yield takeEvery(BOOKMARKS_REPARSE_INPLACE, reparseInplace)
 }
 
 function* loadBookmark({ ignore = false, _id, onSuccess, onFail }) {
@@ -78,16 +76,8 @@ function* createBookmark({ obj = {}, ignore = false, draft, onSuccess, onFail })
 	if (ignore) return
 
 	try {
-		let item = { ...obj }
-
-		//minimum info is already provided, grab all other in background on server
-		if (item.title) item.pleaseParse = { weight: 1 }
-		//parse bookmark otherwise
-		else {
-			const parsed = yield call(Api.get, 'import/url/parse?url=' + encodeURIComponent(item.link))
-
-			item = { ...item, ...parsed.item }
-		}
+		//saved at once, without parsing the page first
+		const item = obj
 
 		//try to create bookmark on server
 		let res
@@ -385,25 +375,4 @@ function* reorder({ _id, ignore, order, collectionId }) {
 			collectionId,
 		},
 	})
-}
-
-function* reparseInplace({ items, ignore }) {
-	if (ignore) return
-
-	try {
-		for (const { _id, link } of items) {
-			const parsed = yield call(Api.get, 'import/url/parse?url=' + encodeURIComponent(link))
-
-			yield put({
-				type: BOOKMARK_UPDATE_REQ,
-				_id: _id,
-				set: {
-					...parsed.item,
-					pleaseParse: null,
-				},
-			})
-		}
-	} catch (error) {
-		console.error(error)
-	}
 }

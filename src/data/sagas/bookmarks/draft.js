@@ -11,8 +11,6 @@ import {
 	BOOKMARK_DRAFT_LOAD_ERROR,
 	BOOKMARK_DRAFT_COMMIT,
 	BOOKMARK_DRAFT_COVER_UPLOAD,
-	BOOKMARK_CREATE_SUCCESS,
-	BOOKMARK_DRAFT_CHANGE,
 } from '../../constants/bookmarks'
 
 //Requests
@@ -21,9 +19,6 @@ export default function* () {
 	yield takeEvery(BOOKMARK_DRAFT_LOAD_REQ, draftLoad)
 	yield takeEvery(BOOKMARK_DRAFT_COMMIT, draftCommit)
 	yield takeEvery(BOOKMARK_DRAFT_COVER_UPLOAD, draftCoverUpload)
-
-	//bookmark
-	yield takeEvery(BOOKMARK_CREATE_SUCCESS, enrichCreated)
 }
 
 function* draftLoad({ newOne, ignore = false, ...draft }) {
@@ -83,12 +78,6 @@ function* draftLoad({ newOne, ignore = false, ...draft }) {
 				type: BOOKMARK_DRAFT_COMMIT,
 				_id: draft._id,
 			})
-		else
-			yield enrichCreated({
-				draft: draft._id,
-				item,
-				overrideEmpty: true,
-			})
 	} catch (error) {
 		yield put({
 			type: BOOKMARK_DRAFT_LOAD_ERROR,
@@ -139,57 +128,5 @@ function* draftCoverUpload({ _id, cover, ignore = false, onSuccess, onFail }) {
 		})
 	} catch (error) {
 		onFail(error)
-	}
-}
-
-/*
-	When brand new bookmark is saved (or unsaved yet) it can be unparsed yet, so it can look pretty empty
-	This method parse esential details and replace them (if empty) on draft
-	It should be called exactly after 'new' draft saved (locally) or after actual create of bookmark
-*/
-function* enrichCreated({ draft, item, overrideEmpty }) {
-	if (!draft) return
-
-	try {
-		const parse = yield call(Api.get, 'import/url/parse?url=' + encodeURIComponent(draft))
-		if (parse.error) return
-
-		let changed = {}
-
-		//set title
-		if (parse.item.title && !item.title && overrideEmpty) changed.title = parse.item.title
-
-		//set excerpt
-		if (parse.item.excerpt && !item.excerpt && overrideEmpty) changed.excerpt = parse.item.excerpt
-
-		//set cover/media
-		if (parse.item.media && parse.item.media.length) {
-			if (!item.media || !item.media.length) changed.media = parse.item.media
-
-			if (!item.cover) changed.cover = parse.item.media[0].link
-		}
-
-		//set type
-		changed.type = parse.item.type
-
-		if (!Object.keys(changed)) return
-
-		//set changes
-		yield put({
-			type: BOOKMARK_DRAFT_CHANGE,
-			_id: draft,
-			changed,
-			enrich: true,
-		})
-
-		//when bookmark is brand new, we don't want to save this changes automatically
-		//but otherwise absolutely must
-		if (item._id)
-			yield put({
-				type: BOOKMARK_DRAFT_COMMIT,
-				_id: draft,
-			})
-	} catch (error) {
-		console.log(error)
 	}
 }
