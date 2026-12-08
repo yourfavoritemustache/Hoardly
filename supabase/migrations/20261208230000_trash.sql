@@ -38,8 +38,11 @@ begin
 	end if;
 end
 $$;
+revoke execute on function public.space_bookmarks, public.selected_bookmarks from public, anon;
+grant execute on function public.space_bookmarks, public.selected_bookmarks to authenticated;
 
--- Same as before, now listing any space space_bookmarks knows, Trash included.
+-- One page of Bookmarks in a space (see space_bookmarks).
+-- sort: newest | oldest. page starts at 0; per_page is 50 by default and at most 200. count is the total over all pages.
 create or replace function api.list_bookmarks(space text, search text default '', sort text default 'newest', page int default 0, per_page int default 50)
 returns table (
 	id bigint, title text, description text, url text, domain text, cover_url text, favicon_url text, note text,
