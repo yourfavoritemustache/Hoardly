@@ -76,8 +76,8 @@ function* createBookmark({ obj = {}, ignore = false, draft, onSuccess, onFail })
 	if (ignore) return
 
 	try {
-		//saved at once; the server fills in page details in the background
-		const item = { ...obj, pleaseParse: { weight: 1 } }
+		//saved at once, without parsing the page first
+		const item = obj
 
 		//try to create bookmark on server
 		let res

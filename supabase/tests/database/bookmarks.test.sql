@@ -11,8 +11,8 @@ set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"
 
 -- save_bookmarks
 select results_eq(
-	$$select title, url, domain, needs_details, type, collection_id from api.save_bookmarks('[{"url": "https://www.Example.com/page?q=1"}]')$$,
-	$$values ('https://www.Example.com/page?q=1', 'https://www.Example.com/page?q=1', 'example.com', true, 'link', null::bigint)$$,
+	$$select title, url, domain, needs_details, type, collection_id from api.save_bookmarks('[{"url": "https://WWW.Example.com/page?q=1"}]')$$,
+	$$values ('https://WWW.Example.com/page?q=1', 'https://WWW.Example.com/page?q=1', 'example.com', true, 'link', null::bigint)$$,
 	'a save without a title uses the URL as title, derives the domain and asks for page details'
 );
 select results_eq(
@@ -42,7 +42,7 @@ select results_eq(
 );
 select results_eq(
 	$$select title from api.list_bookmarks('all', sort => 'oldest', per_page => 2)$$,
-	$$values ('https://www.Example.com/page?q=1'), ('One')$$,
+	$$values ('https://WWW.Example.com/page?q=1'), ('One')$$,
 	'oldest first'
 );
 select results_eq($$select title from api.list_bookmarks('favorites')$$, $$values ('One')$$, 'Favorites lists only favorites');

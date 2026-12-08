@@ -5,7 +5,7 @@ create table public.bookmarks (
 	description text not null default '',
 	url text not null check (url <> ''),
 	-- Lowercased host without www.
-	domain text generated always as (lower(substring(url from '^[a-zA-Z][a-zA-Z0-9+.-]*://(?:www\.)?([^/:?#]+)'))) stored,
+	domain text generated always as (substring(lower(url) from '^[a-z][a-z0-9+.-]*://(?:www\.)?([^/:?#]+)')) stored,
 	cover_url text,
 	favicon_url text,
 	note text not null default '' check (char_length(note) <= 10000),

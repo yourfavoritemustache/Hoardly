@@ -63,7 +63,7 @@ const routes = {
 			space: favorites ? 'favorites' : spaces[id] || String(id),
 			// shortcut: the only filter understood is Favorites; pass search through once search is built
 			search: favorites ? '' : search,
-			// shortcut: sorts other than newest/oldest fall back to newest, until the server supports them
+			// shortcut: sorts other than newest/oldest fall back to newest; add them to list_bookmarks when sorting by name, domain or manual order is built
 			sort: params.get('sort') == 'created' ? 'oldest' : 'newest',
 			page: Number(params.get('page')) || 0,
 			per_page: Number(params.get('perpage')) || 50,
@@ -71,7 +71,7 @@ const routes = {
 		return { result: true, items: rows.map(toItem), count: rows[0]?.count ?? 0 }
 	},
 
-	// Saves at once, without parsing the page first; the server fetches page details later
+	// Saves at once, without parsing the page first; save_bookmarks sets needs_details for page details
 	'POST raindrop': async ({ rpc }, data) => {
 		const [row] = await rpc('save_bookmarks', { items: [toRow(data)] })
 		return { result: true, item: toItem(row) }
@@ -161,8 +161,9 @@ export default function adapter(client) {
 	// A numeric path segment is the route's :id
 	return (method, url, data) => {
 		const [path, query] = url.split('?')
-		const id = path.match(/\/(-?\d+)(\/|$)/)?.[1]
-		const route = routes[`${method} ${path.replace(/\/-?\d+(?=\/|$)/, '/:id')}`]
+		const idSegment = /\/(-?\d+)(?=\/|$)/
+		const id = path.match(idSegment)?.[1]
+		const route = routes[`${method} ${path.replace(idSegment, '/:id')}`]
 		return route?.({ rpc, auth: client.auth }, data, new URLSearchParams(query), id && Number(id))
 	}
 }
