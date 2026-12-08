@@ -337,18 +337,70 @@ describe('adapter sidebar', () => {
 		expect(await adapter(fakeClient({}))('GET', 'collections/all')).toEqual({ result: true, items: [] })
 	})
 
-	it('counts All and Unsorted', async () => {
+	it('counts All, Unsorted and Trash', async () => {
 		const client = fakeClient({ data: [{ ...row, count: 3 }], error: null, status: 200 })
 		expect(await adapter(client)('GET', 'user/stats')).toEqual({
 			result: true,
 			items: [
 				{ _id: 0, count: 3 },
 				{ _id: -1, count: 3 },
+				{ _id: -99, count: 3 },
 			],
 		})
 		expect(client.calls).toEqual([
 			['list_bookmarks', { space: 'all', per_page: 1 }],
 			['list_bookmarks', { space: 'unsorted', per_page: 1 }],
+			['list_bookmarks', { space: 'trash', per_page: 1 }],
+		])
+	})
+})
+
+describe('adapter Trash', () => {
+	const trashed = { ...row, collection_id: 5, deleted_at: '2026-12-08T12:00:00+00:00' }
+
+	it('lists Trash (-99), its Bookmarks in the -99 space', async () => {
+		const client = fakeClient({ data: [{ ...trashed, count: 1 }], error: null, status: 200 })
+		const { items } = await adapter(client)('GET', 'raindrops/-99?sort=-created')
+		expect(items).toEqual([{ ...item, collectionId: -99 }])
+		expect(client.calls[0][1].space).toBe('trash')
+	})
+
+	it('deletes one Bookmark', async () => {
+		const client = fakeClient({ data: 1, error: null, status: 200 })
+		expect(await adapter(client)('DELETE', 'raindrop/7')).toEqual({ result: true })
+		expect(client.calls).toEqual([['delete_bookmarks', { selection: { ids: [7] } }]])
+	})
+
+	it('deletes the selected Bookmarks, or all in the space', async () => {
+		const client = fakeClient({ data: 2, error: null, status: 200 })
+		const call = adapter(client)
+		expect(await call('DELETE', 'raindrops/-99?sort=-created&dangerAll=true', { ids: [1, 2] })).toEqual({
+			result: true,
+			modified: 2,
+		})
+		await call('DELETE', 'raindrops/0?sort=-created&dangerAll=true', {})
+		await call('DELETE', `raindrops/0?search=${encodeURIComponent('❤️')}&dangerAll=true`, {})
+		expect(client.calls.map(([fn, args]) => [fn, args.selection])).toEqual([
+			['delete_bookmarks', { ids: [1, 2] }],
+			['delete_bookmarks', { space: 'all', search: '' }],
+			['delete_bookmarks', { space: 'favorites', search: '' }],
+		])
+	})
+
+	it('empties Trash', async () => {
+		const client = fakeClient({ data: 3, error: null, status: 200 })
+		expect(await adapter(client)('DELETE', 'collection/-99')).toEqual({ result: true })
+		expect(client.calls).toEqual([['empty_trash', undefined]])
+		await expect(adapter(client)('DELETE', 'collection/5')).rejects.toMatchObject({ status: 404 })
+	})
+
+	it('restores a Bookmark to its Collection', async () => {
+		const client = fakeClient({ data: [{ ...row, collection_id: 5 }], error: null, status: 200 })
+		const { item: restored } = await adapter(client)('PUT', 'raindrop/7', { removed: false })
+		expect(restored.collectionId).toBe(5)
+		expect(client.calls).toEqual([
+			['restore_bookmarks', { selection: { ids: [7] } }],
+			['update_bookmark', { id: 7, patch: {} }],
 		])
 	})
 })

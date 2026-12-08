@@ -56,7 +56,7 @@ const routes = {
 	// shortcut: no Collections yet, only the built-in spaces; answer from list_collections once Collections exist
 	'GET collections/all': async () => ({ result: true, items: [] }),
 
-	// Bookmark counts for the sidebar's All and Unsorted
+	// Bookmark counts for the sidebar's All, Unsorted and Trash (hidden while empty)
 	'GET user/stats': async ({ rpc }) => {
 		const count = async (space) => (await rpc('list_bookmarks', { space, per_page: 1 }))[0]?.count ?? 0
 		return {
@@ -64,20 +64,24 @@ const routes = {
 			items: [
 				{ _id: 0, count: await count('all') },
 				{ _id: -1, count: await count('unsorted') },
+				{ _id: -99, count: await count('trash') },
 			],
 		}
+	},
+
+	// shortcut: only Trash can be emptied, as there are no Collections yet; delete Collections here once they exist
+	'DELETE collection/:id': async ({ rpc }, data, params, id) => {
+		if (id != -99) throw new ApiError({ status: 404 })
+		await rpc('empty_trash')
+		return { result: true }
 	},
 
 	// Constant: a space loads once and then follows local changes; there is no live refresh across tabs or devices
 	'GET collection/:id/lastAction': async () => ({ result: true, lastAction: 'static', version: '' }),
 
 	'GET raindrops/:id': async ({ rpc }, data, params, id) => {
-		const search = params.get('search') || ''
-		const favorites = search == '❤️'
 		const rows = await rpc('list_bookmarks', {
-			space: favorites ? 'favorites' : spaces[id] || String(id),
-			// shortcut: the only filter understood is Favorites; pass search through once search is built
-			search: favorites ? '' : search,
+			...toSpace(id, params),
 			// shortcut: sorts other than newest/oldest fall back to newest; add them to list_bookmarks when sorting by name, domain or manual order is built
 			sort: params.get('sort') == 'created' ? 'oldest' : 'newest',
 			page: Number(params.get('page')) || 0,
@@ -103,15 +107,40 @@ const routes = {
 		return { result: true, item: toItem(row) }
 	},
 
+	// { removed: false } restores from Trash, to the Bookmark's own Collection
 	'PUT raindrop/:id': async ({ rpc }, data, params, id) => {
+		if (data.removed === false) await rpc('restore_bookmarks', { selection: { ids: [id] } })
 		const [row] = await rpc('update_bookmark', { id, patch: toRow(data) })
 		if (!row) throw new ApiError({ status: 404 })
 		return { result: true, item: toItem(row) }
 	},
+
+	// To Trash; from Trash, forever
+	'DELETE raindrop/:id': async ({ rpc }, data, params, id) => {
+		await rpc('delete_bookmarks', { selection: { ids: [id] } })
+		return { result: true }
+	},
+
+	// The selected ids, or with none, every Bookmark in the space (select all)
+	'DELETE raindrops/:id': async ({ rpc }, { ids } = {}, params, id) => {
+		const modified = await rpc('delete_bookmarks', { selection: ids ? { ids } : toSpace(id, params) })
+		return { result: true, modified }
+	},
 }
 
 // Raindrop's special collection ids
-const spaces = { [-1]: 'unsorted', 0: 'all' }
+const spaces = { [-1]: 'unsorted', 0: 'all', [-99]: 'trash' }
+
+// Raindrop collection id and query → { space, search } of list_bookmarks
+function toSpace(id, params) {
+	const search = params.get('search') || ''
+	const favorites = search == '❤️'
+	return {
+		space: favorites ? 'favorites' : spaces[id] || String(id),
+		// shortcut: the only filter understood is Favorites; pass search through once search is built
+		search: favorites ? '' : search,
+	}
+}
 
 // Bookmark row → Raindrop item
 function toItem(row) {
@@ -128,7 +157,7 @@ function toItem(row) {
 		type: row.type,
 		created: row.created_at,
 		lastUpdate: row.updated_at,
-		collectionId: row.collection_id ?? -1,
+		collectionId: row.deleted_at ? -99 : (row.collection_id ?? -1),
 		reminder: row.remind_at ? { date: row.remind_at } : undefined,
 		tags: [],
 	}
