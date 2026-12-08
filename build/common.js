@@ -6,6 +6,13 @@ const TerserJSPlugin = require('terser-webpack-plugin')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const CssMinimizerPlugin = require('css-minimizer-webpack-plugin')
 
+// A deploy without these would ship a build that talks to localhost
+if (
+	(process.env.CF_PAGES || process.env.WORKERS_CI) &&
+	!(process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY)
+)
+	throw new Error('Cloudflare build: set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY')
+
 module.exports = ({ production, filename = '[name].[contenthash]' }, { profile }) => ({
 	mode: production ? 'production' : 'development',
 	context: path.resolve(__dirname, '../src'),
@@ -85,7 +92,7 @@ module.exports = ({ production, filename = '[name].[contenthash]' }, { profile }
 			'process.env.NODE_ENV': JSON.stringify(production ? 'production' : 'development'),
 			RAINDROP_ENVIRONMENT: JSON.stringify('browser'),
 			// Defaults reach the local Supabase started by `supabase start` (its fixed demo anon key).
-			// shortcut: production builds fall back to localhost too, upgrade to failing the build once deploys set these
+			// Cloudflare deploy builds (CF_PAGES / WORKERS_CI) must set them.
 			'process.env.SUPABASE_URL': JSON.stringify(process.env.SUPABASE_URL || 'http://127.0.0.1:54321'),
 			'process.env.SUPABASE_PUBLISHABLE_KEY': JSON.stringify(
 				process.env.SUPABASE_PUBLISHABLE_KEY ||

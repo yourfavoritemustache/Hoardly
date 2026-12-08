@@ -1,31 +1,47 @@
-import React, { useState, useCallback, useMemo } from 'react'
+import React, { useState, useCallback } from 'react'
 import t from '~t'
-import { API_ENDPOINT_URL } from '~data/constants/app'
-import sessionStorage from '~modules/sessionStorage'
+import { useDispatch } from 'react-redux'
+import { loginWithPassword } from '~data/actions/user'
 
 import { Helmet } from 'react-helmet'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Layout, Text, Label } from '~co/common/form'
 import Button from '~co/common/button'
-import Social from '../social'
 import Alert from '~co/common/alert'
 
 export default function AccountLogin() {
+	const dispatch = useDispatch()
+	const navigate = useNavigate()
 	const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
-	const [search] = useSearchParams()
-	const redirect = sessionStorage.getItem('redirect') || ''
-
-	const error = useMemo(() => {
-		const { error } = Object.fromEntries(new URLSearchParams(search)) || {}
-		return error
-	}, [search])
+	const [loading, setLoading] = useState(false)
+	const [error, setError] = useState('')
 
 	const onChangeEmailField = useCallback((e) => setEmail(e.target.value), [])
 	const onChangePasswordField = useCallback((e) => setPassword(e.target.value), [])
 
+	// Once signed in, the account Redirect leaves this page; { tfa } means a TOTP code is still needed
+	const onSubmit = useCallback(
+		(e) => {
+			e.preventDefault()
+			setLoading(true)
+			setError('')
+			dispatch(
+				loginWithPassword(
+					{ email, password },
+					(res) => res?.tfa && navigate(`/account/tfa/login/${res.tfa}`),
+					(e) => {
+						setLoading(false)
+						setError(e.message)
+					},
+				),
+			)
+		},
+		[email, password],
+	)
+
 	return (
-		<form method='POST' action={`${API_ENDPOINT_URL}auth/email/login`}>
+		<form onSubmit={onSubmit}>
 			<Helmet>
 				<title>{t.s('signIn')}</title>
 			</Helmet>
@@ -33,36 +49,30 @@ export default function AccountLogin() {
 			<Layout>
 				{error ? <Alert variant='danger'>{error}</Alert> : null}
 
-				<Label>{t.s('emailOrUsername')}</Label>
+				<Label>{t.s('email')}</Label>
 				<Text
-					type='text'
+					type='email'
 					name='email'
 					autoFocus
 					required
-					inputMode='email'
+					autoComplete='username'
 					autoCapitalize='none'
 					spellCheck='false'
 					value={email}
 					onChange={onChangeEmailField}
 				/>
 
-				<Label>
-					{t.s('password')}
-					<Button as={Link} size='small' variant='link' to='/account/lost' tabIndex='1'>
-						{t.s('recoverPassword')}
-					</Button>
-				</Label>
-				<Text type='password' name='password' required value={password} onChange={onChangePasswordField} />
+				<Label>{t.s('password')}</Label>
+				<Text
+					type='password'
+					name='password'
+					required
+					autoComplete='current-password'
+					value={password}
+					onChange={onChangePasswordField}
+				/>
 
-				<input type='hidden' name='redirect' value={redirect} />
-
-				<Button as='input' type='submit' variant='primary' data-block value={t.s('signIn')} />
-
-				<Social />
-
-				<Button as={Link} to='/account/signup' variant='link' data-block>
-					{t.s('register')}
-				</Button>
+				<Button as='input' type='submit' variant='primary' data-block disabled={loading} value={t.s('signIn')} />
 			</Layout>
 		</form>
 	)

@@ -12,8 +12,6 @@ import Login from './login'
 import Lost from './lost'
 import Recover from './recover'
 import TfaLogin from './tfa/login'
-import TfaRevoke from './tfa/revoke'
-import Signup from './signup'
 import Confirm from './confirm'
 
 export default function PageAccount() {
@@ -32,16 +30,13 @@ export default function PageAccount() {
 							return (
 								<>
 									<Route index element={<Navigate replace to='login' />} />
-									<Route path='login' element={<Login />} />
-									<Route path='signup' element={<Signup />} />
+									<Route path='login' element={<Login />} />{' '}
 								</>
 							)
 					}
 				})()}
-
 				<Route path='jwt' element={<JWT />} />
-				<Route path='tfa/login/:token' element={<TfaLogin />} />
-				<Route path='tfa/revoke/:token' element={<TfaRevoke />} />
+				<Route path='tfa/login/:token' element={<TfaLogin />} />{' '}
 			</Route>
 
 			<Route path='lost' element={<Lost />} />

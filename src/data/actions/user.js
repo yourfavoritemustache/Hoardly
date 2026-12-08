@@ -110,11 +110,9 @@ export const tfaVerify = ({ code }, onSuccess, onFail) => ({
 	onFail: wrapFunc(onFail),
 })
 
-//token is optional if user is logged in
-export const tfaRevoke = ({ code, token }, onSuccess, onFail) => ({
+export const tfaRevoke = ({ code }, onSuccess, onFail) => ({
 	type: USER_TFA_REVOKE,
 	code,
-	token,
 	onSuccess: wrapFunc(onSuccess),
 	onFail: wrapFunc(onFail),
 })

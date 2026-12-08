@@ -9,7 +9,6 @@ import Button from '~co/common/button'
 import Preloader from '~co/common/preloader'
 import Icon from '~co/common/icon'
 import { Error } from '~co/overlay/dialog'
-import Alert from '~co/common/alert'
 
 export default function SettingsTfaEnable() {
 	const dispatch = useDispatch()
@@ -18,7 +17,6 @@ export default function SettingsTfaEnable() {
 		tfa: { enabled },
 	} = useSelector(user)
 	const [configure, setConfigure] = useState({})
-	const [verify, setVerify] = useState({})
 	const [code, setCode] = useState('')
 	const [loading, setLoading] = useState(false)
 
@@ -46,8 +44,9 @@ export default function SettingsTfaEnable() {
 			dispatch(
 				tfaVerify(
 					{ code },
-					(v) => {
-						setVerify(v)
+					() => {
+						setConfigure({})
+						setCode('')
 						setLoading(false)
 					},
 					(e) => {
@@ -59,15 +58,6 @@ export default function SettingsTfaEnable() {
 		},
 		[code],
 	)
-
-	if (verify.recoveryCode)
-		return (
-			<Alert variant='warning'>
-				Please save this recovery code: <b>{verify.recoveryCode}</b> in a secure location!
-				<br />
-				This code can be used to recover access to your account.
-			</Alert>
-		)
 
 	if (configure.secret)
 		return (

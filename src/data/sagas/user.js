@@ -147,7 +147,7 @@ function* loginJWT({ token, onSuccess, onFail }) {
 
 function* loginTFA({ token, code, onSuccess, onFail }) {
 	try {
-		const { result, ...etc } = yield call(Api.post, `auth/tfa/${token}`, { code })
+		const { result, ...etc } = yield call(Api.post, 'auth/tfa', { token, code })
 		if (!result) throw new ApiError(etc)
 
 		yield put({ type: USER_REFRESH_REQ, way: 'tfa', onSuccess })
@@ -212,18 +212,13 @@ function* tfaVerify({ ignore = false, code, onSuccess, onFail }) {
 	}
 }
 
-function* tfaRevoke({ ignore = false, code, token, onSuccess, onFail }) {
+function* tfaRevoke({ ignore = false, code, onSuccess, onFail }) {
 	if (ignore) return
 
 	try {
-		if (token) {
-			yield call(Api.del, `auth/tfa/${token}`, { code })
-			onSuccess()
-		} else {
-			const { user } = yield call(Api.del, 'user/tfa', { code })
-			yield put({ type: USER_UPDATE_SUCCESS, user })
-			onSuccess()
-		}
+		const { user } = yield call(Api.del, 'user/tfa', { code })
+		yield put({ type: USER_UPDATE_SUCCESS, user })
+		onSuccess()
 	} catch (error) {
 		onFail(error)
 	}

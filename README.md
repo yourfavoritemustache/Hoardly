@@ -19,5 +19,26 @@ Needs Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-devel
 - `supabase start` runs a local Supabase and applies `supabase/migrations`; `npm run local` talks to it by default
 - `supabase test db` runs the pgTAP tests in `supabase/tests/database`
 - `supabase db reset` re-applies the migrations from scratch
-- Adapter tests against the local stack: set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (from `supabase status`), then `npm test`
+- Adapter tests against the local stack: set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (from `supabase status`), plus `SUPABASE_SERVICE_ROLE_KEY` for the sign-in test, then `npm test`
 - Other builds read `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the environment
+- Sign-up is off: make the owner's account in Supabase Studio (Authentication → Users → Add user)
+
+### Deploy
+
+Static site on Cloudflare Pages, backend on Supabase Cloud. Nothing runs on Cloudflare but the files.
+
+Supabase Cloud, once:
+
+- `supabase link` then `supabase db push` applies `supabase/migrations`
+- Settings → API → Exposed schemas: only `api`
+- Authentication → Sign In / Providers: turn off "Allow new users to sign up"; Email on
+- Authentication → Multi-Factor: TOTP enabled
+- Authentication → URL Configuration: Site URL `https://hoardly.pages.dev`
+- Authentication → Users → Add user: the owner's account
+
+Cloudflare Pages, connected to this repo:
+
+- Build command `npm run build`, output directory `dist/web/prod`
+- Environment variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (Supabase → Settings → API). The build fails on Cloudflare without them.
+
+Lost the authenticator app? In Supabase → Authentication → Users → the owner → delete the TOTP factor, then sign in with the password and turn TOTP on again.
