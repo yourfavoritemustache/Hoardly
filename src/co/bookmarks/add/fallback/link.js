@@ -2,7 +2,7 @@ import s from './link.module.css'
 import React, { useCallback, useState, useRef, useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import t from '~t'
-import { manyCreate, manyReparseInplace } from '~data/actions/bookmarks'
+import { manyCreate } from '~data/actions/bookmarks'
 import { extractURLs } from '~modules/format/url'
 
 import { Error } from '~co/overlay/dialog'
@@ -58,10 +58,7 @@ function AddForm({ spaceId, onEdit, pin, onClose }) {
 							link,
 							collectionId: parseInt(spaceId) || -1,
 						})),
-						(items) => {
-							dispatch(manyReparseInplace(items))
-							onClose()
-						},
+						onClose,
 						(e) => {
 							Error(e)
 							setLoading(false)

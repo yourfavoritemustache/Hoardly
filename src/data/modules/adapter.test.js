@@ -22,7 +22,7 @@ describe('adapter', () => {
 
 	it('leaves endpoints it does not know to the caller', () => {
 		const client = fakeClient({})
-		expect(adapter(client)('GET', 'raindrops/0')).toBeUndefined()
+		expect(adapter(client)('GET', 'collections')).toBeUndefined()
 		expect(client.calls).toEqual([])
 	})
 
@@ -193,5 +193,141 @@ describe('adapter TOTP settings', () => {
 			['challengeAndVerify', { factorId: 'f1', code: '123456' }],
 			['unenroll', { factorId: 'f1' }],
 		])
+	})
+})
+
+const row = {
+	id: 7,
+	title: 'Example',
+	description: 'About it',
+	url: 'https://example.com/a',
+	domain: 'example.com',
+	cover_url: 'https://example.com/c.png',
+	favicon_url: null,
+	note: '**n**',
+	favorite: true,
+	type: 'article',
+	position: null,
+	created_at: '2026-12-08T10:00:00+00:00',
+	updated_at: '2026-12-08T11:00:00+00:00',
+	collection_id: null,
+	deleted_at: null,
+	remind_at: null,
+	needs_details: true,
+}
+
+const item = {
+	_id: 7,
+	title: 'Example',
+	excerpt: 'About it',
+	link: 'https://example.com/a',
+	domain: 'example.com',
+	cover: 'https://example.com/c.png',
+	media: [{ link: 'https://example.com/c.png' }],
+	note: '**n**',
+	important: true,
+	type: 'article',
+	created: '2026-12-08T10:00:00+00:00',
+	lastUpdate: '2026-12-08T11:00:00+00:00',
+	collectionId: -1,
+	tags: [],
+}
+
+describe('adapter bookmarks', () => {
+	it('lists Unsorted (-1) and All (0) newest first, a page at a time', async () => {
+		const client = fakeClient({ data: [{ ...row, count: 41 }], error: null, status: 200 })
+		const call = adapter(client)
+		expect(await call('GET', 'raindrops/-1?sort=-created&page=1&perpage=40')).toEqual({
+			result: true,
+			items: [item],
+			count: 41,
+		})
+		await call('GET', 'raindrops/0?sort=created&perpage=40')
+		expect(client.calls).toEqual([
+			['list_bookmarks', { space: 'unsorted', search: '', sort: 'newest', page: 1, per_page: 40 }],
+			['list_bookmarks', { space: 'all', search: '', sort: 'oldest', page: 0, per_page: 40 }],
+		])
+	})
+
+	it('lists a Collection by id, and Favorites from the ❤️ filter', async () => {
+		const client = fakeClient({ data: [], error: null, status: 200 })
+		const call = adapter(client)
+		expect(await call('GET', 'raindrops/12?sort=sort')).toEqual({ result: true, items: [], count: 0 })
+		await call('GET', `raindrops/0?search=${encodeURIComponent('❤️')}`)
+		expect(client.calls.map(([, args]) => [args.space, args.search, args.sort])).toEqual([
+			['12', '', 'newest'],
+			['favorites', '', 'newest'],
+		])
+	})
+
+	it('saves one Bookmark by URL', async () => {
+		const client = fakeClient({ data: [row], error: null, status: 200 })
+		const saved = await adapter(client)('POST', 'raindrop', {
+			link: 'https://example.com/a',
+			collectionId: -1,
+			pleaseParse: { weight: 1 },
+		})
+		expect(saved).toEqual({ result: true, item })
+		expect(client.calls).toEqual([
+			['save_bookmarks', { items: [{ url: 'https://example.com/a', collection_id: null }] }],
+		])
+	})
+
+	it('saves many Bookmarks', async () => {
+		const client = fakeClient({ data: [row, { ...row, id: 8 }], error: null, status: 200 })
+		const { items } = await adapter(client)('POST', 'raindrops', {
+			items: [{ link: 'https://a.test', collectionId: 5 }, { link: 'https://b.test' }],
+		})
+		expect(items.map((i) => i._id)).toEqual([7, 8])
+		expect(client.calls[0][1].items).toEqual([{ url: 'https://a.test', collection_id: 5 }, { url: 'https://b.test' }])
+	})
+
+	it('gets one Bookmark, or 404', async () => {
+		const found = fakeClient({ data: [row], error: null, status: 200 })
+		expect(await adapter(found)('GET', 'raindrop/7')).toEqual({ result: true, item })
+		expect(found.calls).toEqual([['get_bookmark', { id: 7 }]])
+
+		const missing = fakeClient({ data: [], error: null, status: 200 })
+		await expect(adapter(missing)('GET', 'raindrop/8')).rejects.toMatchObject({ status: 404 })
+	})
+
+	it('updates only the fields the edit panel changed', async () => {
+		const client = fakeClient({ data: [row], error: null, status: 200 })
+		await adapter(client)('PUT', 'raindrop/7', {
+			title: 'T',
+			excerpt: 'D',
+			link: 'https://x.test',
+			note: 'N',
+			important: false,
+			cover: '',
+			type: 'video',
+			tags: ['ignored'],
+			media: [],
+		})
+		expect(client.calls).toEqual([
+			[
+				'update_bookmark',
+				{
+					id: 7,
+					patch: {
+						title: 'T',
+						description: 'D',
+						url: 'https://x.test',
+						note: 'N',
+						favorite: false,
+						cover_url: null,
+						type: 'video',
+					},
+				},
+			],
+		])
+	})
+
+	it('answers lastAction with a constant, so spaces load once', async () => {
+		expect(await adapter(fakeClient({}))('GET', 'collection/-1/lastAction')).toEqual({
+			result: true,
+			lastAction: 'static',
+			version: '',
+		})
 	})
 })

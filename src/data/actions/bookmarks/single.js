@@ -12,7 +12,6 @@ import {
 	BOOKMARK_REPARSE,
 	BOOKMARK_MOVE,
 	BOOKMARK_REORDER,
-	BOOKMARKS_REPARSE_INPLACE,
 } from '../../constants/bookmarks'
 
 //High level API
@@ -101,9 +100,4 @@ export const manyCreate = (items = [], onSuccess, onFail) => ({
 	items,
 	onSuccess: wrapFunc(onSuccess),
 	onFail: wrapFunc(onFail),
-})
-
-export const manyReparseInplace = (items = []) => ({
-	type: BOOKMARKS_REPARSE_INPLACE,
-	items,
 })
