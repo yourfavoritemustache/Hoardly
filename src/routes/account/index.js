@@ -9,8 +9,6 @@ import Electron from './electron'
 import Extension from './extension'
 import JWT from './jwt'
 import Login from './login'
-import Lost from './lost'
-import Recover from './recover'
 import TfaLogin from './tfa/login'
 import Confirm from './confirm'
 
@@ -30,17 +28,15 @@ export default function PageAccount() {
 							return (
 								<>
 									<Route index element={<Navigate replace to='login' />} />
-									<Route path='login' element={<Login />} />{' '}
+									<Route path='login' element={<Login />} />
 								</>
 							)
 					}
 				})()}
 				<Route path='jwt' element={<JWT />} />
-				<Route path='tfa/login/:token' element={<TfaLogin />} />{' '}
+				<Route path='tfa/login/:token' element={<TfaLogin />} />
 			</Route>
 
-			<Route path='lost' element={<Lost />} />
-			<Route path='recover/:token' element={<Recover />} />
 			<Route path='confirm/:token' element={<Confirm />} />
 
 			<Route element={<Protected redirect />}>

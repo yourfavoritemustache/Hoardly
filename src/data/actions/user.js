@@ -4,12 +4,9 @@ import {
 	USER_REFRESH_REQ,
 	USER_LOGOUT_REQ,
 	USER_LOGIN_PASSWORD,
-	USER_REGISTER_PASSWORD,
 	USER_LOGIN_NATIVE,
 	USER_LOGIN_JWT,
 	USER_LOGIN_TFA,
-	USER_LOST_PASSWORD,
-	USER_RECOVER_PASSWORD,
 	USER_UPDATE_REQ,
 	USER_AVATAR_UPLOAD_REQ,
 	USER_TFA_CONFIGURE,
@@ -50,13 +47,6 @@ export const loginWithPassword = ({ email, password }, onSuccess, onFail) => ({
 	onFail: wrapFunc(onFail),
 })
 
-export const registerWithPassword = ({ name, email, password }) => ({
-	type: USER_REGISTER_PASSWORD,
-	name,
-	email,
-	password,
-})
-
 export const loginNative = (params, onSuccess, onFail) => ({
 	type: USER_LOGIN_NATIVE,
 	params,
@@ -75,19 +65,6 @@ export const loginWithTFA = ({ token, code }, onSuccess, onFail) => ({
 	type: USER_LOGIN_TFA,
 	token,
 	code,
-	onSuccess: wrapFunc(onSuccess),
-	onFail: wrapFunc(onFail),
-})
-
-export const lostPassword = ({ email }) => ({
-	type: USER_LOST_PASSWORD,
-	email,
-})
-
-export const recoverPassword = ({ token, password }, onSuccess, onFail) => ({
-	type: USER_RECOVER_PASSWORD,
-	token,
-	password,
 	onSuccess: wrapFunc(onSuccess),
 	onFail: wrapFunc(onFail),
 })

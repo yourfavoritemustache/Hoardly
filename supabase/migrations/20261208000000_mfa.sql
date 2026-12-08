@@ -8,7 +8,8 @@ $$;
 revoke execute on function public.signed_in_fully from public, anon;
 grant execute on function public.signed_in_fully to authenticated;
 
--- The owner rule gains the restrictive mfa policy; see the first migration for its use.
+-- Owner rule: owner_id, the owner policy, the restrictive mfa policy, and grants to signed-in users only.
+-- Usage: select public.add_owner_rule('public.things'); right after creating the table.
 create or replace function public.add_owner_rule(tbl regclass) returns void
 language plpgsql as $$
 begin

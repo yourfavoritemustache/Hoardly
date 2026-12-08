@@ -13,13 +13,9 @@ import {
 	USER_LOGOUT_REQ,
 	USER_NOT_AUTHORIZED,
 	USER_LOGIN_PASSWORD,
-	USER_REGISTER_PASSWORD,
 	USER_LOGIN_NATIVE,
 	USER_LOGIN_JWT,
 	USER_LOGIN_TFA,
-	USER_LOST_PASSWORD,
-	USER_LOST_PASSWORD_SUCCESS,
-	USER_RECOVER_PASSWORD,
 	USER_TFA_CONFIGURE,
 	USER_TFA_VERIFY,
 	USER_TFA_REVOKE,
@@ -35,13 +31,9 @@ export default function* () {
 	yield takeLatest(USER_AVATAR_UPLOAD_REQ, uploadAvatar)
 
 	yield takeLatest(USER_LOGIN_PASSWORD, loginWithPassword)
-	yield takeLatest(USER_REGISTER_PASSWORD, registerWithPassword)
 	yield takeLatest(USER_LOGIN_NATIVE, loginNative)
 	yield takeLatest(USER_LOGIN_JWT, loginJWT)
 	yield takeLatest(USER_LOGIN_TFA, loginTFA)
-
-	yield takeLatest(USER_LOST_PASSWORD, lostPassword)
-	yield takeLatest(USER_RECOVER_PASSWORD, recoverPassword)
 
 	yield takeLatest(USER_LOGOUT_REQ, logout)
 
@@ -106,17 +98,6 @@ function* loginWithPassword({ email, password, onSuccess, onFail }) {
 	}
 }
 
-function* registerWithPassword({ name, email, password, onSuccess, onFail }) {
-	try {
-		yield call(Api.post, 'auth/email/signup', { name, email: email || '0', password })
-		yield call(Api.post, 'auth/email/login', { email, password })
-
-		yield put({ type: USER_REFRESH_REQ, way: 'register', onSuccess })
-	} catch (error) {
-		yield put({ type: USER_LOAD_ERROR, error, way: 'register', onFail })
-	}
-}
-
 function* loginNative({ params, onSuccess, onFail }) {
 	try {
 		const { auth, tfa, ...etc } = yield call(Api.get, 'auth/' + params.provider + '/native' + params.token)
@@ -153,27 +134,6 @@ function* loginTFA({ token, code, onSuccess, onFail }) {
 		yield put({ type: USER_REFRESH_REQ, way: 'tfa', onSuccess })
 	} catch (error) {
 		yield put({ type: USER_LOAD_ERROR, error, way: 'tfa', onFail })
-	}
-}
-
-function* lostPassword({ email, onSuccess, onFail }) {
-	try {
-		yield call(Api.post, 'auth/email/lost', { email })
-
-		yield put({ type: USER_LOST_PASSWORD_SUCCESS, onSuccess })
-	} catch (error) {
-		yield put({ type: USER_LOAD_ERROR, error, way: 'lost', onFail })
-	}
-}
-
-function* recoverPassword({ token, password, onSuccess, onFail }) {
-	try {
-		const { email, ...etc } = yield call(Api.post, 'auth/email/recover', { token, password })
-		if (!email) throw new ApiError(etc)
-
-		if (typeof onSuccess == 'function') onSuccess()
-	} catch (error) {
-		if (typeof onFail == 'function') onFail(error)
 	}
 }
 
