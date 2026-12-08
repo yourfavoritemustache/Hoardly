@@ -1,3 +1,3 @@
 module.exports = {
-	hosts: 'https://hoardly.pages.dev',
+	hosts: 'https://hoardly-app.pages.dev',
 }

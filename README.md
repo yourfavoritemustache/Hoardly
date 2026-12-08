@@ -33,7 +33,7 @@ Supabase Cloud, once:
 - Settings → API → Exposed schemas: only `api`
 - Authentication → Sign In / Providers: turn off "Allow new users to sign up"; Email on
 - Authentication → Multi-Factor: TOTP enabled
-- Authentication → URL Configuration: Site URL `https://hoardly.pages.dev`
+- Authentication → URL Configuration: Site URL `https://hoardly-app.pages.dev`
 - Authentication → Users → Add user: the owner's account
 
 Cloudflare Pages, connected to this repo:

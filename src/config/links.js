@@ -1,4 +1,4 @@
-const index = 'https://hoardly.pages.dev'
+const index = 'https://hoardly-app.pages.dev'
 
 export default {
 	app: {
