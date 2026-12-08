@@ -53,6 +53,21 @@ const routes = {
 		return { result: true, user: await currentUser(auth) }
 	},
 
+	// shortcut: no Collections yet, only the built-in spaces; answer from list_collections once Collections exist
+	'GET collections/all': async () => ({ result: true, items: [] }),
+
+	// Bookmark counts for the sidebar's All and Unsorted
+	'GET user/stats': async ({ rpc }) => {
+		const count = async (space) => (await rpc('list_bookmarks', { space, per_page: 1 }))[0]?.count ?? 0
+		return {
+			result: true,
+			items: [
+				{ _id: 0, count: await count('all') },
+				{ _id: -1, count: await count('unsorted') },
+			],
+		}
+	},
+
 	// Constant: a space loads once and then follows local changes; there is no live refresh across tabs or devices
 	'GET collection/:id/lastAction': async () => ({ result: true, lastAction: 'static', version: '' }),
 

@@ -22,7 +22,7 @@ describe('adapter', () => {
 
 	it('leaves endpoints it does not know to the caller', () => {
 		const client = fakeClient({})
-		expect(adapter(client)('GET', 'collections')).toBeUndefined()
+		expect(adapter(client)('GET', 'filters/0')).toBeUndefined()
 		expect(client.calls).toEqual([])
 	})
 
@@ -329,5 +329,26 @@ describe('adapter bookmarks', () => {
 			lastAction: 'static',
 			version: '',
 		})
+	})
+})
+
+describe('adapter sidebar', () => {
+	it('has no Collections yet', async () => {
+		expect(await adapter(fakeClient({}))('GET', 'collections/all')).toEqual({ result: true, items: [] })
+	})
+
+	it('counts All and Unsorted', async () => {
+		const client = fakeClient({ data: [{ ...row, count: 3 }], error: null, status: 200 })
+		expect(await adapter(client)('GET', 'user/stats')).toEqual({
+			result: true,
+			items: [
+				{ _id: 0, count: 3 },
+				{ _id: -1, count: 3 },
+			],
+		})
+		expect(client.calls).toEqual([
+			['list_bookmarks', { space: 'all', per_page: 1 }],
+			['list_bookmarks', { space: 'unsorted', per_page: 1 }],
+		])
 	})
 })
