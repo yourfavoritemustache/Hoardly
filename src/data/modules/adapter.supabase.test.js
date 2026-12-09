@@ -68,5 +68,18 @@ describe.skipIf(!url || !key || !serviceKey)('bookmarks against local Supabase',
 		const { item: edited } = await call('PUT', `raindrop/${item._id}`, { title: 'Edited', important: true })
 		expect(edited).toMatchObject({ title: 'Edited', important: true, link })
 		expect((await call('GET', 'raindrops/0?search=%E2%9D%A4%EF%B8%8F')).count).toBe(1)
+
+		await call('DELETE', `raindrop/${item._id}`)
+		expect(await call('GET', 'raindrops/-99')).toMatchObject({
+			count: 1,
+			items: [{ _id: item._id, collectionId: -99 }],
+		})
+		const { item: restored } = await call('PUT', `raindrop/${item._id}`, { removed: false })
+		expect(restored.collectionId).toBe(-1)
+
+		await call('DELETE', `raindrop/${item._id}`)
+		await call('DELETE', 'collection/-99')
+		expect((await call('GET', 'raindrops/-99')).count).toBe(0)
+		await expect(call('GET', `raindrop/${item._id}`)).rejects.toMatchObject({ status: 404 })
 	})
 })

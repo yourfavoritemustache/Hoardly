@@ -232,10 +232,8 @@ function* recover({ _id, ignore = false, onSuccess, onFail }) {
 		yield put({
 			type: BOOKMARK_UPDATE_REQ,
 			_id: item._id,
-			set: {
-				collectionId: -1,
-				removed: false,
-			},
+			// The server returns the Bookmark to its own Collection
+			set: { removed: false },
 			onSuccess,
 		})
 	} catch (error) {
