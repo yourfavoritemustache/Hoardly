@@ -35,7 +35,7 @@ alter table public.collections
 create index on public.collections (parent_id);
 create index on public.collections (group_id);
 
--- Bookmarks saved before Collections existed can only name Collections that are not there
+-- Clears collection_id values that name no Collection, so the foreign key below holds
 update public.bookmarks set collection_id = null where collection_id is not null;
 -- A Bookmark whose Collection is gone is in Unsorted, and restores from Trash to Unsorted
 alter table public.bookmarks
@@ -209,7 +209,7 @@ declare
 	g record;
 	gid bigint;
 begin
-	if jsonb_typeof(groups) is distinct from 'array' or jsonb_array_length(groups) = 0 then
+	if case when jsonb_typeof(groups) = 'array' then jsonb_array_length(groups) else 0 end = 0 then
 		raise exception 'at least one Group is needed' using errcode = '22023';
 	end if;
 
