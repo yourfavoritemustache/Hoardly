@@ -65,7 +65,8 @@ const initialState = Immutable({
 	raindrops_list_cover_size: 1,
 	raindrops_list_cover_right: false,
 	raindrops_click: 'new_tab',
-	raindrops_buttons: [],
+	// Hover buttons on a Bookmark; shortcut: kept per browser only, until settings are stored on the server
+	raindrops_buttons: ['preview', 'edit', 'remove'],
 	raindrops_search_by_score: true,
 	raindrops_search_incollection: false,
 
