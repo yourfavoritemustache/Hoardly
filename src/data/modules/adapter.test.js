@@ -291,6 +291,33 @@ describe('adapter bookmarks', () => {
 		expect(client.calls[0][1].items).toEqual([{ url: 'https://a.test', collection_id: 5 }, { url: 'https://b.test' }])
 	})
 
+	it('saves an import batch in import mode, with its dates', async () => {
+		const client = fakeClient({ data: [row], error: null, status: 200 })
+		await adapter(client)('POST', 'raindrops', {
+			import: true,
+			items: [{ link: 'https://a.test', created: '2020-01-01T00:00:00.000Z', lastUpdate: undefined }],
+		})
+		expect(client.calls).toEqual([
+			[
+				'save_bookmarks',
+				{ items: [{ url: 'https://a.test', created_at: '2020-01-01T00:00:00.000Z' }], import_mode: true },
+			],
+		])
+	})
+
+	it('parses import files in the browser and counts the links already saved', async () => {
+		const client = fakeClient({ data: ['https://b.test/'], error: null, status: 200 })
+		const html =
+			'<DL><p><DT><H3>F</H3><DL><p><DT><A HREF="https://a.test/">A</A><DT><A HREF="https://b.test/">B</A></DL></DL>'
+		const answer = await adapter(client)('PUT', 'import/file', { import: [{ text: async () => html }] })
+		expect(answer).toMatchObject({
+			result: true,
+			items: [{ title: 'F', bookmarks: [{ link: 'https://a.test/' }, { link: 'https://b.test/' }] }],
+			count: { folders: 1, bookmarks: 2, tags: 0, duplicates: 1 },
+		})
+		expect(client.calls).toEqual([['find_urls', { urls: ['https://a.test/', 'https://b.test/'] }]])
+	})
+
 	it('gets one Bookmark, or 404', async () => {
 		const found = fakeClient({ data: [row], error: null, status: 200 })
 		expect(await adapter(found)('GET', 'raindrop/7')).toEqual({ result: true, item })

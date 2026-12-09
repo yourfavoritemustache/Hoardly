@@ -18,7 +18,13 @@ export default function (state = initialState, action) {
 		case c.IMPORT_FILE_UPLOAD_REQ: {
 			const { file } = action
 
-			return initialState.setIn(['file', 'status'], 'loading').setIn(['file', 'name'], String(file.name))
+			return initialState.setIn(['file', 'status'], 'loading').setIn(
+				['file', 'name'],
+				[]
+					.concat(file)
+					.map((f) => f.name)
+					.join(', '),
+			)
 		}
 
 		case c.IMPORT_FILE_UPLOAD_SUCCESS: {

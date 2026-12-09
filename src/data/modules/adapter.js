@@ -1,5 +1,6 @@
 import ApiError from './error'
 import { iconUrl, iconOf } from './icons'
+import { parseImport } from './import'
 
 // Raindrop endpoints answered by Hoardly's `api` functions and Supabase Auth. Each handler returns Raindrop's JSON shape.
 const routes = {
@@ -133,9 +134,17 @@ const routes = {
 		return { result: true, item: toItem(row) }
 	},
 
-	'POST raindrops': async ({ rpc }, { items }) => {
-		const rows = await rpc('save_bookmarks', { items: items.map(toRow) })
+	// import: true (from Import) skips Duplicates, keeps the items' dates and fetches no page details
+	'POST raindrops': async ({ rpc }, { items, import: isImport }) => {
+		const rows = await rpc('save_bookmarks', { items: items.map(toRow), ...(isImport && { import_mode: true }) })
 		return { result: true, items: rows.map(toItem) }
+	},
+
+	// Import's upload: the files are parsed here, in the browser. duplicates counts links a Bookmark already has.
+	'PUT import/file': async ({ rpc }, { import: files }) => {
+		const { items, count, links } = parseImport(await Promise.all([].concat(files).map((f) => f.text())))
+		count.duplicates = links.length ? (await rpc('find_urls', { urls: links })).length : 0
+		return { result: true, items, count }
 	},
 
 	'GET raindrop/:id': async ({ rpc }, data, params, id) => {
@@ -259,6 +268,9 @@ function toRow(item) {
 		row.collection_id = item.collectionId > 0 ? item.collectionId : null
 	if ('reminder' in item) row.remind_at = item.reminder?.date || null
 	if ('tags' in item) row.tags = item.tags
+	// Kept by save_bookmarks in import mode only
+	if (item.created) row.created_at = item.created
+	if (item.lastUpdate) row.updated_at = item.lastUpdate
 	return row
 }
 

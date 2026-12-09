@@ -75,6 +75,9 @@ function* post(url, data = {}, options = {}, retries = 0) {
 	}
 */
 function* upload(url, _body, options = {}, retries = 0) {
+	const adapted = adapt('PUT', url, _body)
+	if (adapted) return yield adapted
+
 	const body = new FormData()
 
 	for (const key in _body) {

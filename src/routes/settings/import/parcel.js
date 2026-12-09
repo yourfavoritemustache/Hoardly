@@ -64,8 +64,6 @@ class ImportParcel extends React.Component {
 
 						<Alert variant='success'>
 							<b>{t.s('importEnd')}</b>
-							<br />
-							{t.s('importIsProcessing')} {t.s('importIsProcessingDD')}
 						</Alert>
 
 						<Buttons>
