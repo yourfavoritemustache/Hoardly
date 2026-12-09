@@ -36,11 +36,14 @@ language sql immutable as $$
 	from terms
 $$;
 
--- As in search.sql; a filter weighs 1 when the Bookmark passes it.
--- shortcut: created:<month> reads created_at in the database's time zone (UTC); pass the user's zone if months look off by a day
-create or replace function public.search_hits(b public.bookmarks, q jsonb) returns table (negated boolean, weight int)
+-- Dropped first: create or replace cannot change a function's result columns.
+drop function public.search_hits(public.bookmarks, jsonb);
+
+-- As in search.sql, plus whether the term is a filter; a filter weighs 1 when the Bookmark passes it.
+-- shortcut: created:<month> (and bookmark_filters' months) read created_at in the database's time zone (UTC); pass the user's zone if months look off by a day
+create function public.search_hits(b public.bookmarks, q jsonb) returns table (negated boolean, filter boolean, weight int)
 language sql stable as $$
-	select (t ->> 'not')::boolean,
+	select (t ->> 'not')::boolean, (t ->> 'filter')::boolean,
 		case when (t ->> 'filter')::boolean then (case
 			when t ->> 'text' = '❤️' then b.favorite
 			when t ->> 'text' = 'notag:true' then cardinality(tags) = 0
@@ -62,10 +65,23 @@ language sql stable as $$
 	from jsonb_array_elements(q -> 'terms') t, (select public.tag_names(b.id) as tags) bt
 $$;
 
-revoke execute on function public.is_duplicate from public, anon;
-grant execute on function public.is_duplicate to authenticated;
+-- As in search.sql, but filters always all apply, like exclusions: match:OR picks among words and Tags only.
+create or replace function public.search_matches(b public.bookmarks, q jsonb) returns boolean
+language sql stable as $$
+	select coalesce(bool_and(weight = 0) filter (where negated), true)
+		and coalesce(bool_and(weight > 0) filter (where filter and not negated), true)
+		and coalesce(case when (q ->> 'or')::boolean
+			then bool_or(weight > 0) filter (where not negated and not filter)
+			else bool_and(weight > 0) filter (where not negated and not filter)
+		end, true)
+	from public.search_hits(b, q)
+$$;
 
--- As in search.sql, with 'duplicates' read by is_duplicate.
+revoke execute on function public.is_duplicate, public.search_hits from public, anon;
+grant execute on function public.is_duplicate, public.search_hits to authenticated;
+
+-- The Bookmarks in a space: 'unsorted', 'all', 'trash', 'favorites', 'duplicates' or a Collection id, that match search.
+-- Only 'trash' holds Bookmarks in Trash. 'duplicates' holds every copy but the original (see is_duplicate).
 create or replace function public.space_bookmarks(space text, search text default '') returns setof public.bookmarks
 language plpgsql stable as $$
 declare
@@ -98,7 +114,7 @@ language sql stable as $$
 	with found as (select b from public.space_bookmarks(space, search) b)
 	select jsonb_build_object(
 		'favorites', count(*) filter (where (b).favorite),
-		'notag', count(*) filter (where not exists (select from public.bookmark_tags bt where bt.bookmark_id = (b).id))),
+		'notag', count(*) filter (where not exists (select from public.bookmark_tags bt where bt.bookmark_id = (b).id)),
 		'note', count(*) filter (where (b).note <> ''),
 		'reminder', count(*) filter (where (b).remind_at is not null),
 		'duplicates', count(*) filter (where public.is_duplicate(b)),

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(14);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -47,6 +47,8 @@ select results_eq($$select pg_temp.found('created:2026-11') order by 1$$, $$valu
 
 -- Filters combine with search, each other and the space
 select results_eq($$select pg_temp.found('python ❤️ -type:video')$$, $$values ('Fav python')$$, 'filters combine with words and negate');
+select results_eq($$select pg_temp.found('python noted ❤️ match:OR')$$, $$values ('Fav python'), ('Video python')$$,
+	'under match:OR a filter still narrows');
 select results_eq($$select pg_temp.found('❤️', (select id::text from c))$$, $$values ('Zoo fav')$$, 'a filter applies within a Collection');
 
 -- Counts follow the space and the search

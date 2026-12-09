@@ -191,17 +191,17 @@ const routes = {
 	'GET filters/:id': async ({ rpc }, data, params, id) => {
 		const selection = toSpace(id, params)
 		const rows = await rpc('list_tags', { ...selection, sort: params.get('tagsSort') == '-count' ? 'count' : 'name' })
-		const f = await rpc('bookmark_filters', selection)
+		const counts = await rpc('bookmark_filters', selection)
 		return {
 			result: true,
 			tags: rows.map((t) => ({ _id: t.name, count: t.count })),
-			important: { count: f.favorites },
-			notag: { count: f.notag },
-			note: { count: f.note },
-			reminder: { count: f.reminder },
-			duplicate: { count: f.duplicates },
-			types: f.types.map((t) => ({ _id: t.type, count: t.count })),
-			created: f.months.map((m) => ({ _id: m.month, count: m.count })),
+			important: { count: counts.favorites },
+			notag: { count: counts.notag },
+			note: { count: counts.note },
+			reminder: { count: counts.reminder },
+			duplicate: { count: counts.duplicates },
+			types: counts.types.map((t) => ({ _id: t.type, count: t.count })),
+			created: counts.months.map((m) => ({ _id: m.month, count: m.count })),
 		}
 	},
 
