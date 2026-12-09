@@ -94,6 +94,26 @@ describe.skipIf(!url || !key || !serviceKey)('bookmarks against local Supabase',
 	})
 })
 
+describe.skipIf(!url || !key || !serviceKey)('page details against local Supabase', () => {
+	// Real fetch and the every-minute job: needs the internet
+	it('fills a new Bookmark from its page within about a minute', async () => {
+		const email = `details-${Date.now()}@test.local`
+		const password = 'secret-password'
+		await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const call = adapter(createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } }))
+		await call('POST', 'auth/email/login', { email, password })
+
+		const { item } = await call('POST', 'raindrop', { link: 'https://example.com/' })
+		expect(item.reparse).toBe(true)
+		let filled = item
+		for (let i = 0; i < 25 && filled.reparse; i++) {
+			await new Promise((resolve) => setTimeout(resolve, 5000))
+			filled = (await call('GET', `raindrop/${item._id}`)).item
+		}
+		expect(filled).toMatchObject({ title: 'Example Domain', reparse: false })
+	}, 150000)
+})
+
 describe.skipIf(!url || !key || !serviceKey)('Collections against local Supabase', () => {
 	it('creates, nests, groups and deletes Collections', async () => {
 		const email = `collections-${Date.now()}@test.local`
