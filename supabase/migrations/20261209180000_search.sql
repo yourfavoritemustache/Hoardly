@@ -58,6 +58,9 @@ language sql stable as $$
 	select coalesce(sum(weight), 0)::int from public.search_hits(b, q) where not negated
 $$;
 
+revoke execute on function public.search_hits, public.search_matches, public.search_score from public, anon;
+grant execute on function public.search_hits, public.search_matches, public.search_score to authenticated;
+
 -- The Bookmarks in a space: 'unsorted', 'all', 'trash', 'favorites', 'duplicates' or a Collection id, that match search.
 -- Only 'trash' holds Bookmarks in Trash. 'duplicates' holds every copy but the original.
 create or replace function public.space_bookmarks(space text, search text default '') returns setof public.bookmarks

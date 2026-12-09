@@ -188,7 +188,7 @@ const routes = {
 	},
 
 	// The Tags of the Bookmarks found, and in All (0) the Duplicates count
-	// shortcut: the sidebar's other filters stay empty; add them with the filters ticket
+	// shortcut: the sidebar's other filters stay empty; add them when filtering by type, Note, Reminder or date is built
 	'GET filters/:id': async ({ rpc }, data, params, id) => {
 		const { space, search } = toSpace(id, params)
 		const rows = await rpc('list_tags', { space, search, sort: params.get('tagsSort') == '-count' ? 'count' : 'name' })
