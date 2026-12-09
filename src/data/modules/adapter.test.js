@@ -71,6 +71,16 @@ const owner = {
 	updated_at: '2026-12-02T00:00:00Z',
 	factors: [],
 }
+// get_settings of a new owner, without the Groups
+const defaultSettings = {
+	view: 'list',
+	sort: 'newest',
+	last_collection: true,
+	collection_id: null,
+	theme: 'light',
+	buttons: ['preview', 'edit', 'remove'],
+	spaces: {},
+}
 const totp = { id: 'f1', factor_type: 'totp', status: 'verified', updated_at: '2026-12-03T00:00:00Z' }
 
 describe('adapter sign-in', () => {
@@ -92,7 +102,7 @@ describe('adapter sign-in', () => {
 			aal: { currentLevel: 'aal2', nextLevel: 'aal2' },
 			getUser: { user: { ...owner, factors: [totp] } },
 		})
-		const { rpc } = fakeClient({ data: [{ groups: [] }], error: null, status: 200 })
+		const { rpc } = fakeClient({ data: [{ ...defaultSettings, groups: [] }], error: null, status: 200 })
 		expect(await adapter({ auth, rpc })('GET', 'user')).toEqual({
 			result: true,
 			user: {
@@ -105,6 +115,13 @@ describe('adapter sign-in', () => {
 				lastUpdate: '2026-12-02T00:00:00Z f1',
 				tfa: { enabled: true },
 				groups: [],
+				config: {
+					default_collection_view: 'list',
+					raindrops_sort: '-created',
+					add_default_collection: 0,
+					raindrops_buttons: ['preview', 'edit', 'remove'],
+					theme: 'day',
+				},
 			},
 		})
 	})
@@ -259,7 +276,32 @@ describe('adapter bookmarks', () => {
 	it('lists a Collection by id', async () => {
 		const client = fakeClient({ data: [], error: null, status: 200 })
 		expect(await adapter(client)('GET', 'raindrops/12?sort=sort')).toEqual({ result: true, items: [], count: 0 })
-		expect(client.calls.map(([, args]) => [args.space, args.search, args.sort])).toEqual([['12', '', 'newest']])
+		expect(client.calls.map(([, args]) => [args.space, args.search, args.sort])).toEqual([['12', '', 'manual']])
+	})
+
+	it('maps every sort', async () => {
+		const client = fakeClient({ data: [], error: null, status: 200 })
+		const call = adapter(client)
+		for (const sort of ['-created', 'created', 'title', 'domain', 'sort', 'score', 'unknown'])
+			await call('GET', `raindrops/12?sort=${sort}`)
+		expect(client.calls.map(([, args]) => args.sort)).toEqual([
+			'newest',
+			'oldest',
+			'name',
+			'domain',
+			'manual',
+			'relevance',
+			'newest',
+		])
+	})
+
+	it('reorders a dragged Bookmark in manual order', async () => {
+		const client = fakeRpc({ restore_bookmarks: 0, update_bookmark: [row], reorder_bookmark: null })
+		await adapter(client)('PUT', 'raindrop/7', { order: 2, collectionId: 12 })
+		expect(client.calls.slice(1)).toEqual([
+			['update_bookmark', { id: 7, patch: { collection_id: 12 } }],
+			['reorder_bookmark', { id: 7, at: 2 }],
+		])
 	})
 
 	it('passes the search and its filters through, sorted by relevance (score)', async () => {
@@ -417,6 +459,8 @@ const collection = {
 	count: 4,
 	expanded: true,
 	view: 'grid',
+	raindropsSort: undefined,
+	raindropsHide: [],
 	sort: 2,
 	parentId: 1,
 	cover: [iconUrl('📚')],
@@ -444,7 +488,14 @@ describe('adapter Collections', () => {
 		})
 		const { items } = await adapter(client)('GET', 'collections/all')
 		expect(items[0]).toEqual(collection)
-		expect(items[1]).toMatchObject({ _id: 1, parentId: null, cover: [], view: undefined })
+		expect(items[1]).toMatchObject({ _id: 1, parentId: null, cover: [], view: 'list' })
+	})
+
+	it('maps view names, sort and hidden fields', async () => {
+		const view_settings = { view: 'moodboard', sort: 'manual', hide: ['masonry_excerpt'] }
+		const client = fakeRpc({ list_collections: [{ ...collectionRow, view_settings }] })
+		const { items } = await adapter(client)('GET', 'collections/all')
+		expect(items[0]).toMatchObject({ view: 'masonry', raindropsSort: 'sort', raindropsHide: ['masonry_excerpt'] })
 	})
 
 	it('gets one Collection, or 404', async () => {
@@ -476,6 +527,7 @@ describe('adapter Collections', () => {
 		await call('PUT', 'collection/3', { expanded: false, view: 'list' })
 		await call('PUT', 'collection/3', { cover: [iconUrl('🏠')] })
 		await call('PUT', 'collection/3', { cover: [''] })
+		await call('PUT', 'collection/3', { view: 'simple', raindropsSort: 'title', raindropsHide: ['simple_tags'] })
 		expect(client.calls.map(([, args]) => args.patch)).toEqual([
 			{ name: 'Work' },
 			{ parent_id: 1, position: 0 },
@@ -483,6 +535,29 @@ describe('adapter Collections', () => {
 			{ expanded: false, view_settings: { view: 'list' } },
 			{ icon: '🏠' },
 			{ icon: null },
+			{ view_settings: { view: 'headlines', sort: 'name', hide: ['simple_tags'] } },
+		])
+	})
+
+	it('saves the view settings of All, Unsorted and Trash in the settings', async () => {
+		const client = fakeRpc({ update_settings: [] })
+		const call = adapter(client)
+		expect(await call('PUT', 'collection/-99', { view: 'grid' })).toEqual({ result: true })
+		await call('PUT', 'collection/0', { raindropsSort: '-created' })
+		expect(client.calls).toEqual([
+			['update_settings', { patch: { spaces: { trash: { view: 'grid' } } } }],
+			['update_settings', { patch: { spaces: { all: { sort: 'newest' } } } }],
+		])
+	})
+
+	it('changes the view of every space at once', async () => {
+		const client = fakeRpc({ list_collections: [{ id: 3 }, { id: 4 }], update_collection: [], update_settings: [] })
+		expect(await adapter(client)('PUT', 'collections', { view: 'masonry' })).toEqual({ result: true })
+		const view_settings = { view: 'moodboard' }
+		expect(client.calls.slice(1)).toEqual([
+			['update_collection', { id: 3, patch: { view_settings } }],
+			['update_collection', { id: 4, patch: { view_settings } }],
+			['update_settings', { patch: { spaces: { unsorted: view_settings, all: view_settings, trash: view_settings } } }],
 		])
 	})
 
@@ -503,6 +578,7 @@ describe('adapter Collections', () => {
 describe('adapter Groups', () => {
 	const settings = [
 		{
+			...defaultSettings,
 			groups: [
 				{ id: 8, name: 'Life', position: 0, collapsed: true, hidden: false, collections: [3, 1] },
 				{ id: 9, name: 'Job', position: 1, collapsed: false, hidden: false, collections: [] },
@@ -513,11 +589,13 @@ describe('adapter Groups', () => {
 		{ title: 'Life', hidden: true, sort: 0, collections: [3, 1] },
 		{ title: 'Job', hidden: false, sort: 1, collections: [] },
 	]
+	const { auth } = fakeAuth({ aal: { currentLevel: 'aal1', nextLevel: 'aal1' }, getUser: { user: owner } })
 
 	it('saves the whole list of Groups and answers with the saved one', async () => {
 		const client = fakeRpc({ set_groups: [], get_settings: settings })
 		const sent = groups.map((g, i) => ({ ...g, _id: `g${i + 1}` }))
-		expect(await adapter(client)('PUT', 'user', { groups: sent })).toEqual({ result: true, user: { groups } })
+		const { user } = await adapter({ auth, rpc: client.rpc })('PUT', 'user', { groups: sent })
+		expect(user).toMatchObject({ email: 'me@test.local', groups })
 		expect(client.calls).toEqual([
 			[
 				'set_groups',
@@ -533,25 +611,62 @@ describe('adapter Groups', () => {
 	})
 
 	it('answers GET user with the Groups', async () => {
-		const { auth } = fakeAuth({ aal: { currentLevel: 'aal1', nextLevel: 'aal1' }, getUser: { user: owner } })
 		const { rpc } = fakeRpc({ get_settings: settings })
 		const { user } = await adapter({ auth, rpc })('GET', 'user')
 		expect(user.groups).toEqual(groups)
 	})
+
+	it('saves the settings Hoardly keeps and answers with them in config', async () => {
+		const saved = { ...defaultSettings, view: 'moodboard', sort: 'manual', last_collection: false, theme: 'night' }
+		const client = fakeRpc({ update_settings: [{ ...saved, groups: [] }], get_settings: settings })
+		const call = adapter({ auth, rpc: client.rpc })
+		const { user } = await call('PUT', 'user', {
+			config: {
+				default_collection_view: 'masonry',
+				raindrops_sort: 'sort',
+				add_default_collection: -1,
+				theme: 'night',
+			},
+		})
+		expect(user.config).toEqual({
+			default_collection_view: 'masonry',
+			raindrops_sort: 'sort',
+			add_default_collection: -1,
+			raindrops_buttons: ['preview', 'edit', 'remove'],
+			theme: 'night',
+		})
+		await call('PUT', 'user', { config: { add_default_collection: 5, raindrops_buttons: ['edit'], theme: 'day' } })
+		await call('PUT', 'user', { config: { add_default_collection: 0 } })
+		await call('PUT', 'user', { config: { lang: 'en' } })
+		expect(client.calls).toEqual([
+			[
+				'update_settings',
+				{ patch: { view: 'moodboard', sort: 'manual', last_collection: false, collection_id: null, theme: 'night' } },
+			],
+			['update_settings', { patch: { last_collection: false, collection_id: 5, buttons: ['edit'], theme: 'light' } }],
+			['update_settings', { patch: { last_collection: true } }],
+			['get_settings', undefined],
+		])
+	})
 })
 
 describe('adapter sidebar', () => {
-	it('counts All, Unsorted and Trash', async () => {
-		const client = fakeClient({ data: [{ ...row, count: 3 }], error: null, status: 200 })
+	it('counts All, Unsorted and Trash, with their view settings', async () => {
+		const spaces = { trash: { view: 'grid', sort: 'oldest', hide: ['grid_tags'] } }
+		const client = fakeRpc({
+			get_settings: [{ ...defaultSettings, view: 'headlines', spaces }],
+			list_bookmarks: [{ ...row, count: 3 }],
+		})
+		const noView = { raindropsSort: undefined, raindropsHide: [] }
 		expect(await adapter(client)('GET', 'user/stats')).toEqual({
 			result: true,
 			items: [
-				{ _id: 0, count: 3 },
-				{ _id: -1, count: 3 },
-				{ _id: -99, count: 3 },
+				{ _id: 0, count: 3, view: 'simple', ...noView },
+				{ _id: -1, count: 3, view: 'simple', ...noView },
+				{ _id: -99, count: 3, view: 'grid', raindropsSort: 'created', raindropsHide: ['grid_tags'] },
 			],
 		})
-		expect(client.calls).toEqual([
+		expect(client.calls.slice(1)).toEqual([
 			['list_bookmarks', { space: 'all', per_page: 1 }],
 			['list_bookmarks', { space: 'unsorted', per_page: 1 }],
 			['list_bookmarks', { space: 'trash', per_page: 1 }],

@@ -31,18 +31,15 @@ export default function (state, action) {
 			return state.setIn(['items', action._id, 'expanded'], action.expanded)
 		}
 
+		// Any of view, raindropsSort and raindropsHide
 		case COLLECTION_CHANGE_VIEW: {
-			if (action._id <= 0) {
-				action.ignore = true
+			const set = _.pick(action, ['view', 'raindropsSort', 'raindropsHide'])
 
-				for (const i in state.defaults)
-					if (state.defaults[i]._id == action._id) state = state.setIn(['defaults', i, 'view'], action.view)
-			}
+			for (const i in state.defaults)
+				if (state.defaults[i]._id == action._id) state = state.setIn(['defaults', i], state.defaults[i].merge(set))
 
-			let item = state.items[action._id] || normalizeCollection(action)
-			item = item.set('view', action.view)
-
-			return state.setIn(['items', action._id], item)
+			const item = state.items[action._id] || normalizeCollection(action)
+			return state.setIn(['items', action._id], item.merge(set))
 		}
 
 		//Create

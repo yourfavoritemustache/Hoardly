@@ -3,6 +3,7 @@ import React from 'react'
 import t from '~t'
 import { connect } from 'react-redux'
 import { setTheme } from '~local/actions'
+import { set } from '~data/actions/config'
 
 import { Label } from '~co/common/form'
 
@@ -10,14 +11,14 @@ class SettingsAppTheme extends React.PureComponent {
 	themes = [
 		['day', { app: 'day', sidebar: 'day' }],
 		['night', { app: 'night', sidebar: 'night' }],
-		['midnight', { app: 'day', sidebar: 'night' }],
-		['sunset', { app: 'sunset', sidebar: 'sunset' }],
 	]
 
 	onThemeClick = (e) => {
 		e.preventDefault()
 
-		this.props.setTheme(this.themes[parseInt(e.currentTarget.getAttribute('data-index'))][1])
+		const theme = this.themes[parseInt(e.currentTarget.getAttribute('data-index'))][1]
+		this.props.setTheme(theme)
+		this.props.set('theme', theme.app)
 	}
 
 	render() {
@@ -62,5 +63,5 @@ export default connect(
 	(state) => ({
 		theme: state.local.theme,
 	}),
-	{ setTheme },
+	{ setTheme, set },
 )(SettingsAppTheme)

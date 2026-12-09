@@ -59,13 +59,13 @@ const initialState = Immutable({
 	lang: '', //should be empty!!
 	last_collection: 0,
 
-	raindrops_sort: 'sort',
-	raindrops_hide: [],
+	// The default sort, for spaces without their own
+	raindrops_sort: '-created',
 	raindrops_grid_cover_size: 2,
 	raindrops_list_cover_size: 1,
 	raindrops_list_cover_right: false,
 	raindrops_click: 'new_tab',
-	// Hover buttons on a Bookmark; shortcut: kept per browser only, until settings are stored on the server
+	// Hover buttons on a Bookmark
 	raindrops_buttons: ['preview', 'edit', 'remove'],
 	raindrops_search_by_score: true,
 	raindrops_search_incollection: false,

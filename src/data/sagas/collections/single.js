@@ -375,17 +375,12 @@ function* toggleCollection({ _id = 0, expanded, ignore = false }) {
 	}
 }
 
-function* changeViewCollection({ _id = 0, view, ignore = false }) {
-	if (ignore || _id <= 0) return
+// Saves what the reducer already shows; All (0), Unsorted (-1) and Trash (-99) keep theirs too
+function* changeViewCollection({ _id = 0, ignore = false, ...action }) {
+	if (ignore || (_id <= 0 && ![0, -1, -99].includes(_id))) return
 
 	try {
-		yield put({
-			type: COLLECTION_UPDATE_REQ,
-			_id: _id,
-			set: {
-				view,
-			},
-		})
+		yield call(Api.put, 'collection/' + _id, _.pick(action, ['view', 'raindropsSort', 'raindropsHide']))
 	} catch (error) {
 		yield put({
 			type: COLLECTION_UPDATE_ERROR,

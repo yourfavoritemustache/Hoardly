@@ -55,7 +55,7 @@ export const getCoverSize = (state, view) => {
 }
 
 export const makeViewHide = () =>
-	createSelector([(state) => state.config.raindrops_hide, makeCollection()], (hide = [], { view }) =>
+	createSelector([makeCollection()], ({ raindropsHide: hide = [], view }) =>
 		hide.filter((key) => key.startsWith(view + '_')).map((key) => key.replace(`${view}_`, '')),
 	)
 

@@ -1,6 +1,7 @@
 import _ from 'lodash-es'
 import { REHYDRATE } from 'redux-persist/src/constants'
 import localStorage from '~modules/localStorage'
+import { USER_LOAD_SUCCESS } from '~data/constants/user'
 
 import {
 	APP_SET_THEME,
@@ -15,6 +16,13 @@ export default function (state, action) {
 		case APP_SET_THEME:
 			state = setTheme(state, action)
 			return state
+
+		// The theme saved in the settings (day or night)
+		case USER_LOAD_SUCCESS: {
+			const app = action.user?.config?.theme
+			if (app) state = setTheme(state, { app })
+			return state
+		}
 
 		case APP_SET_APP_SIZE:
 			return state.set('appSize', action.appSize || 'default')

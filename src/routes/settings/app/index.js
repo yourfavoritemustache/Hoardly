@@ -10,6 +10,7 @@ import Theme from './theme'
 import Size from './size'
 import Lang from './lang'
 import DefaultCollectionView from './default_collection_view'
+import RaindropsSort from './raindrops_sort'
 import RaindropsClick from './raindrops_click'
 import RaindropsButtons from './raindrops_buttons'
 import RaindropsSearchByScore from './raindrops_search_by_score'
@@ -34,6 +35,7 @@ export default () => {
 				<Separator />
 
 				<DefaultCollectionView />
+				<RaindropsSort />
 				<RaindropsClick />
 				<RaindropsButtons />
 				<RaindropsSearchByScore />

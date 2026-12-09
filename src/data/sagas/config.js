@@ -1,5 +1,6 @@
-import { put, takeLatest, select } from 'redux-saga/effects'
+import { put, takeLatest, takeEvery, select } from 'redux-saga/effects'
 import { CONFIG_ACKNOWLEDGE } from '../constants/config'
+import { COLLECTION_CHANGE_VIEW } from '../constants/collections'
 import { USER_UPDATE_REQ } from '../constants/user'
 import { SPACE_CHANGE_SORT, BOOKMARK_CREATE_SUCCESS, BOOKMARK_UPDATE_SUCCESS } from '../constants/bookmarks'
 
@@ -18,12 +19,15 @@ export default function* () {
 		),
 	)
 
-	yield takeLatest(
-		SPACE_CHANGE_SORT,
-		userUpdate(({ sort }) => sort, 'raindrops_sort'),
-	)
+	yield takeEvery(SPACE_CHANGE_SORT, saveSpaceSort)
 
 	yield takeLatest(CONFIG_ACKNOWLEDGE, acknowledge)
+}
+
+// A space keeps its sort, unless it is a search (spaceId '12s…'), whose results are sorted for the moment only
+function* saveSpaceSort({ spaceId, sort }) {
+	if (String(parseInt(spaceId)) != String(spaceId) || sort == 'score') return
+	yield put({ type: COLLECTION_CHANGE_VIEW, _id: parseInt(spaceId), raindropsSort: sort })
 }
 
 const userUpdate = function (getVal, to, filter) {

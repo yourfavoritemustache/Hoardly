@@ -54,18 +54,10 @@ export function* loadCollections({ ignore = false, onSuccess, onFail }) {
 
 		//Prepare default collections
 		const state = yield select()
+		// Count and view settings of All, Unsorted and Trash
 		const defColls = state.collections.defaults.map((item) => {
-			var count = 0
-			// var view = user?.config?.default_collection_view || 'list'
-
-			//count
-			if (stat.items) {
-				const statIndex = (stat.items || []).findIndex((a) => a._id == item._id)
-				if (statIndex != -1) count = stat.items[statIndex].count
-			}
-
-			return item.set('count', count)
-			// .set('view', view)
+			const { _id, ...stats } = (stat.items || []).find((a) => a._id == item._id) || { count: 0 }
+			return item.merge(stats)
 		})
 
 		yield put({

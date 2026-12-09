@@ -25,9 +25,7 @@ class BookmarksHeaderSort extends React.Component {
 		created: t.s('byDate') + ' ↑',
 		'-created': t.s('byDate') + ' ↓',
 		title: t.s('byName') + ' (A-Z)',
-		'-title': t.s('byName') + ' (Z-A)',
 		domain: t.s('sites') + ' (A-Z)',
-		'-domain': t.s('sites') + ' (Z-A)',
 		score: t.s('byRelevance'),
 	}
 
