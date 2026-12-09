@@ -82,17 +82,30 @@ const routes = {
 		return { result: true, item: toCollection(row) }
 	},
 
-	// One view for every Collection, All, Unsorted and Trash
-	'PUT collections': async ({ rpc }, { view }) => {
-		if (!view) throw new ApiError({ status: 501 })
-		const patch = { view_settings: { view: views[view] } }
-		// shortcut: one request per Collection; add an api function if libraries grow to hundreds of Collections
-		const ids = (await rpc('list_collections')).map((r) => r.id)
-		await Promise.all(ids.map((id) => rpc('update_collection', { id, patch })))
-		const all = Object.fromEntries(Object.values(spaces).map((s) => [s, patch.view_settings]))
-		await rpc('update_settings', { patch: { spaces: all } })
+	// Expands or collapses every Collection, sorts them all by name (sort: 'title'), or sets one view for every
+	// Collection, All, Unsorted and Trash
+	'PUT collections': async ({ rpc }, { view, expanded, sort }) => {
+		const patch = {}
+		if (view) patch.view_settings = { view: views[view] }
+		if (typeof expanded == 'boolean') patch.expanded = expanded
+		if (sort == 'title') patch.order_by = 'name'
+		if (!Object.keys(patch).length || (sort && sort != 'title')) throw new ApiError({ status: 501 })
+		await rpc('update_collections', { patch })
+		if (view) {
+			const all = Object.fromEntries(Object.values(spaces).map((s) => [s, patch.view_settings]))
+			await rpc('update_settings', { patch: { spaces: all } })
+		}
 		return { result: true }
 	},
+
+	// Merges the Collections in ids into `to`
+	'PUT collections/merge': async ({ rpc }, { ids, to }) => ({
+		result: true,
+		modified: await rpc('merge_collections', { ids, to }),
+	}),
+
+	// Removes every Collection with no Bookmarks outside Trash, nested ones included
+	'PUT collections/clean': async ({ rpc }) => ({ result: true, count: await rpc('remove_empty_collections') }),
 
 	// Also deletes nested Collections and sends their Bookmarks to Trash
 	'DELETE collections': async ({ rpc }, { ids }) => ({

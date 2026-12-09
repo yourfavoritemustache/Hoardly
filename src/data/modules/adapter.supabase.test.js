@@ -149,6 +149,32 @@ describe.skipIf(!url || !key || !serviceKey)('Collections against local Supabase
 		expect((await call('GET', 'collections/all')).items).toEqual([])
 		expect(await call('GET', 'raindrops/-99')).toMatchObject({ count: 1, items: [{ collectionId: -99 }] })
 	})
+
+	it('merges, sorts, expands and cleans up Collections', async () => {
+		const email = `collection-management-${Date.now()}@test.local`
+		const password = 'secret-password'
+		await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const call = adapter(createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } }))
+		await call('POST', 'auth/email/login', { email, password })
+
+		const { item: b } = await call('POST', 'collection', { title: 'b' })
+		await call('POST', 'collection', { title: 'Empty' })
+		await call('POST', 'collection', { title: 'A' })
+		const { item: old } = await call('POST', 'collection', { title: 'Old' })
+		await call('POST', 'raindrop', { link: 'https://unreachable.invalid/old', collectionId: old._id })
+		const titles = async () => (await call('GET', 'collections/all')).items.map((c) => [c.title, c.count, c.expanded])
+
+		expect(await call('PUT', 'collections/merge', { ids: [old._id], to: b._id })).toEqual({ result: true, modified: 1 })
+		await call('PUT', 'collections', { sort: 'title' })
+		await call('PUT', 'collections', { expanded: true })
+		expect(await titles()).toEqual([
+			['A', 0, true],
+			['b', 1, true],
+			['Empty', 0, true],
+		])
+		expect(await call('PUT', 'collections/clean')).toEqual({ result: true, count: 2 })
+		expect(await titles()).toEqual([['b', 1, true]])
+	})
 })
 
 describe.skipIf(!url || !key || !serviceKey)('Tags against local Supabase', () => {
