@@ -328,12 +328,11 @@ describe('adapter bookmarks', () => {
 		])
 	})
 
-	it('answers lastAction with a constant, so spaces load once', async () => {
-		expect(await adapter(fakeClient({}))('GET', 'collection/-1/lastAction')).toEqual({
-			result: true,
-			lastAction: 'static',
-			version: '',
-		})
+	it('answers a new lastAction each time, so a space reloads whenever it is opened', async () => {
+		const call = adapter(fakeClient({}))
+		const first = await call('GET', 'collection/-1/lastAction')
+		expect(first).toMatchObject({ result: true, version: '' })
+		expect((await call('GET', 'collection/-1/lastAction')).lastAction).not.toBe(first.lastAction)
 	})
 })
 

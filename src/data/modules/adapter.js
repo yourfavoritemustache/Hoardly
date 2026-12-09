@@ -111,8 +111,10 @@ const routes = {
 		return { result: true }
 	},
 
-	// Constant: a space loads once and then follows local changes; there is no live refresh across tabs or devices
-	'GET collection/:id/lastAction': async () => ({ result: true, lastAction: 'static', version: '' }),
+	// New each time, so a space reloads whenever it is opened. The app takes a moved or restored Bookmark out of its
+	// old space itself but relies on this reload to show it in the new one; the Tag list reloads the same way.
+	// shortcut: reloads even when nothing changed; return a data version from the database if the extra loads show
+	'GET collection/:id/lastAction': async () => ({ result: true, lastAction: String(Math.random()), version: '' }),
 
 	'GET raindrops/:id': async ({ rpc }, data, params, id) => {
 		const rows = await rpc('list_bookmarks', {
