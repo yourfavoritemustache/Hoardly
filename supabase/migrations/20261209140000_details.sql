@@ -194,8 +194,10 @@ $$;
 revoke execute on function public.request_details, public.html_text, public.html_attr, public.absolute_url,
 	public.page_details, public.fill_details from public, anon, authenticated;
 select cron.schedule('fill-details', '* * * * *', 'select public.fill_details()');
+-- Bookmarks saved before this waited with no fetch: the job's first run fetches them
+update public.bookmarks set details_retry_at = now() where needs_details;
 
--- Bookmarks with their Tag names, and now the page's images. Columns listed, as a new one can only go last.
+-- Bookmarks with their Tag names and page images. Columns listed, as a new one can only go last.
 create or replace view public.bookmark_rows with (security_invoker = true) as
 	select b.id, b.title, b.description, b.url, b.domain, b.cover_url, b.favicon_url, b.note, b.favorite, b.type,
 		b.position, b.created_at, b.updated_at, b.collection_id, b.deleted_at, b.remind_at, b.needs_details, b.owner_id,
@@ -207,7 +209,7 @@ create function api.refresh_bookmark(id bigint) returns setof public.bookmark_ro
 language plpgsql as $$
 begin
 	update public.bookmarks b
-	set needs_details = true, details_request = null, details_attempts = 0, details_retry_at = null
+	set needs_details = true, details_request = null, details_attempts = 0, details_retry_at = null, updated_at = now()
 	where b.id = refresh_bookmark.id;
 	return query select * from public.bookmark_rows r where r.id = refresh_bookmark.id;
 end

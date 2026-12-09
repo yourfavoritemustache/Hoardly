@@ -150,7 +150,7 @@ const routes = {
 			await rpc('restore_bookmarks', { selection: { ids: [id] } })
 		let [row] = await rpc('update_bookmark', { id, patch: toRow(data) })
 		if (!row) throw new ApiError({ status: 404 })
-		// Refresh (reparse): the app has emptied title, description and cover, so the page's fill them again
+		// Refresh (reparse): the app has emptied title, description and cover, so the page's details fill them again
 		if (data.pleaseParse) [row] = await rpc('refresh_bookmark', { id })
 		return { result: true, item: toItem(row) }
 	},
