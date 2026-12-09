@@ -403,4 +403,16 @@ describe('adapter Trash', () => {
 			['update_bookmark', { id: 7, patch: {} }],
 		])
 	})
+
+	it('restores a Bookmark moved out of Trash, and never clears its Collection for -99', async () => {
+		const client = fakeClient({ data: [row], error: null, status: 200 })
+		const call = adapter(client)
+		await call('PUT', 'raindrop/7', { collectionId: -1 })
+		await call('PUT', 'raindrop/7', { collectionId: -99, title: 'T' })
+		expect(client.calls).toEqual([
+			['restore_bookmarks', { selection: { ids: [7] } }],
+			['update_bookmark', { id: 7, patch: { collection_id: null } }],
+			['update_bookmark', { id: 7, patch: { title: 'T' } }],
+		])
+	})
 })

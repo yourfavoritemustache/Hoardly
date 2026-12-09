@@ -107,9 +107,10 @@ const routes = {
 		return { result: true, item: toItem(row) }
 	},
 
-	// { removed: false } restores from Trash, to the Bookmark's own Collection
+	// { removed: false } restores from Trash to the Bookmark's own Collection; a move to a Collection restores into it
 	'PUT raindrop/:id': async ({ rpc }, data, params, id) => {
-		if (data.removed === false) await rpc('restore_bookmarks', { selection: { ids: [id] } })
+		if (data.removed === false || ('collectionId' in data && data.collectionId != -99))
+			await rpc('restore_bookmarks', { selection: { ids: [id] } })
 		const [row] = await rpc('update_bookmark', { id, patch: toRow(data) })
 		if (!row) throw new ApiError({ status: 404 })
 		return { result: true, item: toItem(row) }
@@ -173,7 +174,9 @@ function toRow(item) {
 	if ('important' in item) row.favorite = Boolean(item.important)
 	if ('cover' in item) row.cover_url = item.cover || null
 	if ('type' in item) row.type = item.type
-	if ('collectionId' in item) row.collection_id = item.collectionId > 0 ? item.collectionId : null
+	// -99 is Trash, not a Collection: a Bookmark in Trash keeps its own
+	if ('collectionId' in item && item.collectionId != -99)
+		row.collection_id = item.collectionId > 0 ? item.collectionId : null
 	if ('reminder' in item) row.remind_at = item.reminder?.date || null
 	return row
 }
