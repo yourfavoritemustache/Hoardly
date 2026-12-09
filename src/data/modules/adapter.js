@@ -162,6 +162,26 @@ const routes = {
 		const modified = await rpc('delete_bookmarks', { selection: ids ? { ids } : toSpace(id, params) })
 		return { result: true, modified }
 	},
+
+	// Only the Tags so far; the sidebar's other filters are not built
+	'GET filters/:id': async ({ rpc }, data, params, id) => {
+		const rows = await rpc('list_tags', {
+			space: toSpace(id, params).space,
+			sort: params.get('tagsSort') == '-count' ? 'count' : 'name',
+		})
+		return { result: true, tags: rows.map((t) => ({ _id: t.name, count: t.count })) }
+	},
+
+	// Merges into the Tag already called replace, if any
+	'PUT tags/:id': async ({ rpc }, { tag, replace }) => {
+		await rpc('rename_tag', { old: tag, new: replace })
+		return { result: true }
+	},
+
+	'DELETE tag': async ({ rpc }, data, params) => {
+		await rpc('delete_tags', { names: [params.get('tag')] })
+		return { result: true }
+	},
 }
 
 // Raindrop's special collection ids
@@ -195,7 +215,7 @@ function toItem(row) {
 		lastUpdate: row.updated_at,
 		collectionId: row.deleted_at ? -99 : (row.collection_id ?? -1),
 		reminder: row.remind_at ? { date: row.remind_at } : undefined,
-		tags: [],
+		tags: row.tags,
 	}
 }
 
@@ -213,6 +233,7 @@ function toRow(item) {
 	if ('collectionId' in item && item.collectionId != -99)
 		row.collection_id = item.collectionId > 0 ? item.collectionId : null
 	if ('reminder' in item) row.remind_at = item.reminder?.date || null
+	if ('tags' in item) row.tags = item.tags
 	return row
 }
 

@@ -120,3 +120,23 @@ describe.skipIf(!url || !key || !serviceKey)('Collections against local Supabase
 		expect(await call('GET', 'raindrops/-99')).toMatchObject({ count: 1, items: [{ collectionId: -99 }] })
 	})
 })
+
+describe.skipIf(!url || !key || !serviceKey)('Tags against local Supabase', () => {
+	it('tags Bookmarks, lists, renames, merges and deletes Tags', async () => {
+		const email = `tags-${Date.now()}@test.local`
+		const password = 'secret-password'
+		await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const call = adapter(createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } }))
+		await call('POST', 'auth/email/login', { email, password })
+
+		const { item } = await call('POST', 'raindrop', { link: 'https://unreachable.invalid/a', tags: ['Python'] })
+		const { item: edited } = await call('PUT', `raindrop/${item._id}`, { tags: ['python', 'C++', 'Web'] })
+		expect(edited.tags).toEqual(['C++', 'Python', 'Web'])
+
+		const tags = async () => (await call('GET', 'filters/0?perpage=50&tagsSort=_id')).tags.map((t) => t._id)
+		await call('PUT', 'tags/0', { tag: 'web', replace: 'Www' })
+		await call('PUT', 'tags/0', { tag: 'python', replace: 'WWW' })
+		await call('DELETE', `tag?tag=${encodeURIComponent('C++')}`)
+		expect(await tags()).toEqual(['Www'])
+	})
+})
