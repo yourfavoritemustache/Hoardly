@@ -111,8 +111,10 @@ const routes = {
 		return { result: true }
 	},
 
-	// Constant: a space loads once and then follows local changes; there is no live refresh across tabs or devices
-	'GET collection/:id/lastAction': async () => ({ result: true, lastAction: 'static', version: '' }),
+	// New each time, so a space reloads whenever it is opened. The app takes a moved or restored Bookmark out of its
+	// old space itself but relies on this reload to show it in the new one; the Tag list reloads the same way.
+	// shortcut: reloads even when nothing changed; return a data version from the database if the extra loads show
+	'GET collection/:id/lastAction': async () => ({ result: true, lastAction: String(Math.random()), version: '' }),
 
 	'GET raindrops/:id': async ({ rpc }, data, params, id) => {
 		const rows = await rpc('list_bookmarks', {
@@ -162,6 +164,37 @@ const routes = {
 		const modified = await rpc('delete_bookmarks', { selection: ids ? { ids } : toSpace(id, params) })
 		return { result: true, modified }
 	},
+
+	// Bulk edit of the selected ids, or with none, every Bookmark in the space. Tags: a list adds them, [] clears them.
+	// shortcut: only Tags; bulk move, favorite and the rest fail with 501 until built
+	'PUT raindrops/:id': async ({ rpc }, { ids, tags, ...rest }, params, id) => {
+		if (!tags || Object.keys(rest).length) throw new ApiError({ status: 501 })
+		const selection = ids ? { ids } : toSpace(id, params)
+		const modified = tags.length
+			? await rpc('add_tags', { selection, names: tags })
+			: await rpc('clear_tags', { selection })
+		return { result: true, modified }
+	},
+
+	// shortcut: answers the Tags only, so the sidebar's other filters stay empty; add them when search is built
+	'GET filters/:id': async ({ rpc }, data, params, id) => {
+		const rows = await rpc('list_tags', {
+			space: toSpace(id, params).space,
+			sort: params.get('tagsSort') == '-count' ? 'count' : 'name',
+		})
+		return { result: true, tags: rows.map((t) => ({ _id: t.name, count: t.count })) }
+	},
+
+	// Merges into the Tag already called replace, if any
+	'PUT tags/:id': async ({ rpc }, { tag, replace }) => {
+		await rpc('rename_tag', { old: tag, new: replace })
+		return { result: true }
+	},
+
+	'DELETE tag': async ({ rpc }, data, params) => {
+		await rpc('delete_tags', { names: [params.get('tag')] })
+		return { result: true }
+	},
 }
 
 // Raindrop's special collection ids
@@ -195,7 +228,7 @@ function toItem(row) {
 		lastUpdate: row.updated_at,
 		collectionId: row.deleted_at ? -99 : (row.collection_id ?? -1),
 		reminder: row.remind_at ? { date: row.remind_at } : undefined,
-		tags: [],
+		tags: row.tags,
 	}
 }
 
@@ -213,6 +246,7 @@ function toRow(item) {
 	if ('collectionId' in item && item.collectionId != -99)
 		row.collection_id = item.collectionId > 0 ? item.collectionId : null
 	if ('reminder' in item) row.remind_at = item.reminder?.date || null
+	if ('tags' in item) row.tags = item.tags
 	return row
 }
 

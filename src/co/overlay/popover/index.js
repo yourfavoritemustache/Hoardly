@@ -125,7 +125,12 @@ function Popover({
 		return () => window.removeEventListener('keydown', onWindowKeyDown)
 	}, [_container, context])
 
-	if (innerRef) innerRef(_container)
+	// The DOM node, not the ref object: Downshift calls .contains() on it to tell a tap in the menu from one outside
+	const setContainer = (node) => {
+		_container.current = node
+		if (typeof innerRef == 'function') innerRef(node)
+		else if (innerRef) innerRef.current = node
+	}
 
 	return (
 		<Portal>
@@ -138,7 +143,7 @@ function Popover({
 
 				<div
 					{...etc}
-					ref={_container}
+					ref={setContainer}
 					className={className + ' ' + s.wrap}
 					style={style}
 					data-closable={closable}

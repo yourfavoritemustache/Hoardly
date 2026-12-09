@@ -23,7 +23,7 @@ describe('adapter', () => {
 
 	it('leaves endpoints it does not know to the caller', () => {
 		const client = fakeClient({})
-		expect(adapter(client)('GET', 'filters/0')).toBeUndefined()
+		expect(adapter(client)('GET', 'tags/recent')).toBeUndefined()
 		expect(client.calls).toEqual([])
 	})
 
@@ -217,6 +217,7 @@ const row = {
 	deleted_at: null,
 	remind_at: null,
 	needs_details: true,
+	tags: ['Python'],
 }
 
 const item = {
@@ -233,7 +234,7 @@ const item = {
 	created: '2026-12-08T10:00:00+00:00',
 	lastUpdate: '2026-12-08T11:00:00+00:00',
 	collectionId: -1,
-	tags: [],
+	tags: ['Python'],
 }
 
 describe('adapter bookmarks', () => {
@@ -304,7 +305,7 @@ describe('adapter bookmarks', () => {
 			important: false,
 			cover: '',
 			type: 'video',
-			tags: ['ignored'],
+			tags: ['Python', 'sql'],
 			media: [],
 		})
 		expect(client.calls).toEqual([
@@ -320,18 +321,18 @@ describe('adapter bookmarks', () => {
 						favorite: false,
 						cover_url: null,
 						type: 'video',
+						tags: ['Python', 'sql'],
 					},
 				},
 			],
 		])
 	})
 
-	it('answers lastAction with a constant, so spaces load once', async () => {
-		expect(await adapter(fakeClient({}))('GET', 'collection/-1/lastAction')).toEqual({
-			result: true,
-			lastAction: 'static',
-			version: '',
-		})
+	it('answers a new lastAction each time, so a space reloads whenever it is opened', async () => {
+		const call = adapter(fakeClient({}))
+		const first = await call('GET', 'collection/-1/lastAction')
+		expect(first).toMatchObject({ result: true, version: '' })
+		expect((await call('GET', 'collection/-1/lastAction')).lastAction).not.toBe(first.lastAction)
 	})
 })
 
@@ -554,5 +555,55 @@ describe('adapter Trash', () => {
 			['update_bookmark', { id: 7, patch: { collection_id: null } }],
 			['update_bookmark', { id: 7, patch: { title: 'T' } }],
 		])
+	})
+})
+
+describe('adapter Tags', () => {
+	it('lists the Tags of a space, by count or by name', async () => {
+		const client = fakeClient({ data: [{ name: 'Python', count: 2 }], error: null, status: 200 })
+		const call = adapter(client)
+		expect(await call('GET', 'filters/-1?perpage=50&tagsSort=-count')).toEqual({
+			result: true,
+			tags: [{ _id: 'Python', count: 2 }],
+		})
+		await call('GET', 'filters/12?perpage=50&tagsSort=_id')
+		expect(client.calls).toEqual([
+			['list_tags', { space: 'unsorted', sort: 'count' }],
+			['list_tags', { space: '12', sort: 'name' }],
+		])
+	})
+
+	it('renames a Tag, merging into one that already has the new name', async () => {
+		const client = fakeClient({ data: 'Web', error: null, status: 200 })
+		expect(await adapter(client)('PUT', 'tags/0', { tag: 'py', replace: 'web' })).toEqual({ result: true })
+		expect(client.calls).toEqual([['rename_tag', { old: 'py', new: 'web' }]])
+	})
+
+	it('adds Tags to the selected Bookmarks, or all in the space; an empty list clears their Tags', async () => {
+		const client = fakeClient({ data: 2, error: null, status: 200 })
+		const call = adapter(client)
+		expect(await call('PUT', 'raindrops/5?perpage=50&dangerAll=true', { tags: ['Go'], ids: [1, 2] })).toEqual({
+			result: true,
+			modified: 2,
+		})
+		await call('PUT', 'raindrops/-1?perpage=50&dangerAll=true', { tags: [] })
+		expect(client.calls).toEqual([
+			['add_tags', { selection: { ids: [1, 2] }, names: ['Go'] }],
+			['clear_tags', { selection: { space: 'unsorted', search: '' } }],
+		])
+	})
+
+	it('refuses bulk changes other than Tags', async () => {
+		const client = fakeClient({ data: 1, error: null, status: 200 })
+		await expect(adapter(client)('PUT', 'raindrops/0', { important: true, ids: [1] })).rejects.toMatchObject({
+			status: 501,
+		})
+		expect(client.calls).toEqual([])
+	})
+
+	it('deletes a Tag', async () => {
+		const client = fakeClient({ data: 1, error: null, status: 200 })
+		expect(await adapter(client)('DELETE', 'tag?tag=C%2B%2B')).toEqual({ result: true })
+		expect(client.calls).toEqual([['delete_tags', { names: ['C++'] }]])
 	})
 })

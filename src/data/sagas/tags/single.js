@@ -46,7 +46,7 @@ function* removeTag({ tagName, ignore = false, onSuccess, onFail }) {
 	if (ignore || !tagName) return
 
 	try {
-		const { result } = yield call(Api.del, 'tag?tag=' + tagName)
+		const { result } = yield call(Api.del, 'tag?tag=' + encodeURIComponent(tagName))
 		if (!result) throw new Error('cant remove tag')
 
 		yield put({
