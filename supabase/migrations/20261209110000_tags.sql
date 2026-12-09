@@ -73,7 +73,7 @@ create view public.bookmark_rows with (security_invoker = true) as
 revoke all on public.bookmark_rows from anon, authenticated;
 grant select on public.bookmark_rows to authenticated;
 
--- Bookmarks now come back with tags, which changes these functions' return types.
+-- These return Bookmarks with their tags (bookmark_rows); dropped because their return type changes.
 drop function api.save_bookmarks(jsonb), api.get_bookmark(bigint), api.update_bookmark(bigint, jsonb),
 	api.restore_bookmarks(jsonb), api.list_bookmarks(text, text, text, int, int);
 
@@ -220,6 +220,6 @@ $$;
 -- Deletes the Tags named (ignoring case) from every Bookmark. Returns how many Tags were deleted.
 create function api.delete_tags(names text[]) returns bigint
 language sql as $$
-	with gone as (delete from public.tags t where lower(t.name) in (select lower(n) from unnest(names) n) returning 1)
+	with gone as (delete from public.tags t where lower(t.name) in (select lower(trim(n)) from unnest(names) n) returning 1)
 	select count(*) from gone
 $$;

@@ -163,7 +163,7 @@ const routes = {
 		return { result: true, modified }
 	},
 
-	// Only the Tags so far; the sidebar's other filters are not built
+	// shortcut: answers the Tags only, so the sidebar's other filters stay empty; add them when search is built
 	'GET filters/:id': async ({ rpc }, data, params, id) => {
 		const rows = await rpc('list_tags', {
 			space: toSpace(id, params).space,
