@@ -11,17 +11,17 @@ select is(public.parse_search(''), '{"or": false, "terms": []}', 'an empty searc
 select is(
 	public.parse_search('foo "a b" -bar #t -#U "#x y" -"c d" match:OR'),
 	'{"or": true, "terms": [
-		{"text": "foo", "tag": false, "not": false},
-		{"text": "a b", "tag": false, "not": false},
-		{"text": "bar", "tag": false, "not": true},
-		{"text": "t", "tag": true, "not": false},
-		{"text": "U", "tag": true, "not": true},
-		{"text": "x y", "tag": true, "not": false},
-		{"text": "c d", "tag": false, "not": true}
+		{"text": "foo", "tag": false, "not": false, "filter": false},
+		{"text": "a b", "tag": false, "not": false, "filter": false},
+		{"text": "bar", "tag": false, "not": true, "filter": false},
+		{"text": "t", "tag": true, "not": false, "filter": false},
+		{"text": "U", "tag": true, "not": true, "filter": false},
+		{"text": "x y", "tag": true, "not": false, "filter": false},
+		{"text": "c d", "tag": false, "not": true, "filter": false}
 	]}',
 	'parse_search reads word, "phrase", -word, #tag, -#tag, "#tag name", -"phrase" and match:OR'
 );
-select is(public.parse_search('"olive oil'), '{"or": false, "terms": [{"text": "olive oil", "tag": false, "not": false}]}', 'an unclosed quote runs to the end');
+select is(public.parse_search('"olive oil'), '{"or": false, "terms": [{"text": "olive oil", "tag": false, "not": false, "filter": false}]}', 'an unclosed quote runs to the end');
 
 set local role authenticated;
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"}';

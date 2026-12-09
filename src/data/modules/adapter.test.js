@@ -256,27 +256,20 @@ describe('adapter bookmarks', () => {
 		])
 	})
 
-	it('lists a Collection by id, and Favorites from the ❤️ filter', async () => {
+	it('lists a Collection by id', async () => {
 		const client = fakeClient({ data: [], error: null, status: 200 })
-		const call = adapter(client)
-		expect(await call('GET', 'raindrops/12?sort=sort')).toEqual({ result: true, items: [], count: 0 })
-		await call('GET', `raindrops/0?search=${encodeURIComponent('❤️')}`)
-		await call('GET', `raindrops/0?search=${encodeURIComponent('duplicate:true')}`)
-		expect(client.calls.map(([, args]) => [args.space, args.search, args.sort])).toEqual([
-			['12', '', 'newest'],
-			['favorites', '', 'newest'],
-			['duplicates', '', 'newest'],
-		])
+		expect(await adapter(client)('GET', 'raindrops/12?sort=sort')).toEqual({ result: true, items: [], count: 0 })
+		expect(client.calls.map(([, args]) => [args.space, args.search, args.sort])).toEqual([['12', '', 'newest']])
 	})
 
-	it('passes the search through, sorted by relevance (score), and keeps a filter beside words', async () => {
+	it('passes the search and its filters through, sorted by relevance (score)', async () => {
 		const client = fakeClient({ data: [], error: null, status: 200 })
 		const call = adapter(client)
 		await call('GET', `raindrops/12?sort=score&search=${encodeURIComponent('"a b" -#c match:OR')}`)
 		await call('GET', `raindrops/0?sort=-created&search=${encodeURIComponent('python ❤️ #web')}`)
 		expect(client.calls.map(([, args]) => [args.space, args.search, args.sort])).toEqual([
 			['12', '"a b" -#c match:OR', 'relevance'],
-			['favorites', 'python #web', 'newest'],
+			['all', 'python ❤️ #web', 'newest'],
 		])
 	})
 
@@ -594,7 +587,7 @@ describe('adapter Trash', () => {
 		expect(client.calls.map(([fn, args]) => [fn, args.selection])).toEqual([
 			['delete_bookmarks', { ids: [1, 2] }],
 			['delete_bookmarks', { space: 'all', search: '' }],
-			['delete_bookmarks', { space: 'favorites', search: '' }],
+			['delete_bookmarks', { space: 'all', search: '❤️' }],
 		])
 	})
 
@@ -628,35 +621,44 @@ describe('adapter Trash', () => {
 })
 
 describe('adapter Tags', () => {
-	it('lists the Tags of a space, by count or by name', async () => {
-		const client = fakeClient({ data: [{ name: 'Python', count: 2 }], error: null, status: 200 })
-		const call = adapter(client)
-		expect(await call('GET', 'filters/-1?perpage=50&tagsSort=-count')).toEqual({
-			result: true,
-			tags: [{ _id: 'Python', count: 2 }],
-		})
-		await call('GET', `filters/12?perpage=50&tagsSort=_id&search=${encodeURIComponent('#py')}`)
-		expect(client.calls).toEqual([
-			['list_tags', { space: 'unsorted', search: '', sort: 'count' }],
-			['list_tags', { space: '12', search: '#py', sort: 'name' }],
-		])
-	})
-
-	it('offers the Duplicates filter in All, with its count', async () => {
+	it('answers the filter panel: Tags by count or by name, and each filter count', async () => {
 		const calls = []
 		const call = adapter({
 			async rpc(fn, args) {
 				calls.push([fn, args])
-				return { data: fn == 'list_tags' ? [{ name: 'Python', count: 3 }] : [{ ...row, count: 5 }], error: null }
+				const data =
+					fn == 'list_tags'
+						? [{ name: 'Python', count: 3 }]
+						: {
+								favorites: 1,
+								notag: 2,
+								note: 3,
+								reminder: 4,
+								duplicates: 5,
+								types: [{ type: 'video', count: 6 }],
+								months: [{ month: '2026-11', count: 7 }],
+							}
+				return { data, error: null }
 			},
 		})
-		expect(await call('GET', 'filters/0?perpage=50&tagsSort=-count')).toEqual({
+		expect(await call('GET', 'filters/-1?perpage=50&tagsSort=-count')).toEqual({
 			result: true,
 			tags: [{ _id: 'Python', count: 3 }],
+			important: { count: 1 },
+			notag: { count: 2 },
+			note: { count: 3 },
+			reminder: { count: 4 },
 			duplicate: { count: 5 },
+			types: [{ _id: 'video', count: 6 }],
+			created: [{ _id: '2026-11', count: 7 }],
 		})
-		expect(calls[1]).toEqual(['list_bookmarks', { space: 'duplicates', per_page: 1 }])
-		expect(await call('GET', 'filters/12?perpage=50&tagsSort=-count')).not.toHaveProperty('duplicate')
+		await call('GET', `filters/12?perpage=50&tagsSort=_id&search=${encodeURIComponent('#py ❤️')}`)
+		expect(calls).toEqual([
+			['list_tags', { space: 'unsorted', search: '', sort: 'count' }],
+			['bookmark_filters', { space: 'unsorted', search: '' }],
+			['list_tags', { space: '12', search: '#py ❤️', sort: 'name' }],
+			['bookmark_filters', { space: '12', search: '#py ❤️' }],
+		])
 	})
 
 	it('renames a Tag, merging into one that already has the new name', async () => {

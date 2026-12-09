@@ -187,15 +187,22 @@ const routes = {
 		return { result: true, modified }
 	},
 
-	// The Tags of the Bookmarks found, and in All (0) the Duplicates count
-	// shortcut: the sidebar's other filters stay empty; add them when filtering by type, Note, Reminder or date is built
+	// The filter panel of the Bookmarks found: their Tags and each filter's count
 	'GET filters/:id': async ({ rpc }, data, params, id) => {
-		const { space, search } = toSpace(id, params)
-		const rows = await rpc('list_tags', { space, search, sort: params.get('tagsSort') == '-count' ? 'count' : 'name' })
-		const answer = { result: true, tags: rows.map((t) => ({ _id: t.name, count: t.count })) }
-		if (space == 'all')
-			answer.duplicate = { count: (await rpc('list_bookmarks', { space: 'duplicates', per_page: 1 }))[0]?.count ?? 0 }
-		return answer
+		const selection = toSpace(id, params)
+		const rows = await rpc('list_tags', { ...selection, sort: params.get('tagsSort') == '-count' ? 'count' : 'name' })
+		const counts = await rpc('bookmark_filters', selection)
+		return {
+			result: true,
+			tags: rows.map((t) => ({ _id: t.name, count: t.count })),
+			important: { count: counts.favorites },
+			notag: { count: counts.notag },
+			note: { count: counts.note },
+			reminder: { count: counts.reminder },
+			duplicate: { count: counts.duplicates },
+			types: counts.types.map((t) => ({ _id: t.type, count: t.count })),
+			created: counts.months.map((m) => ({ _id: m.month, count: m.count })),
+		}
 	},
 
 	// Merges into the Tag already called replace, if any
@@ -213,19 +220,9 @@ const routes = {
 // Raindrop's special collection ids
 const spaces = { [-1]: 'unsorted', 0: 'all', [-99]: 'trash' }
 
-// Raindrop's filters answered as spaces
-const filterSpaces = { '❤️': 'favorites', 'duplicate:true': 'duplicates' }
-
-// Raindrop collection id and query → { space, search } of list_bookmarks; the search's operators are parsed in SQL.
-// A filter's word picks the space and leaves the search.
-// shortcut: a filter's space ignores the collection id (Duplicates are offered in All only); filter by both once filters are built
+// Raindrop collection id and query → { space, search } of list_bookmarks; the search's operators and filters are parsed in SQL
 function toSpace(id, params) {
-	const words = (params.get('search') || '').split(' ')
-	const filter = words.find((w) => filterSpaces[w])
-	return {
-		space: filterSpaces[filter] || spaces[id] || String(id),
-		search: words.filter((w) => w != filter).join(' '),
-	}
+	return { space: spaces[id] || String(id), search: params.get('search') || '' }
 }
 
 // Bookmark row → Raindrop item
