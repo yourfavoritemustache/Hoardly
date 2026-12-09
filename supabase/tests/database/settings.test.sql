@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(24);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -12,7 +12,7 @@ set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"
 -- Settings
 select results_eq(
 	$$select view, sort, last_collection, collection_id, theme, buttons, spaces from api.get_settings()$$,
-	$$values ('list', 'newest', true, null::bigint, 'light', '{preview,edit,remove}'::text[], '{}'::jsonb)$$,
+	$$values ('list', 'newest', true, null::bigint, null::text, '{preview,edit,remove}'::text[], '{}'::jsonb)$$,
 	'get_settings makes the settings with their defaults'
 );
 select is((select count(*) from public.settings), 1::bigint, 'once');
@@ -52,6 +52,7 @@ select throws_ok($$select api.update_settings('{"sort": "random"}')$$, '23514', 
 select throws_ok($$select api.update_settings('{"theme": "sunset"}')$$, '23514', null, 'an unknown theme is refused');
 select throws_ok($$select api.update_settings('{"buttons": ["launch"]}')$$, '23514', null, 'an unknown button is refused');
 select throws_ok($$select api.update_settings('{"spaces": {"favorites": {}}}')$$, '23514', null, 'an unknown space is refused');
+select throws_ok($$select api.update_settings('{"spaces": {"trash": {"sort": "random"}}}')$$, '23514', null, 'a space refuses an unknown sort');
 
 select api.delete_collections(array(select id from c));
 select is((select collection_id from api.get_settings()), null, 'deleting the default Collection makes Unsorted the default');
@@ -100,7 +101,7 @@ select results_eq(
 
 -- Another owner
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000b"}';
-select results_eq($$select view, theme from api.get_settings()$$, $$values ('list', 'light')$$, 'another owner has their own settings');
+select results_eq($$select view, theme from api.get_settings()$$, $$values ('list', null::text)$$, 'another owner has their own settings');
 select throws_ok(
 	format('select api.update_settings(%L)', jsonb_build_object('collection_id', (select id from c))),
 	'23503', null, 'and cannot default to another owner''s Collection'

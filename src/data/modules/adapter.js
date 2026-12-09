@@ -177,7 +177,7 @@ const routes = {
 			await rpc('restore_bookmarks', { selection: { ids: [id] } })
 		let [row] = await rpc('update_bookmark', { id, patch: toRow(data) })
 		if (!row) throw new ApiError({ status: 404 })
-		// Dragged to index order of its space in manual order
+		// Dragged in manual order: order is its new index in the space
 		if ('order' in data) await rpc('reorder_bookmark', { id, at: data.order })
 		// Refresh (reparse): the app has emptied title, description and cover, so the page's details fill them again
 		if (data.pleaseParse) [row] = await rpc('refresh_bookmark', { id })
@@ -371,7 +371,8 @@ async function userWithSettings(auth, s) {
 			raindrops_sort: appSorts[s.sort],
 			add_default_collection: s.last_collection ? 0 : (s.collection_id ?? -1),
 			raindrops_buttons: s.buttons,
-			theme: s.theme == 'night' ? 'night' : 'day',
+			// No theme: the app follows the device
+			...(s.theme && { theme: s.theme == 'night' ? 'night' : 'day' }),
 		},
 	}
 }

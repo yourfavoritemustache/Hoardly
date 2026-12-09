@@ -18,7 +18,8 @@ export default function (state, action) {
 				blankSpace.sorts
 					.setIn(
 						['sort', 'enabled'],
-						parseInt(spaceId) != 0 && !space.getIn(['query', 'search'])?.length ? true : false,
+						// Manual order is kept per Collection, so All and Trash, which mix them, have none
+						![0, -99].includes(parseInt(spaceId)) && !space.getIn(['query', 'search'])?.length,
 					)
 					.setIn(['score', 'enabled'], space.getIn(['query', 'search'])?.length ? true : false),
 			)

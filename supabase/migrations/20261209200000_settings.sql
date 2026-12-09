@@ -10,13 +10,18 @@ create table public.settings (
 	-- Where new Bookmarks go: the Collection used last, else collection_id (null = Unsorted)
 	last_collection boolean not null default true,
 	collection_id bigint,
-	theme text not null default 'light' check (theme in ('light', 'night')),
+	-- null follows the device's light or dark mode
+	theme text check (theme in ('light', 'night')),
 	-- Buttons shown when hovering a Bookmark, in order
 	buttons text[] not null default '{preview,edit,remove}' check (
 		buttons <@ '{select,current_tab,new_tab,preview,web,copy,important,tags,edit,remove}'
 	),
 	-- {unsorted, all, trash}: each {view, sort, hide}, like collections.view_settings
-	spaces jsonb not null default '{}' check (jsonb_typeof(spaces) = 'object' and spaces - '{unsorted,all,trash}'::text[] = '{}')
+	spaces jsonb not null default '{}' check (
+		jsonb_typeof(spaces) = 'object' and spaces - '{unsorted,all,trash}'::text[] = '{}'
+		and not jsonb_path_exists(spaces, '$.*.view ? (!(@ == "list" || @ == "headlines" || @ == "grid" || @ == "moodboard"))')
+		and not jsonb_path_exists(spaces, '$.*.sort ? (!(@ == "newest" || @ == "oldest" || @ == "name" || @ == "domain" || @ == "manual"))')
+	)
 );
 select public.add_owner_rule('public.settings');
 alter table public.settings
@@ -24,11 +29,11 @@ alter table public.settings
 	add foreign key (collection_id, owner_id) references public.collections (id, owner_id) on delete set null (collection_id);
 create index on public.settings (collection_id);
 
--- The views were stored under the app's names
+-- Stored views take Hoardly's names
 update public.collections set view_settings = view_settings || jsonb_build_object(
 	'view', case view_settings ->> 'view' when 'simple' then 'headlines' when 'masonry' then 'moodboard' else view_settings ->> 'view' end
 ) where view_settings ? 'view';
--- Removes a view the app no longer offers, so the check below holds
+-- Drops any view outside the four, so the check below holds
 update public.collections set view_settings = view_settings - 'view'
 where view_settings ->> 'view' not in ('list', 'headlines', 'grid', 'moodboard');
 alter table public.collections add check (

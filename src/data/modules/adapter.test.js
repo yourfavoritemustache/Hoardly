@@ -77,7 +77,7 @@ const defaultSettings = {
 	sort: 'newest',
 	last_collection: true,
 	collection_id: null,
-	theme: 'light',
+	theme: null,
 	buttons: ['preview', 'edit', 'remove'],
 	spaces: {},
 }
@@ -120,7 +120,6 @@ describe('adapter sign-in', () => {
 					raindrops_sort: '-created',
 					add_default_collection: 0,
 					raindrops_buttons: ['preview', 'edit', 'remove'],
-					theme: 'day',
 				},
 			},
 		})
