@@ -119,7 +119,8 @@ const routes = {
 		const item = async (_id) => ({
 			_id,
 			count: (await rpc('list_bookmarks', { space: spaces[_id], per_page: 1 }))[0]?.count ?? 0,
-			...toViewSettings(settings.spaces[spaces[_id]], settings.view),
+			// Trash sorts by deletion unless given a sort of its own
+			...toViewSettings({ ...(_id == -99 && { sort: 'deleted' }), ...settings.spaces[spaces[_id]] }, settings.view),
 		})
 		return { result: true, items: [await item(0), await item(-1), await item(-99)] }
 	},
@@ -248,6 +249,7 @@ const sorts = {
 	title: 'name',
 	domain: 'domain',
 	sort: 'manual',
+	'-deleted': 'deleted',
 	score: 'relevance',
 }
 const invert = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k]))

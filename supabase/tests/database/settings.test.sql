@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(27);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -98,6 +98,13 @@ select results_eq(
 	$$values ('elder'), ('Apple'), ('banana'), ('cherry')$$,
 	'a new Bookmark comes first'
 );
+
+select api.delete_bookmarks(jsonb_build_object('ids', (select jsonb_agg(id) from public.bookmarks where title in ('Apple', 'cherry'))));
+-- One transaction, so the same deleted_at: cherry is moved to a minute later
+update public.bookmarks set deleted_at = deleted_at + interval '1 minute' where title = 'cherry';
+select results_eq($$select title from api.list_bookmarks('trash', sort => 'deleted')$$, $$values ('cherry'), ('Apple')$$, 'deleted: most recently deleted first');
+select lives_ok($$select api.update_settings('{"spaces": {"trash": {"sort": "deleted"}}}')$$, 'Trash can sort by deletion');
+select throws_ok($$select api.update_settings('{"spaces": {"all": {"sort": "deleted"}}}')$$, '23514', null, 'other spaces cannot');
 
 -- Another owner
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000b"}';

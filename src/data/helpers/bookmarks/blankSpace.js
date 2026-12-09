@@ -20,6 +20,7 @@ export const blankSpace = Immutable({
 		created: { enabled: true },
 		title: { enabled: true },
 		domain: { enabled: true },
+		'-deleted': { enabled: false },
 		sort: { enabled: true },
 	},
 	ids: emptyArray,

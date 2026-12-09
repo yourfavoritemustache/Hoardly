@@ -361,6 +361,7 @@
 	"defaultViewChanged": "Default view changed",
 	"defaultViewMode": "Default view mode",
 	"defaultSort": "Default sort",
+	"byDateDeleted": "By date deleted",
 	"defaultViewDescription": "New collections will now have a {0} view mode.\nDo you want to also apply this change to all existing collections?",
 	"remainUntouched": "Remain untouched",
 	"updateAll": "Update all",

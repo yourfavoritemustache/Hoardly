@@ -281,7 +281,7 @@ describe('adapter bookmarks', () => {
 	it('maps every sort', async () => {
 		const client = fakeClient({ data: [], error: null, status: 200 })
 		const call = adapter(client)
-		for (const sort of ['-created', 'created', 'title', 'domain', 'sort', 'score', 'unknown'])
+		for (const sort of ['-created', 'created', 'title', 'domain', 'sort', '-deleted', 'score', 'unknown'])
 			await call('GET', `raindrops/12?sort=${sort}`)
 		expect(client.calls.map(([, args]) => args.sort)).toEqual([
 			'newest',
@@ -289,6 +289,7 @@ describe('adapter bookmarks', () => {
 			'name',
 			'domain',
 			'manual',
+			'deleted',
 			'relevance',
 			'newest',
 		])
@@ -650,6 +651,15 @@ describe('adapter Groups', () => {
 })
 
 describe('adapter sidebar', () => {
+	it('sorts Trash by deletion unless it has a sort of its own', async () => {
+		const client = fakeRpc({
+			get_settings: [{ ...defaultSettings, spaces: { trash: { view: 'grid' } } }],
+			list_bookmarks: [],
+		})
+		const { items } = await adapter(client)('GET', 'user/stats')
+		expect(items.map((i) => i.raindropsSort)).toEqual([undefined, undefined, '-deleted'])
+	})
+
 	it('counts All, Unsorted and Trash, with their view settings', async () => {
 		const spaces = { trash: { view: 'grid', sort: 'oldest', hide: ['grid_tags'] } }
 		const client = fakeRpc({
