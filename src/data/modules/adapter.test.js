@@ -827,11 +827,27 @@ describe('adapter Tags', () => {
 		])
 	})
 
-	it('refuses bulk changes other than Tags', async () => {
-		const client = fakeClient({ data: 1, error: null, status: 200 })
-		await expect(adapter(client)('PUT', 'raindrops/0', { important: true, ids: [1] })).rejects.toMatchObject({
-			status: 501,
+	it('moves and favorites many Bookmarks', async () => {
+		const client = fakeClient({ data: 2, error: null, status: 200 })
+		const call = adapter(client)
+		expect(await call('PUT', 'raindrops/5?perpage=50&dangerAll=true', { collectionId: 7, ids: [1, 2] })).toEqual({
+			result: true,
+			modified: 2,
 		})
+		await call('PUT', `raindrops/-99?search=${encodeURIComponent('#a')}&dangerAll=true`, { collectionId: -1 })
+		await call('PUT', 'raindrops/0?dangerAll=true', { important: false })
+		expect(client.calls).toEqual([
+			['update_bookmarks', { selection: { ids: [1, 2] }, patch: { collection_id: 7 } }],
+			['update_bookmarks', { selection: { space: 'trash', search: '#a' }, patch: { collection_id: null } }],
+			['update_bookmarks', { selection: { space: 'all', search: '' }, patch: { favorite: false } }],
+		])
+	})
+
+	it('refuses other bulk changes', async () => {
+		const client = fakeClient({ data: 1, error: null, status: 200 })
+		const call = adapter(client)
+		for (const body of [{ media: [] }, { collectionId: -99 }, { important: true, pleaseParse: {} }, {}])
+			await expect(call('PUT', 'raindrops/0', { ...body, ids: [1] })).rejects.toMatchObject({ status: 501 })
 		expect(client.calls).toEqual([])
 	})
 

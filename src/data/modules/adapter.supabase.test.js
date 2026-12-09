@@ -202,6 +202,37 @@ describe.skipIf(!url || !key || !serviceKey)('Tags against local Supabase', () =
 	})
 })
 
+describe.skipIf(!url || !key || !serviceKey)('Bulk actions against local Supabase', () => {
+	it('moves, favorites and deletes the selected or all matching Bookmarks', async () => {
+		const email = `bulk-${Date.now()}@test.local`
+		const password = 'secret-password'
+		await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const call = adapter(createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } }))
+		await call('POST', 'auth/email/login', { email, password })
+
+		const { item: dest } = await call('POST', 'collection', { title: 'Dest' })
+		const { items } = await call('POST', 'raindrops', {
+			items: ['alpha-1', 'alpha-2', 'beta'].map((t) => ({ link: `https://unreachable.invalid/${t}`, title: t })),
+		})
+		const titles = async (path) => (await call('GET', path)).items.map((i) => i.title).sort()
+
+		await call('PUT', 'raindrops/-1?dangerAll=true', {
+			important: true,
+			ids: [items.find((i) => i.title == 'alpha-1')._id],
+		})
+		expect(await titles('raindrops/0?search=%E2%9D%A4%EF%B8%8F')).toEqual(['alpha-1'])
+		expect(await call('PUT', 'raindrops/-1?search=alpha&dangerAll=true', { collectionId: dest._id })).toEqual({
+			result: true,
+			modified: 2,
+		})
+		expect(await titles(`raindrops/${dest._id}`)).toEqual(['alpha-1', 'alpha-2'])
+		await call('DELETE', `raindrops/${dest._id}?search=2&dangerAll=true`)
+		expect(await titles('raindrops/-99')).toEqual(['alpha-2'])
+		await call('PUT', 'raindrops/-99?dangerAll=true', { collectionId: -1 })
+		expect(await titles('raindrops/-1')).toEqual(['alpha-2', 'beta'])
+	})
+})
+
 describe.skipIf(!url || !key || !serviceKey)('Search against local Supabase', () => {
 	it('finds Bookmarks by word and Tag, most relevant first', async () => {
 		const email = `search-${Date.now()}@test.local`

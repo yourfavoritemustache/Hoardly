@@ -211,14 +211,22 @@ const routes = {
 		return { result: true, modified }
 	},
 
-	// Bulk edit of the selected ids, or with none, every Bookmark in the space. Tags: a list adds them, [] clears them.
-	// shortcut: only Tags; bulk move, favorite and the rest fail with 501 until built
-	'PUT raindrops/:id': async ({ rpc }, { ids, tags, ...rest }, params, id) => {
-		if (!tags || Object.keys(rest).length) throw new ApiError({ status: 501 })
+	// Bulk edit of the selected ids, or with none, every Bookmark in the space: move (collectionId, out of Trash too),
+	// favorite (important) and Tags (a list adds them, [] clears them).
+	// shortcut: screenshot, reparse and a move to Trash fail with 501 until built
+	'PUT raindrops/:id': async ({ rpc }, { ids, tags, ...fields }, params, id) => {
+		const patch = toRow(fields)
+		const supported = Object.keys(fields).every((k) => k == 'important' || k == 'collectionId')
+		if (!supported || fields.collectionId == -99 || !(tags || Object.keys(patch).length))
+			throw new ApiError({ status: 501 })
 		const selection = ids ? { ids } : toSpace(id, params)
-		const modified = tags.length
-			? await rpc('add_tags', { selection, names: tags })
-			: await rpc('clear_tags', { selection })
+		let modified = 0
+		// Tags first: a move takes the Bookmarks out of a selected space
+		if (tags)
+			modified = tags.length
+				? await rpc('add_tags', { selection, names: tags })
+				: await rpc('clear_tags', { selection })
+		if (Object.keys(patch).length) modified = await rpc('update_bookmarks', { selection, patch })
 		return { result: true, modified }
 	},
 
