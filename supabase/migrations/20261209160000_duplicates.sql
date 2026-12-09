@@ -2,14 +2,15 @@
 -- original; the others are Duplicates. Bookmarks in Trash and files take no part.
 
 -- A URL normalized for matching: host lowercased without www., no fragment, no trailing /, no utm_* parameters,
--- http and https alike (the scheme is dropped). Other URLs only lose their fragment.
+-- http and https alike (the scheme is dropped). Other URLs only lose their fragment and surrounding spaces.
+-- Left executable by everyone: the url_key column computes it on every save.
 create function public.url_key(url text) returns text
 language plpgsql immutable as $$
 declare
 	m text[];
 	q text;
 begin
-	url := regexp_replace(url, '#.*$', '');
+	url := regexp_replace(btrim(url), '#.*$', '');
 	m := regexp_match(url, '^https?://(?:www\.)?([^/?]*)([^?]*)(?:\?(.*))?$', 'i');
 	if m is null then
 		return url;
@@ -58,7 +59,8 @@ create function public.url_exists(url text) returns boolean
 language sql stable as $$
 	select exists (
 		select from public.bookmarks b
-		where b.url_key = public.url_key(url_exists.url) and b.deleted_at is null and b.type <> 'file'
+		where b.owner_id = (select auth.uid()) and b.url_key = public.url_key(url_exists.url)
+			and b.deleted_at is null and b.type <> 'file'
 	)
 $$;
 revoke execute on function public.url_exists from public, anon;
@@ -70,7 +72,7 @@ language sql stable as $$
 	select u from unnest(urls) u where public.url_exists(u)
 $$;
 
--- Gains import_mode; dropped because its arguments change.
+-- Dropped first: create or replace cannot change a function's arguments.
 drop function api.save_bookmarks(jsonb);
 
 -- Saves one or many Bookmarks at once, without waiting for page details: title defaults to the URL and needs_details is set.
@@ -85,6 +87,7 @@ declare
 	bid bigint;
 	ids bigint[] := '{}';
 begin
+	import_mode := coalesce(import_mode, false);
 	for item in select value from jsonb_array_elements(items) loop
 		i := jsonb_populate_record(null::public.bookmarks, item);
 		continue when import_mode and coalesce(i.type, 'link') <> 'file' and public.url_exists(i.url);

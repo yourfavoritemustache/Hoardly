@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(19);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -15,6 +15,7 @@ select is(public.url_key('https://a.test/p/?id=1'), 'a.test/p?id=1', 'no trailin
 select is(public.url_key('https://a.test/p?utm_source=x&id=1&UTM_Medium=y'), 'a.test/p?id=1', 'no utm_* parameters');
 select is(public.url_key('https://a.test/p?utm_source=x'), 'a.test/p', 'no ? once every parameter is gone');
 select is(public.url_key('http://a.test/p'), public.url_key('https://a.test/p'), 'http = https');
+select is(public.url_key(' https://a.test/p '), 'a.test/p', 'no surrounding spaces');
 
 set local role authenticated;
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"}';
