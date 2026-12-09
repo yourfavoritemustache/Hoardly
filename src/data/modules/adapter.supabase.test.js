@@ -83,3 +83,40 @@ describe.skipIf(!url || !key || !serviceKey)('bookmarks against local Supabase',
 		await expect(call('GET', `raindrop/${item._id}`)).rejects.toMatchObject({ status: 404 })
 	})
 })
+
+describe.skipIf(!url || !key || !serviceKey)('Collections against local Supabase', () => {
+	it('creates, nests, groups and deletes Collections', async () => {
+		const email = `collections-${Date.now()}@test.local`
+		const password = 'secret-password'
+		await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const call = adapter(createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } }))
+		await call('POST', 'auth/email/login', { email, password })
+
+		const { item: work } = await call('POST', 'collection', { title: 'Work' })
+		const { item: docs } = await call('POST', 'collection', { title: 'Docs', parentId: work._id })
+		expect(docs).toMatchObject({ parentId: work._id, count: 0 })
+		await call('POST', 'raindrop', { link: 'https://unreachable.invalid/doc', collectionId: docs._id })
+
+		const { user } = await call('PUT', 'user', {
+			groups: [
+				{ title: 'Life', hidden: false, collections: [] },
+				{ title: 'Job', hidden: true, collections: [work._id] },
+			],
+		})
+		expect(user.groups).toEqual([
+			{ title: 'Life', hidden: false, sort: 0, collections: [] },
+			{ title: 'Job', hidden: true, sort: 1, collections: [work._id] },
+		])
+		expect((await call('GET', 'user')).user.groups).toEqual(user.groups)
+
+		const { items } = await call('GET', 'collections/all')
+		expect(items.map((c) => [c.title, c.count])).toEqual([
+			['Work', 0],
+			['Docs', 1],
+		])
+
+		await call('DELETE', `collection/${work._id}`)
+		expect((await call('GET', 'collections/all')).items).toEqual([])
+		expect(await call('GET', 'raindrops/-99')).toMatchObject({ count: 1, items: [{ collectionId: -99 }] })
+	})
+})

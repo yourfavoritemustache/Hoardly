@@ -7,7 +7,6 @@ import * as actions from '~data/actions/covers'
 import Modal, { Header, Content } from '~co/overlay/modal'
 import { Layout, Search } from '~co/common/form'
 import Items from './items'
-import Add from './add'
 import Reset from './reset'
 
 let lastSearch = ''
@@ -15,7 +14,6 @@ let lastSearch = ''
 class PickerIcon extends React.Component {
 	static defaultProps = {
 		onLink: undefined, //async
-		onFile: undefined, //async
 		onClose: undefined,
 	}
 
@@ -46,11 +44,6 @@ class PickerIcon extends React.Component {
 			await this.props.onLink(link)
 			this.props.onClose()
 		},
-
-		onFile: async (file) => {
-			await this.props.onFile(file)
-			this.props.onClose()
-		},
 	}
 
 	render() {
@@ -60,7 +53,6 @@ class PickerIcon extends React.Component {
 			<Modal onClose={this.props.onClose} stretch>
 				<Header title={t.s('changeIcon')} data-no-shadow>
 					<Reset {...this.handlers} />
-					<Add {...this.handlers} />
 				</Header>
 
 				<Layout>
