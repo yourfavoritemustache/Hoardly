@@ -138,5 +138,10 @@ describe.skipIf(!url || !key || !serviceKey)('Tags against local Supabase', () =
 		await call('PUT', 'tags/0', { tag: 'python', replace: 'WWW' })
 		await call('DELETE', `tag?tag=${encodeURIComponent('C++')}`)
 		expect(await tags()).toEqual(['Www'])
+
+		await call('PUT', 'raindrops/0?perpage=50&dangerAll=true', { tags: ['Go'], ids: [item._id] })
+		expect(await tags()).toEqual(['Go', 'Www'])
+		await call('PUT', 'raindrops/0?perpage=50&dangerAll=true', { tags: [] })
+		expect(await tags()).toEqual([])
 	})
 })

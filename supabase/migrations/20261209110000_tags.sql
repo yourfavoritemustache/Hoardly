@@ -21,19 +21,24 @@ alter table public.bookmark_tags
 	add foreign key (tag_id, owner_id) references public.tags (id, owner_id) on delete cascade;
 create index on public.bookmark_tags (tag_id);
 
--- A Tag no Bookmark carries any more is deleted, so it takes a new spelling if it comes back.
--- One carried only by Bookmarks in Trash stays, unlisted (see list_tags), for when they are restored.
+-- A Tag no Bookmark outside Trash carries is deleted, from the Bookmarks in Trash too, so it takes a new spelling
+-- if it comes back. Runs when a Tag is taken off a Bookmark and when a Bookmark goes to Trash.
+-- shortcut: checks all the owner's Tags each time; limit it to the Tags touched if tagging gets slow
 create function public.drop_unused_tags() returns trigger
 language plpgsql as $$
 begin
 	delete from public.tags t
-	where t.id in (select g.tag_id from gone g)
-		and not exists (select from public.bookmark_tags bt where bt.tag_id = t.id);
+	where not exists (
+		select from public.bookmark_tags bt join public.bookmarks b on b.id = bt.bookmark_id
+		where bt.tag_id = t.id and b.deleted_at is null
+	);
 	return null;
 end
 $$;
 create trigger drop_unused_tags after delete on public.bookmark_tags
-	referencing old table as gone for each statement execute function public.drop_unused_tags();
+	for each statement execute function public.drop_unused_tags();
+create trigger drop_unused_tags after update of deleted_at on public.bookmarks
+	for each statement execute function public.drop_unused_tags();
 
 -- A Bookmark's Tag names, by name ignoring case.
 create function public.tag_names(bookmark_id bigint) returns text[]
@@ -43,29 +48,36 @@ language sql stable as $$
 	where bt.bookmark_id = tag_names.bookmark_id
 $$;
 
--- Gives the Bookmark exactly the Tags named (a JSON array of strings), trimmed and matched ignoring case.
-create function public.set_tags(bid bigint, names jsonb) returns void
+-- The ids of the Tags named, trimmed and matched ignoring case; makes the missing ones in the spelling given.
+create function public.save_tags(names text[]) returns bigint[]
 language plpgsql as $$
 declare
 	wanted text[] := array(
-		select trim(n.value) from jsonb_array_elements_text(coalesce(names, '[]')) with ordinality n
-		where trim(n.value) <> '' order by n.ordinality
+		select trim(n.name) from unnest(names) with ordinality n (name, i) where trim(n.name) <> '' order by n.i
 	);
-	lowered text[] := array(select lower(w) from unnest(wanted) w);
 begin
 	insert into public.tags (name)
 	select w.name from unnest(wanted) with ordinality w (name, i) order by w.i
 	on conflict (owner_id, lower(name)) do nothing;
-
-	delete from public.bookmark_tags bt
-	where bt.bookmark_id = bid and bt.tag_id not in (select t.id from public.tags t where lower(t.name) = any(lowered));
-	insert into public.bookmark_tags (bookmark_id, tag_id)
-	select bid, t.id from public.tags t where lower(t.name) = any(lowered)
-	on conflict do nothing;
+	return array(select t.id from public.tags t where lower(t.name) in (select lower(w) from unnest(wanted) w));
 end
 $$;
-revoke execute on function public.drop_unused_tags, public.tag_names, public.set_tags from public, anon;
-grant execute on function public.tag_names, public.set_tags to authenticated;
+
+-- Gives the Bookmark exactly the Tags named (a JSON array of strings).
+-- Links come before unlinking, so drop_unused_tags never sees a Tag kept here without its Bookmark.
+create function public.set_tags(bid bigint, names jsonb) returns void
+language plpgsql as $$
+declare
+	ids bigint[] := public.save_tags(array(select jsonb_array_elements_text(coalesce(names, '[]'))));
+begin
+	insert into public.bookmark_tags (bookmark_id, tag_id)
+	select bid, i from unnest(ids) i
+	on conflict do nothing;
+	delete from public.bookmark_tags bt where bt.bookmark_id = bid and bt.tag_id <> all(ids);
+end
+$$;
+revoke execute on function public.drop_unused_tags, public.tag_names, public.save_tags, public.set_tags from public, anon;
+grant execute on function public.tag_names, public.save_tags, public.set_tags to authenticated;
 
 -- A Bookmark with its Tag names.
 create view public.bookmark_rows with (security_invoker = true) as
@@ -174,7 +186,6 @@ end
 $$;
 
 -- The Tags of the Bookmarks in a space (see space_bookmarks), with how many of them carry each.
--- Outside the 'trash' space, Bookmarks in Trash are not counted, so a Tag only they carry is not listed.
 -- sort: count (most used first) | name.
 create function api.list_tags(space text, sort text default 'count') returns table (name text, count bigint)
 language plpgsql stable as $$
@@ -214,6 +225,50 @@ begin
 	on conflict do nothing;
 	delete from public.tags t where t.id = src.id;
 	return dst.name;
+end
+$$;
+
+-- Adds the Tags named to the selected Bookmarks (see selected_bookmarks), keeping the Tags they have.
+-- Returns how many Bookmarks were tagged.
+create function api.add_tags(selection jsonb, names text[]) returns bigint
+language plpgsql as $$
+declare
+	ids bigint[] := public.save_tags(names);
+	tagged bigint;
+begin
+	with chosen as (
+		update public.bookmarks b set updated_at = now()
+		from public.selected_bookmarks(selection) s
+		where b.id = s.id
+		returning b.id
+	),
+	linked as (
+		insert into public.bookmark_tags (bookmark_id, tag_id)
+		select c.id, i from chosen c, unnest(ids) i
+		on conflict do nothing
+	)
+	select count(*) into tagged from chosen;
+	return tagged;
+end
+$$;
+
+-- Takes every Tag off the selected Bookmarks (see selected_bookmarks). Returns how many Bookmarks were cleared.
+create function api.clear_tags(selection jsonb) returns bigint
+language plpgsql as $$
+declare
+	cleared bigint;
+begin
+	with chosen as (
+		update public.bookmarks b set updated_at = now()
+		from public.selected_bookmarks(selection) s
+		where b.id = s.id
+		returning b.id
+	),
+	unlinked as (
+		delete from public.bookmark_tags bt using chosen c where bt.bookmark_id = c.id
+	)
+	select count(*) into cleared from chosen;
+	return cleared;
 end
 $$;
 

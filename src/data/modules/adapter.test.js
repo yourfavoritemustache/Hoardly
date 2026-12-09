@@ -580,6 +580,28 @@ describe('adapter Tags', () => {
 		expect(client.calls).toEqual([['rename_tag', { old: 'py', new: 'web' }]])
 	})
 
+	it('adds Tags to the selected Bookmarks, or all in the space; an empty list clears their Tags', async () => {
+		const client = fakeClient({ data: 2, error: null, status: 200 })
+		const call = adapter(client)
+		expect(await call('PUT', 'raindrops/5?perpage=50&dangerAll=true', { tags: ['Go'], ids: [1, 2] })).toEqual({
+			result: true,
+			modified: 2,
+		})
+		await call('PUT', 'raindrops/-1?perpage=50&dangerAll=true', { tags: [] })
+		expect(client.calls).toEqual([
+			['add_tags', { selection: { ids: [1, 2] }, names: ['Go'] }],
+			['clear_tags', { selection: { space: 'unsorted', search: '' } }],
+		])
+	})
+
+	it('refuses bulk changes other than Tags', async () => {
+		const client = fakeClient({ data: 1, error: null, status: 200 })
+		await expect(adapter(client)('PUT', 'raindrops/0', { important: true, ids: [1] })).rejects.toMatchObject({
+			status: 501,
+		})
+		expect(client.calls).toEqual([])
+	})
+
 	it('deletes a Tag', async () => {
 		const client = fakeClient({ data: 1, error: null, status: 200 })
 		expect(await adapter(client)('DELETE', 'tag?tag=C%2B%2B')).toEqual({ result: true })

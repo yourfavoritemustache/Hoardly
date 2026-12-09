@@ -163,6 +163,17 @@ const routes = {
 		return { result: true, modified }
 	},
 
+	// Bulk edit of the selected ids, or with none, every Bookmark in the space. Tags: a list adds them, [] clears them.
+	// shortcut: only Tags; bulk move, favorite and the rest fail with 501 until built
+	'PUT raindrops/:id': async ({ rpc }, { ids, tags, ...rest }, params, id) => {
+		if (!tags || Object.keys(rest).length) throw new ApiError({ status: 501 })
+		const selection = ids ? { ids } : toSpace(id, params)
+		const modified = tags.length
+			? await rpc('add_tags', { selection, names: tags })
+			: await rpc('clear_tags', { selection })
+		return { result: true, modified }
+	},
+
 	// shortcut: answers the Tags only, so the sidebar's other filters stay empty; add them when search is built
 	'GET filters/:id': async ({ rpc }, data, params, id) => {
 		const rows = await rpc('list_tags', {
