@@ -551,13 +551,35 @@ describe('adapter Collections', () => {
 	})
 
 	it('changes the view of every space at once', async () => {
-		const client = fakeRpc({ list_collections: [{ id: 3 }, { id: 4 }], update_collection: [], update_settings: [] })
+		const client = fakeRpc({ update_collections: 2, update_settings: [] })
 		expect(await adapter(client)('PUT', 'collections', { view: 'masonry' })).toEqual({ result: true })
 		const view_settings = { view: 'moodboard' }
-		expect(client.calls.slice(1)).toEqual([
-			['update_collection', { id: 3, patch: { view_settings } }],
-			['update_collection', { id: 4, patch: { view_settings } }],
+		expect(client.calls).toEqual([
+			['update_collections', { patch: { view_settings } }],
 			['update_settings', { patch: { spaces: { unsorted: view_settings, all: view_settings, trash: view_settings } } }],
+		])
+	})
+
+	it('expands or collapses every Collection, and sorts them all by name', async () => {
+		const client = fakeRpc({ update_collections: 2 })
+		const call = adapter(client)
+		expect(await call('PUT', 'collections', { expanded: false })).toEqual({ result: true })
+		await call('PUT', 'collections', { sort: 'title' })
+		expect(client.calls).toEqual([
+			['update_collections', { patch: { expanded: false } }],
+			['update_collections', { patch: { order_by: 'name' } }],
+		])
+		await expect(call('PUT', 'collections', { sort: 'count' })).rejects.toMatchObject({ status: 501 })
+	})
+
+	it('merges Collections and removes the empty ones', async () => {
+		const client = fakeRpc({ merge_collections: 2, remove_empty_collections: 5 })
+		const call = adapter(client)
+		expect(await call('PUT', 'collections/merge', { ids: [3, 4], to: 1 })).toEqual({ result: true, modified: 2 })
+		expect(await call('PUT', 'collections/clean')).toEqual({ result: true, count: 5 })
+		expect(client.calls).toEqual([
+			['merge_collections', { ids: [3, 4], to: 1 }],
+			['remove_empty_collections', undefined],
 		])
 	})
 
