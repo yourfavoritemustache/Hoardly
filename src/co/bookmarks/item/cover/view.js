@@ -1,42 +1,15 @@
 import s from './view.module.styl'
 import React from 'react'
-import getThumbUri from '~data/modules/format/thumb'
-import getScreenshotUri from '~data/modules/format/screenshot'
-import getFaviconUri from '~data/modules/format/favicon'
 import size from './size'
+import Icon from '~co/common/icon'
 import Preloader from '~co/common/preloader'
 
-//cache thumb/screenshot uri
-const thumbs = {}
-const getUri = (uri, mode = '', domain) => {
-	if (!thumbs[uri])
-		switch (mode) {
-			case 'screenshot':
-				thumbs[uri] = getScreenshotUri(uri)
-				break
-
-			case 'favicon':
-				thumbs[uri] = domain ? getFaviconUri(domain) : getThumbUri(uri)
-				break
-
-			default:
-				thumbs[uri] = getThumbUri(uri)
-				break
-		}
-	return thumbs[uri]
-}
-
-//pixel density
-const dpr = {
-	grid: (window.devicePixelRatio || 1) + 1,
-	masonry: (window.devicePixelRatio || 1) + 1,
-	default: window.devicePixelRatio || 1,
-}
-
-//main component
+// Covers and favicons are hotlinked from the page's site. With no cover, a grid shows a plain card and the other
+// views the favicon; with no favicon, a globe.
 export default class BookmarkItemCover extends React.PureComponent {
 	static defaultProps = {
 		cover: '',
+		favicon: '',
 		link: '', //required
 		view: 'list',
 		indicator: false,
@@ -51,61 +24,35 @@ export default class BookmarkItemCover extends React.PureComponent {
 	onImageLoadSuccess = () => this.setState({ loaded: true })
 
 	renderImage = () => {
-		const { cover, view, link, domain, coverSize, indicator, ...etc } = this.props
-		let { width, height, ar } = size(view, coverSize) //use height only for img element
-		let uri
+		const { cover, favicon, view, link, domain, coverSize, indicator, ...etc } = this.props
+		const { width, height, ar } = size(view, coverSize) //use height only for img element
+		const grid = view == 'grid' || view == 'masonry'
+		const hasCover = view != 'simple' && cover && cover != '<screenshot>'
+		const uri = hasCover ? cover : grid ? '' : favicon
 
-		switch (view) {
-			//simple always have a favicon
-			case 'simple':
-				if (link) uri = getUri(link, 'favicon', domain)
-				break
-
-			//in other view modes we show a thumbnail or screenshot
-			default:
-				if (cover && cover != '<screenshot>') uri = getUri(cover)
-				else if (link) uri = getUri(link, 'screenshot')
-				break
-		}
-
-		let mode
-		switch (view) {
-			case 'grid':
-				mode = 'fillmax'
-				break
-
-			default:
-				mode = 'crop'
-				break
-		}
+		if (!uri)
+			return grid ? null : (
+				<span className={s.globe} style={{ width, height }}>
+					<Icon name='globe' />
+				</span>
+			)
 
 		return (
-			<>
-				<source
-					srcSet={
-						uri &&
-						`${uri}?mode=${mode}&fill=solid&format=webp&width=${width || ''}&ar=${ar || ''}&dpr=${dpr[view] || dpr.default}`
-					}
-					type='image/webp'
-				/>
-
-				<img
-					tabIndex='-1'
-					className={s.image}
-					data-ar={ar}
-					width={width}
-					height={height}
-					alt=' '
-					{...etc}
-					src={
-						uri && `${uri}?mode=${mode}&fill=solid&width=${width || ''}&ar=${ar || ''}&dpr=${dpr[view] || dpr.default}`
-					}
-					//type='image/jpeg'
-					onLoadStart={indicator ? this.onImageLoadStart : undefined}
-					onLoad={indicator ? this.onImageLoadSuccess : undefined}
-					onError={indicator && uri ? this.onImageLoadSuccess : undefined}
-				/>
-			</>
+			<img
+				tabIndex='-1'
+				className={s.image + (hasCover ? '' : ' ' + s.favicon)}
+				data-ar={ar}
+				width={width}
+				height={height}
+				alt=' '
+				{...etc}
+				src={uri}
+				// Sites that block hotlinking usually let a request with no referrer through
+				referrerPolicy='no-referrer'
+				onLoadStart={indicator ? this.onImageLoadStart : undefined}
+				onLoad={indicator ? this.onImageLoadSuccess : undefined}
+				onError={indicator ? this.onImageLoadSuccess : undefined}
+			/>
 		)
 	}
 

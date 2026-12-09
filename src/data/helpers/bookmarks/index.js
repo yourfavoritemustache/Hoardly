@@ -69,6 +69,7 @@ export const normalizeBookmark = (item = {}, options) => {
 		excerpt: item.excerpt || '',
 		note: item.note || '',
 		cover: item.cover,
+		favicon: item.favicon || '',
 		domain: item.domain || '',
 		collectionId: parseInt(item.collectionId || (item.collection ? item.collection.$id : 0) || 0),
 		link: item.link || '',

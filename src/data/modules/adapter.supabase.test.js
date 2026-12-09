@@ -69,6 +69,16 @@ describe.skipIf(!url || !key || !serviceKey)('bookmarks against local Supabase',
 		expect(edited).toMatchObject({ title: 'Edited', important: true, link })
 		expect((await call('GET', 'raindrops/0?search=%E2%9D%A4%EF%B8%8F')).count).toBe(1)
 
+		// Refresh (reparse) empties the fields and waits for the page's details again
+		const { item: refreshed } = await call('PUT', `raindrop/${item._id}`, {
+			title: link,
+			excerpt: '',
+			cover: '',
+			media: [],
+			pleaseParse: { date: new Date() },
+		})
+		expect(refreshed).toMatchObject({ title: link, reparse: true, media: [] })
+
 		await call('DELETE', `raindrop/${item._id}`)
 		expect(await call('GET', 'raindrops/-99')).toMatchObject({
 			count: 1,
@@ -82,6 +92,26 @@ describe.skipIf(!url || !key || !serviceKey)('bookmarks against local Supabase',
 		expect((await call('GET', 'raindrops/-99')).count).toBe(0)
 		await expect(call('GET', `raindrop/${item._id}`)).rejects.toMatchObject({ status: 404 })
 	})
+})
+
+describe.skipIf(!url || !key || !serviceKey)('page details against local Supabase', () => {
+	// Real fetch and the every-minute job: needs the internet
+	it('fills a new Bookmark from its page within about a minute', async () => {
+		const email = `details-${Date.now()}@test.local`
+		const password = 'secret-password'
+		await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const call = adapter(createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } }))
+		await call('POST', 'auth/email/login', { email, password })
+
+		const { item } = await call('POST', 'raindrop', { link: 'https://example.com/' })
+		expect(item.reparse).toBe(true)
+		let filled = item
+		for (let i = 0; i < 25 && filled.reparse; i++) {
+			await new Promise((resolve) => setTimeout(resolve, 5000))
+			filled = (await call('GET', `raindrop/${item._id}`)).item
+		}
+		expect(filled).toMatchObject({ title: 'Example Domain', reparse: false })
+	}, 150000)
 })
 
 describe.skipIf(!url || !key || !serviceKey)('Collections against local Supabase', () => {

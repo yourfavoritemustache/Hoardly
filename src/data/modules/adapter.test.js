@@ -206,7 +206,8 @@ const row = {
 	url: 'https://example.com/a',
 	domain: 'example.com',
 	cover_url: 'https://example.com/c.png',
-	favicon_url: null,
+	favicon_url: 'https://example.com/f.ico',
+	images: ['https://example.com/c.png', 'https://example.com/i.png'],
 	note: '**n**',
 	favorite: true,
 	type: 'article',
@@ -227,7 +228,9 @@ const item = {
 	link: 'https://example.com/a',
 	domain: 'example.com',
 	cover: 'https://example.com/c.png',
-	media: [{ link: 'https://example.com/c.png' }],
+	favicon: 'https://example.com/f.ico',
+	media: [{ link: 'https://example.com/c.png' }, { link: 'https://example.com/i.png' }],
+	reparse: true,
 	note: '**n**',
 	important: true,
 	type: 'article',
@@ -293,6 +296,32 @@ describe('adapter bookmarks', () => {
 
 		const missing = fakeClient({ data: [], error: null, status: 200 })
 		await expect(adapter(missing)('GET', 'raindrop/8')).rejects.toMatchObject({ status: 404 })
+	})
+
+	it('offers a cover set by URL among the page images', async () => {
+		const client = fakeClient({
+			data: [{ ...row, cover_url: 'https://x.test/mine.png', images: null }],
+			error: null,
+			status: 200,
+		})
+		const { item } = await adapter(client)('GET', 'raindrop/7')
+		expect(item.media).toEqual([{ link: 'https://x.test/mine.png' }])
+	})
+
+	it('fetches page details again when the app asks to reparse', async () => {
+		const client = fakeClient({ data: [row], error: null, status: 200 })
+		const answer = await adapter(client)('PUT', 'raindrop/7', {
+			title: 'https://example.com/a',
+			excerpt: '',
+			cover: '',
+			media: [],
+			pleaseParse: { date: new Date() },
+		})
+		expect(answer).toEqual({ result: true, item })
+		expect(client.calls).toEqual([
+			['update_bookmark', { id: 7, patch: { title: 'https://example.com/a', description: '', cover_url: null } }],
+			['refresh_bookmark', { id: 7 }],
+		])
 	})
 
 	it('updates only the fields the edit panel changed', async () => {
