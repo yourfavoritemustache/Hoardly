@@ -827,6 +827,14 @@ describe('adapter Tags', () => {
 		])
 	})
 
+	it('deletes a Tag', async () => {
+		const client = fakeClient({ data: 1, error: null, status: 200 })
+		expect(await adapter(client)('DELETE', 'tag?tag=C%2B%2B')).toEqual({ result: true })
+		expect(client.calls).toEqual([['delete_tags', { names: ['C++'] }]])
+	})
+})
+
+describe('adapter bulk actions', () => {
 	it('moves and favorites many Bookmarks', async () => {
 		const client = fakeClient({ data: 2, error: null, status: 200 })
 		const call = adapter(client)
@@ -849,11 +857,5 @@ describe('adapter Tags', () => {
 		for (const body of [{ media: [] }, { collectionId: -99 }, { important: true, pleaseParse: {} }, {}])
 			await expect(call('PUT', 'raindrops/0', { ...body, ids: [1] })).rejects.toMatchObject({ status: 501 })
 		expect(client.calls).toEqual([])
-	})
-
-	it('deletes a Tag', async () => {
-		const client = fakeClient({ data: 1, error: null, status: 200 })
-		expect(await adapter(client)('DELETE', 'tag?tag=C%2B%2B')).toEqual({ result: true })
-		expect(client.calls).toEqual([['delete_tags', { names: ['C++'] }]])
 	})
 })

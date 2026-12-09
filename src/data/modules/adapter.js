@@ -213,7 +213,8 @@ const routes = {
 
 	// Bulk edit of the selected ids, or with none, every Bookmark in the space: move (collectionId, out of Trash too),
 	// favorite (important) and Tags (a list adds them, [] clears them).
-	// shortcut: screenshot, reparse and a move to Trash fail with 501 until built
+	// modified is the selection's size (the last call's, when Tags and a patch come together).
+	// shortcut: screenshot, reparse and a move to Trash (bulk delete covers it) fail with 501; build them if the owner uses them
 	'PUT raindrops/:id': async ({ rpc }, { ids, tags, ...fields }, params, id) => {
 		const patch = toRow(fields)
 		const supported = Object.keys(fields).every((k) => k == 'important' || k == 'collectionId')

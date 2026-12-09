@@ -1,8 +1,8 @@
--- Bulk actions: move and favorite many Bookmarks at once. Bulk Tags (add_tags, clear_tags) and delete
--- (delete_bookmarks) already take a selection.
+-- Bulk actions: move and favorite many Bookmarks at once.
 
 -- Sets collection_id and favorite, where patch names them, on the selected Bookmarks (see selected_bookmarks).
--- A move (collection_id; null is Unsorted) also takes Bookmarks out of Trash. Returns how many changed.
+-- A move (collection_id; null is Unsorted) also takes Bookmarks out of Trash; favorite null changes nothing.
+-- Returns how many were selected.
 create function api.update_bookmarks(selection jsonb, patch jsonb) returns bigint
 language plpgsql as $$
 declare
