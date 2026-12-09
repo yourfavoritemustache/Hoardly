@@ -269,6 +269,17 @@ describe('adapter bookmarks', () => {
 		])
 	})
 
+	it('passes the search through, sorted by relevance (score), and keeps a filter beside words', async () => {
+		const client = fakeClient({ data: [], error: null, status: 200 })
+		const call = adapter(client)
+		await call('GET', `raindrops/12?sort=score&search=${encodeURIComponent('"a b" -#c match:OR')}`)
+		await call('GET', `raindrops/0?sort=-created&search=${encodeURIComponent('python ❤️ #web')}`)
+		expect(client.calls.map(([, args]) => [args.space, args.search, args.sort])).toEqual([
+			['12', '"a b" -#c match:OR', 'relevance'],
+			['favorites', 'python #web', 'newest'],
+		])
+	})
+
 	it('saves one Bookmark by URL', async () => {
 		const client = fakeClient({ data: [row], error: null, status: 200 })
 		const saved = await adapter(client)('POST', 'raindrop', {
@@ -624,10 +635,10 @@ describe('adapter Tags', () => {
 			result: true,
 			tags: [{ _id: 'Python', count: 2 }],
 		})
-		await call('GET', 'filters/12?perpage=50&tagsSort=_id')
+		await call('GET', `filters/12?perpage=50&tagsSort=_id&search=${encodeURIComponent('#py')}`)
 		expect(client.calls).toEqual([
-			['list_tags', { space: 'unsorted', sort: 'count' }],
-			['list_tags', { space: '12', sort: 'name' }],
+			['list_tags', { space: 'unsorted', search: '', sort: 'count' }],
+			['list_tags', { space: '12', search: '#py', sort: 'name' }],
 		])
 	})
 
