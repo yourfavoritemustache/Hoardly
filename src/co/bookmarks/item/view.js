@@ -15,7 +15,8 @@ import { PreloadPreviewLink } from '~routes/my/item/tab/preview'
 
 export default function BookmarkItemView(props) {
 	const { innerRef, isDragging } = props
-	const { _id, link, title, excerpt, highlight, cover, domain, tags, note, reminder, view, access, spaceId } = props
+	const { _id, link, title, excerpt, highlight, cover, favicon, domain, tags, note, reminder, view, access, spaceId } =
+		props
 	const { active, selected, selectModeEnabled, selectDisabled, important, broken, coverSize } = props
 	const { onClick, onDoubleClick, onSelectClick, onContextMenu, onKeyUp } = props
 
@@ -38,7 +39,7 @@ export default function BookmarkItemView(props) {
 					data-id={_id}
 					{...drag}
 				>
-					<Cover cover={cover} domain={domain} link={link} view={view} coverSize={coverSize} />
+					<Cover cover={cover} favicon={favicon} domain={domain} link={link} view={view} coverSize={coverSize} />
 
 					<div className={s.about}>
 						{/* Text */}

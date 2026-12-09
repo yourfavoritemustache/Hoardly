@@ -148,8 +148,10 @@ const routes = {
 	'PUT raindrop/:id': async ({ rpc }, data, params, id) => {
 		if (data.removed === false || ('collectionId' in data && data.collectionId != -99))
 			await rpc('restore_bookmarks', { selection: { ids: [id] } })
-		const [row] = await rpc('update_bookmark', { id, patch: toRow(data) })
+		let [row] = await rpc('update_bookmark', { id, patch: toRow(data) })
 		if (!row) throw new ApiError({ status: 404 })
+		// Refresh (reparse): the app has emptied title, description and cover, so the page's fill them again
+		if (data.pleaseParse) [row] = await rpc('refresh_bookmark', { id })
 		return { result: true, item: toItem(row) }
 	},
 
@@ -220,7 +222,11 @@ function toItem(row) {
 		link: row.url,
 		domain: row.domain,
 		cover: row.cover_url || '',
-		media: row.cover_url ? [{ link: row.cover_url }] : [],
+		favicon: row.favicon_url || '',
+		// The cover picker's choices: the page's images, and a cover set by URL
+		media: [...new Set([row.cover_url, ...(row.images || [])])].filter(Boolean).map((link) => ({ link })),
+		// Page details still to come
+		reparse: row.needs_details,
 		note: row.note,
 		important: row.favorite,
 		type: row.type,

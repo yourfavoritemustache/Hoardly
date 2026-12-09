@@ -69,6 +69,16 @@ describe.skipIf(!url || !key || !serviceKey)('bookmarks against local Supabase',
 		expect(edited).toMatchObject({ title: 'Edited', important: true, link })
 		expect((await call('GET', 'raindrops/0?search=%E2%9D%A4%EF%B8%8F')).count).toBe(1)
 
+		// Refresh (reparse) empties the fields and waits for the page's details again
+		const { item: refreshed } = await call('PUT', `raindrop/${item._id}`, {
+			title: link,
+			excerpt: '',
+			cover: '',
+			media: [],
+			pleaseParse: { date: new Date() },
+		})
+		expect(refreshed).toMatchObject({ title: link, reparse: true, media: [] })
+
 		await call('DELETE', `raindrop/${item._id}`)
 		expect(await call('GET', 'raindrops/-99')).toMatchObject({
 			count: 1,
