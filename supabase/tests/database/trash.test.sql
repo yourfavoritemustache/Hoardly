@@ -9,11 +9,12 @@ insert into auth.users (id, email) values
 set local role authenticated;
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"}';
 
-select api.save_bookmarks('[
-	{"url": "https://a.test/1", "title": "In5", "collection_id": 5},
-	{"url": "https://a.test/2", "title": "Loose"},
-	{"url": "https://a.test/3", "title": "Kept"}
-]');
+create temp table five as select id from api.save_collection('{"name": "Five"}');
+select api.save_bookmarks(jsonb_build_array(
+	jsonb_build_object('url', 'https://a.test/1', 'title', 'In5', 'collection_id', (select id from five)),
+	jsonb_build_object('url', 'https://a.test/2', 'title', 'Loose'),
+	jsonb_build_object('url', 'https://a.test/3', 'title', 'Kept')
+));
 create temp table ids as select title, id from public.bookmarks;
 
 -- Delete moves to Trash
@@ -24,16 +25,16 @@ select is(
 );
 select results_eq($$select title from api.list_bookmarks('trash')$$, $$values ('Loose'), ('In5')$$, 'Trash lists deleted Bookmarks');
 select results_eq($$select title from api.list_bookmarks('all')$$, $$values ('Kept')$$, 'All leaves Trash out');
-select is_empty($$select * from api.list_bookmarks('5')$$, 'a Collection leaves its deleted Bookmarks out');
+select is_empty($$select * from api.list_bookmarks((select id from five)::text)$$,'a Collection leaves its deleted Bookmarks out');
 select is_empty($$select * from api.list_bookmarks('unsorted') where title = 'Loose'$$, 'Unsorted leaves Trash out');
 
 -- Restore
 select results_eq(
 	$$select title, collection_id, deleted_at from api.restore_bookmarks(jsonb_build_object('ids', (select jsonb_agg(id) from ids where title = 'In5')))$$,
-	$$values ('In5', 5::bigint, null::timestamptz)$$,
+	$$select 'In5', id, null::timestamptz from five$$,
 	'restore returns a Bookmark to its Collection'
 );
-select results_eq($$select title from api.list_bookmarks('5')$$, $$values ('In5')$$, 'the restored Bookmark is listed in its Collection');
+select results_eq($$select title from api.list_bookmarks((select id from five)::text)$$,$$values ('In5')$$, 'the restored Bookmark is listed in its Collection');
 select api.restore_bookmarks('{"space": "trash"}');
 select results_eq(
 	$$select title from api.list_bookmarks('unsorted') where title = 'Loose'$$,

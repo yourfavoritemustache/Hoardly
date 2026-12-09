@@ -1,14 +1,15 @@
 import ApiError from './error'
+import { iconUrl, iconOf } from './icons'
 
 // Raindrop endpoints answered by Hoardly's `api` functions and Supabase Auth. Each handler returns Raindrop's JSON shape.
 const routes = {
 	'GET ping': async ({ rpc }) => ({ result: true, item: await rpc('ping') }),
 
 	// Signed in only when the session has reached the user's highest level (aal2 once TOTP is on)
-	'GET user': async ({ auth }) => {
+	'GET user': async ({ rpc, auth }) => {
 		const { currentLevel, nextLevel } = await check(auth.mfa.getAuthenticatorAssuranceLevel())
 		if (!currentLevel || (nextLevel == 'aal2' && currentLevel != 'aal2')) throw new ApiError({ status: 401 })
-		return { result: true, user: await currentUser(auth) }
+		return { result: true, user: { ...(await currentUser(auth)), groups: await getGroups(rpc) } }
 	},
 
 	// { tfa } is the TOTP factor to verify at POST auth/tfa
@@ -53,8 +54,42 @@ const routes = {
 		return { result: true, user: await currentUser(auth) }
 	},
 
-	// shortcut: no Collections yet, only the built-in spaces; answer from list_collections once Collections exist
-	'GET collections/all': async () => ({ result: true, items: [] }),
+	'GET collections/all': async ({ rpc }) => ({
+		result: true,
+		items: (await rpc('list_collections')).map(toCollection),
+	}),
+
+	'GET collection/:id': async ({ rpc }, data, params, id) => {
+		const row = (await rpc('list_collections')).find((r) => r.id == id)
+		if (!row) throw new ApiError({ status: 404 })
+		return { result: true, item: toCollection(row) }
+	},
+
+	'POST collection': async ({ rpc }, data) => {
+		const [row] = await rpc('save_collection', { item: toCollectionRow(data) })
+		return { result: true, item: toCollection(row) }
+	},
+
+	'PUT collection/:id': async ({ rpc }, data, params, id) => {
+		const [row] = await rpc('update_collection', { id, patch: toCollectionRow(data) })
+		if (!row) throw new ApiError({ status: 404 })
+		return { result: true, item: toCollection(row) }
+	},
+
+	// Also deletes nested Collections and sends their Bookmarks to Trash
+	'DELETE collections': async ({ rpc }, { ids }) => ({
+		result: true,
+		modified: await rpc('delete_collections', { ids }),
+	}),
+
+	// The whole list of Groups; Raindrop keeps them on the user
+	'PUT user': async ({ rpc }, { groups }) => {
+		if (!groups) throw new ApiError({ status: 404 })
+		await rpc('set_groups', {
+			groups: groups.map(({ title, hidden, collections }) => ({ name: title, collapsed: hidden, collections })),
+		})
+		return { result: true, user: { groups: await getGroups(rpc) } }
+	},
 
 	// Bookmark counts for the sidebar's All, Unsorted and Trash (hidden while empty)
 	'GET user/stats': async ({ rpc }) => {
@@ -69,10 +104,10 @@ const routes = {
 		}
 	},
 
-	// shortcut: only Trash can be emptied, as there are no Collections yet; delete Collections here once they exist
+	// -99 empties Trash
 	'DELETE collection/:id': async ({ rpc }, data, params, id) => {
-		if (id != -99) throw new ApiError({ status: 404 })
-		await rpc('empty_trash')
+		if (id == -99) await rpc('empty_trash')
+		else await rpc('delete_collections', { ids: [id] })
 		return { result: true }
 	},
 
@@ -179,6 +214,42 @@ function toRow(item) {
 		row.collection_id = item.collectionId > 0 ? item.collectionId : null
 	if ('reminder' in item) row.remind_at = item.reminder?.date || null
 	return row
+}
+
+// Collection row → Raindrop collection
+function toCollection(row) {
+	return {
+		_id: row.id,
+		title: row.name,
+		count: row.count,
+		expanded: row.expanded,
+		view: row.view_settings.view,
+		sort: row.position,
+		parentId: row.parent_id,
+		cover: row.icon ? [iconUrl(row.icon)] : [],
+		created: row.created_at,
+		author: true,
+		access: { level: 4, draggable: true },
+	}
+}
+
+// Raindrop collection (or the changed part of one) → Collection columns.
+// parentId 'root' (or none) is the top level; order is the index among siblings.
+function toCollectionRow(item) {
+	const row = {}
+	if ('title' in item) row.name = item.title
+	if ('parentId' in item) row.parent_id = Number(item.parentId) || null
+	if ('order' in item) row.position = item.order
+	if ('expanded' in item) row.expanded = item.expanded
+	if ('view' in item) row.view_settings = { view: item.view }
+	if ('cover' in item) row.icon = iconOf(item.cover?.[0]) || null
+	return row
+}
+
+// The Groups in Raindrop's shape; Raindrop's hidden is a collapsed Group
+async function getGroups(rpc) {
+	const [{ groups }] = await rpc('get_settings')
+	return groups.map((g) => ({ title: g.name, hidden: g.collapsed, sort: g.position, collections: g.collections }))
 }
 
 async function currentUser(auth) {

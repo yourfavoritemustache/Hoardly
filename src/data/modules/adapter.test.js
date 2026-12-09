@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import adapter from './adapter'
 import ApiError from './error'
+import { iconUrl } from './icons'
 
 function fakeClient(response) {
 	const calls = []
@@ -91,7 +92,8 @@ describe('adapter sign-in', () => {
 			aal: { currentLevel: 'aal2', nextLevel: 'aal2' },
 			getUser: { user: { ...owner, factors: [totp] } },
 		})
-		expect(await adapter({ auth })('GET', 'user')).toEqual({
+		const { rpc } = fakeClient({ data: [{ groups: [] }], error: null, status: 200 })
+		expect(await adapter({ auth, rpc })('GET', 'user')).toEqual({
 			result: true,
 			user: {
 				_id: 'u1',
@@ -102,6 +104,7 @@ describe('adapter sign-in', () => {
 				registered: '2026-12-01T00:00:00Z',
 				lastUpdate: '2026-12-02T00:00:00Z f1',
 				tfa: { enabled: true },
+				groups: [],
 			},
 		})
 	})
@@ -332,11 +335,149 @@ describe('adapter bookmarks', () => {
 	})
 })
 
-describe('adapter sidebar', () => {
-	it('has no Collections yet', async () => {
-		expect(await adapter(fakeClient({}))('GET', 'collections/all')).toEqual({ result: true, items: [] })
+const collectionRow = {
+	id: 3,
+	name: 'Work',
+	parent_id: 1,
+	group_id: null,
+	position: 2,
+	icon: '📚',
+	expanded: true,
+	view_settings: { view: 'grid' },
+	created_at: '2026-12-09T10:00:00+00:00',
+	count: 4,
+}
+
+const collection = {
+	_id: 3,
+	title: 'Work',
+	count: 4,
+	expanded: true,
+	view: 'grid',
+	sort: 2,
+	parentId: 1,
+	cover: [iconUrl('📚')],
+	created: '2026-12-09T10:00:00+00:00',
+	author: true,
+	access: { level: 4, draggable: true },
+}
+
+// Answers each api function from `answers`
+function fakeRpc(answers) {
+	const calls = []
+	return {
+		calls,
+		async rpc(fn, args) {
+			calls.push([fn, args])
+			return { data: answers[fn], error: null, status: 200 }
+		},
+	}
+}
+
+describe('adapter Collections', () => {
+	it('lists Collections in Raindrop shape', async () => {
+		const client = fakeRpc({
+			list_collections: [collectionRow, { ...collectionRow, id: 1, parent_id: null, icon: null, view_settings: {} }],
+		})
+		const { items } = await adapter(client)('GET', 'collections/all')
+		expect(items[0]).toEqual(collection)
+		expect(items[1]).toMatchObject({ _id: 1, parentId: null, cover: [], view: undefined })
 	})
 
+	it('gets one Collection, or 404', async () => {
+		const client = fakeRpc({ list_collections: [collectionRow] })
+		expect(await adapter(client)('GET', 'collection/3')).toEqual({ result: true, item: collection })
+		await expect(adapter(client)('GET', 'collection/9')).rejects.toMatchObject({ status: 404 })
+	})
+
+	it('creates a Collection, nested or at the top level', async () => {
+		const client = fakeRpc({ save_collection: [collectionRow] })
+		const call = adapter(client)
+		expect(await call('POST', 'collection', { title: 'Work', parentId: 1, sort: -1, order: -1 })).toEqual({
+			result: true,
+			item: collection,
+		})
+		await call('POST', 'collection', { title: 'Top', parentId: undefined })
+		expect(client.calls.map(([fn, args]) => [fn, args.item])).toEqual([
+			['save_collection', { name: 'Work', parent_id: 1, position: -1 }],
+			['save_collection', { name: 'Top', parent_id: null }],
+		])
+	})
+
+	it('renames, nests, un-nests, reorders, expands and changes icon and view', async () => {
+		const client = fakeRpc({ update_collection: [collectionRow] })
+		const call = adapter(client)
+		expect(await call('PUT', 'collection/3', { title: 'Work' })).toEqual({ result: true, item: collection })
+		await call('PUT', 'collection/3', { parentId: 1, order: 0 })
+		await call('PUT', 'collection/3', { parentId: 'root' })
+		await call('PUT', 'collection/3', { expanded: false, view: 'list' })
+		await call('PUT', 'collection/3', { cover: [iconUrl('🏠')] })
+		await call('PUT', 'collection/3', { cover: [''] })
+		expect(client.calls.map(([, args]) => args.patch)).toEqual([
+			{ name: 'Work' },
+			{ parent_id: 1, position: 0 },
+			{ parent_id: null },
+			{ expanded: false, view_settings: { view: 'list' } },
+			{ icon: '🏠' },
+			{ icon: null },
+		])
+	})
+
+	it('deletes one or many Collections; -99 empties Trash', async () => {
+		const client = fakeRpc({ delete_collections: 2, empty_trash: 0 })
+		const call = adapter(client)
+		expect(await call('DELETE', 'collection/3')).toEqual({ result: true })
+		expect(await call('DELETE', 'collections', { ids: [3, 4] })).toEqual({ result: true, modified: 2 })
+		await call('DELETE', 'collection/-99')
+		expect(client.calls).toEqual([
+			['delete_collections', { ids: [3] }],
+			['delete_collections', { ids: [3, 4] }],
+			['empty_trash', undefined],
+		])
+	})
+})
+
+describe('adapter Groups', () => {
+	const settings = [
+		{
+			groups: [
+				{ id: 8, name: 'Life', position: 0, collapsed: true, hidden: false, collections: [3, 1] },
+				{ id: 9, name: 'Job', position: 1, collapsed: false, hidden: false, collections: [] },
+			],
+		},
+	]
+	const groups = [
+		{ title: 'Life', hidden: true, sort: 0, collections: [3, 1] },
+		{ title: 'Job', hidden: false, sort: 1, collections: [] },
+	]
+
+	it('saves the whole list of Groups and answers with the saved one', async () => {
+		const client = fakeRpc({ set_groups: [], get_settings: settings })
+		const sent = groups.map((g, i) => ({ ...g, _id: `g${i + 1}` }))
+		expect(await adapter(client)('PUT', 'user', { groups: sent })).toEqual({ result: true, user: { groups } })
+		expect(client.calls).toEqual([
+			[
+				'set_groups',
+				{
+					groups: [
+						{ name: 'Life', collapsed: true, collections: [3, 1] },
+						{ name: 'Job', collapsed: false, collections: [] },
+					],
+				},
+			],
+			['get_settings', undefined],
+		])
+	})
+
+	it('answers GET user with the Groups', async () => {
+		const { auth } = fakeAuth({ aal: { currentLevel: 'aal1', nextLevel: 'aal1' }, getUser: { user: owner } })
+		const { rpc } = fakeRpc({ get_settings: settings })
+		const { user } = await adapter({ auth, rpc })('GET', 'user')
+		expect(user.groups).toEqual(groups)
+	})
+})
+
+describe('adapter sidebar', () => {
 	it('counts All, Unsorted and Trash', async () => {
 		const client = fakeClient({ data: [{ ...row, count: 3 }], error: null, status: 200 })
 		expect(await adapter(client)('GET', 'user/stats')).toEqual({
@@ -391,7 +532,6 @@ describe('adapter Trash', () => {
 		const client = fakeClient({ data: 3, error: null, status: 200 })
 		expect(await adapter(client)('DELETE', 'collection/-99')).toEqual({ result: true })
 		expect(client.calls).toEqual([['empty_trash', undefined]])
-		await expect(adapter(client)('DELETE', 'collection/5')).rejects.toMatchObject({ status: 404 })
 	})
 
 	it('restores a Bookmark to its Collection', async () => {
