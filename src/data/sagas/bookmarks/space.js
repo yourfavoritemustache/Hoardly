@@ -17,6 +17,7 @@ import {
 	SPACE_VIEW_CONFIG,
 } from '../../constants/bookmarks'
 import { USER_UPDATE_REQ } from '../../constants/user'
+import { COLLECTION_CHANGE_VIEW } from '../../constants/collections'
 
 //Requests
 export default function* () {
@@ -73,19 +74,21 @@ function* loadSpace({ spaceId, query, ignore = false }) {
 	}
 }
 
+// Each space hides its own card fields, per view
 function* viewToggle({ spaceId, field }) {
-	const { config, collections } = yield select()
+	const { collections } = yield select()
 	const collection = collections.items[parseInt(spaceId)]
 
 	if (!collection) return
 
-	let raindrops_hide = [...config.raindrops_hide]
-	let view_field = `${collection.view}_${field}`
+	const view_field = `${collection.view}_${field}`
+	const hide = collection.raindropsHide || []
 
-	if (raindrops_hide.includes(view_field)) raindrops_hide = _.without(raindrops_hide, view_field)
-	else raindrops_hide.push(view_field)
-
-	yield viewConfig({ spaceId, raindrops_hide })
+	yield put({
+		type: COLLECTION_CHANGE_VIEW,
+		_id: collection._id,
+		raindropsHide: hide.includes(view_field) ? _.without(hide, view_field) : [...hide, view_field],
+	})
 }
 
 function* viewConfig({ spaceId, ...config }) {

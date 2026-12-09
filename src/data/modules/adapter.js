@@ -10,7 +10,7 @@ const routes = {
 	'GET user': async ({ rpc, auth }) => {
 		const { currentLevel, nextLevel } = await check(auth.mfa.getAuthenticatorAssuranceLevel())
 		if (!currentLevel || (nextLevel == 'aal2' && currentLevel != 'aal2')) throw new ApiError({ status: 401 })
-		return { result: true, user: { ...(await currentUser(auth)), groups: await getGroups(rpc) } }
+		return { result: true, user: await userWithSettings(auth, (await rpc('get_settings'))[0]) }
 	},
 
 	// { tfa } is the TOTP factor to verify at POST auth/tfa
@@ -71,10 +71,27 @@ const routes = {
 		return { result: true, item: toCollection(row) }
 	},
 
+	// All, Unsorted and Trash keep only their view settings
 	'PUT collection/:id': async ({ rpc }, data, params, id) => {
+		if (spaces[id]) {
+			await rpc('update_settings', { patch: { spaces: { [spaces[id]]: toCollectionRow(data).view_settings || {} } } })
+			return { result: true }
+		}
 		const [row] = await rpc('update_collection', { id, patch: toCollectionRow(data) })
 		if (!row) throw new ApiError({ status: 404 })
 		return { result: true, item: toCollection(row) }
+	},
+
+	// One view for every Collection, All, Unsorted and Trash
+	'PUT collections': async ({ rpc }, { view }) => {
+		if (!view) throw new ApiError({ status: 501 })
+		const patch = { view_settings: { view: views[view] } }
+		// shortcut: one request per Collection; add an api function if libraries grow to hundreds of Collections
+		const ids = (await rpc('list_collections')).map((r) => r.id)
+		await Promise.all(ids.map((id) => rpc('update_collection', { id, patch })))
+		const all = Object.fromEntries(Object.values(spaces).map((s) => [s, patch.view_settings]))
+		await rpc('update_settings', { patch: { spaces: all } })
+		return { result: true }
 	},
 
 	// Also deletes nested Collections and sends their Bookmarks to Trash
@@ -83,26 +100,29 @@ const routes = {
 		modified: await rpc('delete_collections', { ids }),
 	}),
 
-	// The whole list of Groups; Raindrop keeps them on the user
-	'PUT user': async ({ rpc }, { groups }) => {
-		if (!groups) throw new ApiError({ status: 404 })
-		await rpc('set_groups', {
-			groups: groups.map(({ title, hidden, collections }) => ({ name: title, collapsed: hidden, collections })),
-		})
-		return { result: true, user: { groups: await getGroups(rpc) } }
+	// The whole list of Groups (Raindrop keeps them on the user), and the settings in config. Config keys Hoardly does
+	// not store stay in the browser.
+	'PUT user': async ({ rpc, auth }, { groups, config }) => {
+		if (!groups && !config) throw new ApiError({ status: 404 })
+		if (groups)
+			await rpc('set_groups', {
+				groups: groups.map(({ title, hidden, collections }) => ({ name: title, collapsed: hidden, collections })),
+			})
+		const patch = toSettings(config || {})
+		const [settings] = Object.keys(patch).length ? await rpc('update_settings', { patch }) : await rpc('get_settings')
+		return { result: true, user: await userWithSettings(auth, settings) }
 	},
 
-	// Bookmark counts for the sidebar's All, Unsorted and Trash (hidden while empty)
+	// Bookmark counts for the sidebar's All, Unsorted and Trash (hidden while empty), with each one's view settings
 	'GET user/stats': async ({ rpc }) => {
-		const count = async (space) => (await rpc('list_bookmarks', { space, per_page: 1 }))[0]?.count ?? 0
-		return {
-			result: true,
-			items: [
-				{ _id: 0, count: await count('all') },
-				{ _id: -1, count: await count('unsorted') },
-				{ _id: -99, count: await count('trash') },
-			],
-		}
+		const [settings] = await rpc('get_settings')
+		const item = async (_id) => ({
+			_id,
+			count: (await rpc('list_bookmarks', { space: spaces[_id], per_page: 1 }))[0]?.count ?? 0,
+			// Trash sorts by deletion unless given a sort of its own
+			...toViewSettings({ ...(_id == -99 && { sort: 'deleted' }), ...settings.spaces[spaces[_id]] }, settings.view),
+		})
+		return { result: true, items: [await item(0), await item(-1), await item(-99)] }
 	},
 
 	// -99 empties Trash
@@ -120,8 +140,7 @@ const routes = {
 	'GET raindrops/:id': async ({ rpc }, data, params, id) => {
 		const rows = await rpc('list_bookmarks', {
 			...toSpace(id, params),
-			// shortcut: sorts other than newest/oldest/relevance fall back to newest; add them to list_bookmarks when sorting by name, domain or manual order is built
-			sort: { created: 'oldest', score: 'relevance' }[params.get('sort')] || 'newest',
+			sort: sorts[params.get('sort')] || 'newest',
 			page: Number(params.get('page')) || 0,
 			per_page: Number(params.get('perpage')) || 50,
 		})
@@ -159,6 +178,8 @@ const routes = {
 			await rpc('restore_bookmarks', { selection: { ids: [id] } })
 		let [row] = await rpc('update_bookmark', { id, patch: toRow(data) })
 		if (!row) throw new ApiError({ status: 404 })
+		// Dragged in manual order: order is its new index in the space
+		if ('order' in data) await rpc('reorder_bookmark', { id, at: data.order })
 		// Refresh (reparse): the app has emptied title, description and cover, so the page's details fill them again
 		if (data.pleaseParse) [row] = await rpc('refresh_bookmark', { id })
 		return { result: true, item: toItem(row) }
@@ -220,6 +241,21 @@ const routes = {
 // Raindrop's special collection ids
 const spaces = { [-1]: 'unsorted', 0: 'all', [-99]: 'trash' }
 
+// Raindrop's view and sort names → Hoardly's, and back
+const views = { list: 'list', simple: 'headlines', grid: 'grid', masonry: 'moodboard' }
+const sorts = {
+	'-created': 'newest',
+	created: 'oldest',
+	title: 'name',
+	domain: 'domain',
+	sort: 'manual',
+	'-deleted': 'deleted',
+	score: 'relevance',
+}
+const invert = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k]))
+const appViews = invert(views)
+const appSorts = invert(sorts)
+
 // Raindrop collection id and query → { space, search } of list_bookmarks; the search's operators and filters are parsed in SQL
 function toSpace(id, params) {
 	return { space: spaces[id] || String(id), search: params.get('search') || '' }
@@ -278,7 +314,7 @@ function toCollection(row) {
 		title: row.name,
 		count: row.count,
 		expanded: row.expanded,
-		view: row.view_settings.view,
+		...toViewSettings(row.view_settings, 'list'),
 		sort: row.position,
 		parentId: row.parent_id,
 		cover: row.icon ? [iconUrl(row.icon)] : [],
@@ -296,15 +332,51 @@ function toCollectionRow(item) {
 	if ('parentId' in item) row.parent_id = Number(item.parentId) || null
 	if ('order' in item) row.position = item.order
 	if ('expanded' in item) row.expanded = item.expanded
-	if ('view' in item) row.view_settings = { view: item.view }
 	if ('cover' in item) row.icon = iconOf(item.cover?.[0]) || null
+	const view = {}
+	if ('view' in item) view.view = views[item.view]
+	if ('raindropsSort' in item) view.sort = sorts[item.raindropsSort]
+	if ('raindropsHide' in item) view.hide = item.raindropsHide
+	if (Object.keys(view).length) row.view_settings = view
 	return row
 }
 
-// The Groups in Raindrop's shape; Raindrop's hidden is a collapsed Group
-async function getGroups(rpc) {
-	const [{ groups }] = await rpc('get_settings')
-	return groups.map((g) => ({ title: g.name, hidden: g.collapsed, sort: g.position, collections: g.collections }))
+// A space's view settings ({view, sort, hide}; the view defaults to defaultView) → Raindrop collection fields.
+// raindropsHide lists hidden card fields as '<view>_<field>'; with no raindropsSort the app's default sort applies.
+function toViewSettings({ view, sort, hide } = {}, defaultView) {
+	return { view: appViews[view || defaultView], raindropsSort: appSorts[sort], raindropsHide: hide || [] }
+}
+
+// Raindrop user config → settings columns; keys Hoardly does not store are dropped.
+// add_default_collection: 0 is the Collection used last, -1 Unsorted.
+function toSettings(config) {
+	const s = {}
+	if ('default_collection_view' in config) s.view = views[config.default_collection_view]
+	if ('raindrops_sort' in config) s.sort = sorts[config.raindrops_sort]
+	if ('add_default_collection' in config) {
+		const id = Number(config.add_default_collection)
+		s.last_collection = id == 0
+		if (id) s.collection_id = id > 0 ? id : null
+	}
+	if ('raindrops_buttons' in config) s.buttons = config.raindrops_buttons
+	if ('theme' in config) s.theme = { day: 'light', night: 'night' }[config.theme]
+	return s
+}
+
+// The signed-in user with get_settings: the Groups (Raindrop's hidden is a collapsed Group) and config
+async function userWithSettings(auth, s) {
+	return {
+		...(await currentUser(auth)),
+		groups: s.groups.map((g) => ({ title: g.name, hidden: g.collapsed, sort: g.position, collections: g.collections })),
+		config: {
+			default_collection_view: appViews[s.view],
+			raindrops_sort: appSorts[s.sort],
+			add_default_collection: s.last_collection ? 0 : (s.collection_id ?? -1),
+			raindrops_buttons: s.buttons,
+			// No theme: the app follows the device
+			...(s.theme && { theme: s.theme == 'night' ? 'night' : 'day' }),
+		},
+	}
 }
 
 async function currentUser(auth) {

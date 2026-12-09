@@ -129,6 +129,9 @@ export const normalizeCollection = (item = {}) => {
 		public: item.public || false,
 		expanded: item.expanded || false,
 		view: item.view || 'list',
+		// The space's own sort (none = the default sort) and hidden card fields ('<view>_<field>')
+		raindropsSort: item.raindropsSort,
+		raindropsHide: item.raindropsHide || [],
 		sort: parseFloat(item.sort || 0),
 		author: item.author || parseInt(item._id || 0) <= 0 || false,
 		access: item.access || {},

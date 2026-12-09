@@ -197,3 +197,49 @@ describe.skipIf(!url || !key || !serviceKey)('Search against local Supabase', ()
 		expect(await found('#code -python')).toEqual(['Rust'])
 	})
 })
+
+describe.skipIf(!url || !key || !serviceKey)('Views, sorts and settings against local Supabase', () => {
+	it('keeps settings and each space’s view settings, sorts and reorders', async () => {
+		const email = `settings-${Date.now()}@test.local`
+		const password = 'secret-password'
+		await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const call = adapter(createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } }))
+		await call('POST', 'auth/email/login', { email, password })
+
+		const config = {
+			default_collection_view: 'grid',
+			raindrops_sort: 'title',
+			raindrops_buttons: ['edit'],
+			theme: 'night',
+		}
+		await call('PUT', 'user', { config })
+		expect((await call('GET', 'user')).user.config).toMatchObject(config)
+
+		const { item: work } = await call('POST', 'collection', { title: 'Work' })
+		expect(work.view).toBe('grid')
+		await call('PUT', `collection/${work._id}`, {
+			view: 'masonry',
+			raindropsSort: 'sort',
+			raindropsHide: ['masonry_tags'],
+		})
+		await call('PUT', 'collection/-99', { view: 'simple' })
+		expect((await call('GET', `collection/${work._id}`)).item).toMatchObject({
+			view: 'masonry',
+			raindropsSort: 'sort',
+			raindropsHide: ['masonry_tags'],
+		})
+		expect((await call('GET', 'user/stats')).items.map((i) => i.view)).toEqual(['grid', 'grid', 'simple'])
+
+		const { items } = await call('POST', 'raindrops', {
+			items: ['b', 'a', 'c'].map((t) => ({
+				link: `https://unreachable.invalid/${t}`,
+				title: t,
+				collectionId: work._id,
+			})),
+		})
+		const titles = async (sort) => (await call('GET', `raindrops/${work._id}?sort=${sort}`)).items.map((i) => i.title)
+		expect(await titles('title')).toEqual(['a', 'b', 'c'])
+		await call('PUT', `raindrop/${items.find((i) => i.title == 'b')._id}`, { order: 0, collectionId: work._id })
+		expect((await titles('sort'))[0]).toBe('b')
+	})
+})

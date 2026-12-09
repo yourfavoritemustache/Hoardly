@@ -11,7 +11,10 @@ import Footer from '../footer'
 function BookmarksContainer(props) {
 	const { spaceId, search } = props
 	const dispatch = useDispatch()
-	const sort = useSelector((state) => state.config.raindrops_sort)
+	// The space's own sort, else the default one
+	const sort = useSelector(
+		(state) => state.collections.items[parseInt(spaceId)]?.raindropsSort || state.config.raindrops_sort,
+	)
 	const searchByScore = useSelector((state) => state.config.raindrops_search_by_score)
 
 	useEffect(() => {

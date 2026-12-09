@@ -18,9 +18,12 @@ export default function (state, action) {
 				blankSpace.sorts
 					.setIn(
 						['sort', 'enabled'],
-						parseInt(spaceId) != 0 && !space.getIn(['query', 'search'])?.length ? true : false,
+						// Manual order is kept per Collection, so All and Trash, which mix them, have none
+						![0, -99].includes(parseInt(spaceId)) && !space.getIn(['query', 'search'])?.length,
 					)
-					.setIn(['score', 'enabled'], space.getIn(['query', 'search'])?.length ? true : false),
+					.setIn(['score', 'enabled'], space.getIn(['query', 'search'])?.length ? true : false)
+					// Only Trash holds deleted Bookmarks
+					.setIn(['-deleted', 'enabled'], parseInt(spaceId) == -99),
 			)
 
 			//Reset to default if sort value is disabled, or unavailable
