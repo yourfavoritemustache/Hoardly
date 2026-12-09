@@ -85,11 +85,12 @@ const routes = {
 	// Expands or collapses every Collection, sorts them all by name (sort: 'title'), or sets one view for every
 	// Collection, All, Unsorted and Trash
 	'PUT collections': async ({ rpc }, { view, expanded, sort }) => {
+		if ((sort && sort != 'title') || (view && !views[view])) throw new ApiError({ status: 501 })
 		const patch = {}
 		if (view) patch.view_settings = { view: views[view] }
 		if (typeof expanded == 'boolean') patch.expanded = expanded
-		if (sort == 'title') patch.order_by = 'name'
-		if (!Object.keys(patch).length || (sort && sort != 'title')) throw new ApiError({ status: 501 })
+		if (sort) patch.order_by = 'name'
+		if (!Object.keys(patch).length) throw new ApiError({ status: 501 })
 		await rpc('update_collections', { patch })
 		if (view) {
 			const all = Object.fromEntries(Object.values(spaces).map((s) => [s, patch.view_settings]))
