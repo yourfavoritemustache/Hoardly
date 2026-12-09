@@ -277,7 +277,7 @@
 	"suggestedCollectionsAndTags": "Suggested collections and tags",
 	"emailOrUsername": "Email or username",
 	"orNothingFound": "Or nothing found",
-	"uploadBookmarksFileFormats": "(html, csv, enex or txt)",
+	"uploadBookmarksFileFormats": "(browser HTML, or Raindrop HTML and CSV together)",
 	"uploadFile": "Upload file…",
 	"ofMaxSize": "of {0}",
 	"removeFromTrash": "Remove from Trash",

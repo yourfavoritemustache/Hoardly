@@ -80,6 +80,12 @@ function* process(items, parentId) {
 
 	//process each
 	for (const { title = '', folders = [], bookmarks = [] } of items || file.items) {
+		//links outside every folder come untitled and go to Unsorted
+		if (!title) {
+			yield processBookmarks(bookmarks, -1)
+			continue
+		}
+
 		//create or find existing collection
 		const collection = yield ensureCollection(mode, { title, parentId }, existingCollections)
 
@@ -92,7 +98,7 @@ function* process(items, parentId) {
 		})
 
 		//save all bookmarks
-		yield processBookmarks(mode, bookmarks, collection._id)
+		yield processBookmarks(bookmarks, collection._id)
 
 		//process deeper
 		if (folders) yield process(folders, collection._id)
@@ -103,9 +109,8 @@ function* process(items, parentId) {
 function* ensureCollection(mode, obj, existingCollections) {
 	//try to find existing collection with same name and parent
 	if (mode === 'new') {
-		const found = (
-			obj.parentId ? existingCollections.filter(({ parentId }) => parentId == obj.parentId) : existingCollections
-		).find(({ title }) => title === obj.title)
+		//same parent; == lets a missing parentId match a top-level one's null
+		const found = existingCollections.find(({ title, parentId }) => title === obj.title && parentId == obj.parentId)
 
 		if (found) return found
 	}
@@ -117,36 +122,14 @@ function* ensureCollection(mode, obj, existingCollections) {
 }
 
 //process bookmarks by chunks
-function* processBookmarks(mode, bookmarks, collectionId) {
+function* processBookmarks(bookmarks, collectionId) {
 	const chunks = _.chunk(bookmarks, 500) //be sure that larger number - larger chance that all of them crash/timeout/etc
 
 	for (const chunk of chunks) {
-		let items = chunk.map((item) => ({
-			...item,
-			collectionId,
-			pleaseParse: {
-				weight: bookmarks.length,
-				disableNotification: false,
-			},
-		}))
+		const items = chunk.map((item) => ({ ...item, collectionId }))
 
-		//prevent duplicates
-		if (mode === 'new') {
-			const { duplicates = [] } = yield call(
-				Api.post,
-				'import/url/exists',
-				{
-					urls: items.map(({ link }) => link),
-				},
-				{ timeout: 0 },
-				3,
-			)
-
-			if (duplicates.length) items = items.filter(({ link }) => !duplicates.some((dup) => dup.link == link))
-		}
-
-		//create bookmarks
-		if (items.length) yield call(Api.post, 'raindrops', { items }, { timeout: 0 }, 3)
+		//import mode skips Duplicates and keeps the dates; no page details are fetched
+		yield call(Api.post, 'raindrops', { items, import: true }, { timeout: 0 }, 3)
 
 		//update progress
 		yield put({

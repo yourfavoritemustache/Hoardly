@@ -17,7 +17,7 @@ class ImportFile extends React.Component {
 	onFileUpload = (e) => {
 		if (!e.target.files[0]) return
 
-		this.props.upload(e.target.files[0], undefined, (e) => {
+		this.props.upload([...e.target.files], undefined, (e) => {
 			Error(e)
 			if (this.input.current) this.input.current.value = ''
 		})
@@ -96,7 +96,8 @@ class ImportFile extends React.Component {
 							<input
 								ref={this.input}
 								type='file'
-								accept='*/*'
+								accept='.html,.htm,.csv'
+								multiple
 								style={{ display: 'none' }}
 								onChange={this.onFileUpload}
 							/>
