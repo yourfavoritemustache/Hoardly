@@ -209,7 +209,7 @@ declare
 	g record;
 	gid bigint;
 begin
-	if case when jsonb_typeof(groups) = 'array' then jsonb_array_length(groups) else 0 end = 0 then
+	if jsonb_typeof(groups) is distinct from 'array' or groups = '[]' then
 		raise exception 'at least one Group is needed' using errcode = '22023';
 	end if;
 
