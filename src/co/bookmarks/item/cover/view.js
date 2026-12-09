@@ -33,7 +33,7 @@ export default class BookmarkItemCover extends React.PureComponent {
 		if (!uri)
 			return grid ? null : (
 				<span className={s.globe} style={{ width, height }}>
-					<Icon name='web' />
+					<Icon name='globe' />
 				</span>
 			)
 
