@@ -3,8 +3,7 @@
 // last folder with an empty title. A Netscape bookmarks HTML file (Chrome, Firefox, Raindrop) gives the tree; a
 // Raindrop CSV given with it adds the excerpts, matched by URL. Highlights are dropped.
 export function parseImport(texts) {
-	const html = texts.find((t) => /^﻿?\s*</.test(t))
-	if (!html) return { items: [], count: { folders: 0, bookmarks: 0, tags: 0, duplicates: 0 }, links: [] }
+	const html = texts.find((t) => /^﻿?\s*</.test(t)) ?? ''
 	const excerpts = new Map(texts.filter((t) => t != html).flatMap(csvExcerpts))
 
 	const root = parseHtml(html)

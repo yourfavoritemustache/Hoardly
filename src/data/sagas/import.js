@@ -109,9 +109,8 @@ function* process(items, parentId) {
 function* ensureCollection(mode, obj, existingCollections) {
 	//try to find existing collection with same name and parent
 	if (mode === 'new') {
-		const found = (
-			obj.parentId ? existingCollections.filter(({ parentId }) => parentId == obj.parentId) : existingCollections
-		).find(({ title }) => title === obj.title)
+		//same parent; == lets a missing parentId match a top-level one's null
+		const found = existingCollections.find(({ title, parentId }) => title === obj.title && parentId == obj.parentId)
 
 		if (found) return found
 	}
