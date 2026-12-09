@@ -47,7 +47,7 @@ select results_eq(
 );
 select results_eq($$select title from api.list_bookmarks('favorites')$$, $$values ('One')$$, 'Favorites lists only favorites');
 select results_eq($$select count from api.list_bookmarks('all') limit 1$$, $$values (4::bigint)$$, 'count is the total');
-select throws_ok($$select * from api.list_bookmarks('all', sort => 'name')$$, '22023', null, 'an unsupported sort is refused');
+select throws_ok($$select * from api.list_bookmarks('all', sort => 'random')$$, '22023', null, 'an unsupported sort is refused');
 select throws_ok($$select * from api.list_bookmarks('nowhere')$$, '22023', null, 'an unknown space is refused');
 select is_empty($$select * from api.list_bookmarks('12345')$$, 'a Collection id lists that Collection only');
 
