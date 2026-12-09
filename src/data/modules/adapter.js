@@ -178,13 +178,15 @@ const routes = {
 		return { result: true, modified }
 	},
 
-	// shortcut: answers the Tags only, so the sidebar's other filters stay empty; add them when search is built
+	// The Tags, and in All (0) the Duplicates count
+	// shortcut: the sidebar's other filters stay empty; add them when search is built
 	'GET filters/:id': async ({ rpc }, data, params, id) => {
-		const rows = await rpc('list_tags', {
-			space: toSpace(id, params).space,
-			sort: params.get('tagsSort') == '-count' ? 'count' : 'name',
-		})
-		return { result: true, tags: rows.map((t) => ({ _id: t.name, count: t.count })) }
+		const { space } = toSpace(id, params)
+		const rows = await rpc('list_tags', { space, sort: params.get('tagsSort') == '-count' ? 'count' : 'name' })
+		const answer = { result: true, tags: rows.map((t) => ({ _id: t.name, count: t.count })) }
+		if (space == 'all')
+			answer.duplicate = { count: (await rpc('list_bookmarks', { space: 'duplicates', per_page: 1 }))[0]?.count ?? 0 }
+		return answer
 	},
 
 	// Merges into the Tag already called replace, if any
@@ -202,14 +204,18 @@ const routes = {
 // Raindrop's special collection ids
 const spaces = { [-1]: 'unsorted', 0: 'all', [-99]: 'trash' }
 
+// Raindrop's filters answered as spaces
+const filterSpaces = { '❤️': 'favorites', 'duplicate:true': 'duplicates' }
+
 // Raindrop collection id and query → { space, search } of list_bookmarks
+// shortcut: a filter's space ignores the collection id (Duplicates are offered in All only); filter by both once search is built
 function toSpace(id, params) {
 	const search = params.get('search') || ''
-	const favorites = search == '❤️'
+	const filter = filterSpaces[search]
 	return {
-		space: favorites ? 'favorites' : spaces[id] || String(id),
-		// shortcut: the only filter understood is Favorites; pass search through once search is built
-		search: favorites ? '' : search,
+		space: filter || spaces[id] || String(id),
+		// shortcut: the only filters understood are Favorites and Duplicates; pass search through once search is built
+		search: filter ? '' : search,
 	}
 }
 
