@@ -78,28 +78,19 @@ function* onDataChange() {
 			})
 }
 
-//Be sure that data has changed
+//Load filters for the space
 function* preLoad({ spaceId, ignore, query }) {
 	if (ignore || typeof spaceId == 'undefined') return
 
-	try {
-		const { lastAction, version } = yield call(Api.get, `collection/${parseInt(spaceId) || 0}/lastAction`)
-
-		yield put({
-			type: FILTERS_LOAD_REQ,
-			spaceId,
-			query,
-			lastAction,
-			version,
-		})
-	} catch (error) {
-		yield put({
-			type: FILTERS_LOAD_ERROR,
-			spaceId,
-			query,
-			error,
-		})
-	}
+	// Always reload: Hoardly's lastAction is a constant (see adapter), and filters follow no local changes,
+	// so a Tag added to a Bookmark would never reach the Tag list or the suggestions
+	yield put({
+		type: FILTERS_LOAD_REQ,
+		spaceId,
+		query,
+		lastAction: Date.now(),
+		version: '',
+	})
 }
 
 //Actual load request
