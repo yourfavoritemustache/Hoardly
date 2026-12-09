@@ -120,8 +120,8 @@ const routes = {
 	'GET raindrops/:id': async ({ rpc }, data, params, id) => {
 		const rows = await rpc('list_bookmarks', {
 			...toSpace(id, params),
-			// shortcut: sorts other than newest/oldest fall back to newest; add them to list_bookmarks when sorting by name, domain or manual order is built
-			sort: params.get('sort') == 'created' ? 'oldest' : 'newest',
+			// shortcut: sorts other than newest/oldest/relevance fall back to newest; add them to list_bookmarks when sorting by name, domain or manual order is built
+			sort: { created: 'oldest', score: 'relevance' }[params.get('sort')] || 'newest',
 			page: Number(params.get('page')) || 0,
 			per_page: Number(params.get('perpage')) || 50,
 		})
@@ -187,11 +187,11 @@ const routes = {
 		return { result: true, modified }
 	},
 
-	// The Tags, and in All (0) the Duplicates count
-	// shortcut: the sidebar's other filters stay empty; add them when search is built
+	// The Tags of the Bookmarks found, and in All (0) the Duplicates count
+	// shortcut: the sidebar's other filters stay empty; add them when filtering by type, Note, Reminder or date is built
 	'GET filters/:id': async ({ rpc }, data, params, id) => {
-		const { space } = toSpace(id, params)
-		const rows = await rpc('list_tags', { space, sort: params.get('tagsSort') == '-count' ? 'count' : 'name' })
+		const { space, search } = toSpace(id, params)
+		const rows = await rpc('list_tags', { space, search, sort: params.get('tagsSort') == '-count' ? 'count' : 'name' })
 		const answer = { result: true, tags: rows.map((t) => ({ _id: t.name, count: t.count })) }
 		if (space == 'all')
 			answer.duplicate = { count: (await rpc('list_bookmarks', { space: 'duplicates', per_page: 1 }))[0]?.count ?? 0 }
@@ -216,15 +216,15 @@ const spaces = { [-1]: 'unsorted', 0: 'all', [-99]: 'trash' }
 // Raindrop's filters answered as spaces
 const filterSpaces = { '❤️': 'favorites', 'duplicate:true': 'duplicates' }
 
-// Raindrop collection id and query → { space, search } of list_bookmarks
-// shortcut: a filter's space ignores the collection id (Duplicates are offered in All only); filter by both once search is built
+// Raindrop collection id and query → { space, search } of list_bookmarks; the search's operators are parsed in SQL.
+// A filter's word picks the space and leaves the search.
+// shortcut: a filter's space ignores the collection id (Duplicates are offered in All only); filter by both once filters are built
 function toSpace(id, params) {
-	const search = params.get('search') || ''
-	const filter = filterSpaces[search]
+	const words = (params.get('search') || '').split(' ')
+	const filter = words.find((w) => filterSpaces[w])
 	return {
-		space: filter || spaces[id] || String(id),
-		// shortcut: the only filters understood are Favorites and Duplicates; pass search through once search is built
-		search: filter ? '' : search,
+		space: filterSpaces[filter] || spaces[id] || String(id),
+		search: words.filter((w) => w != filter).join(' '),
 	}
 }
 

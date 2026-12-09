@@ -175,3 +175,25 @@ describe.skipIf(!url || !key || !serviceKey)('Tags against local Supabase', () =
 		expect(await tags()).toEqual([])
 	})
 })
+
+describe.skipIf(!url || !key || !serviceKey)('Search against local Supabase', () => {
+	it('finds Bookmarks by word and Tag, most relevant first', async () => {
+		const email = `search-${Date.now()}@test.local`
+		const password = 'secret-password'
+		await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const call = adapter(createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } }))
+		await call('POST', 'auth/email/login', { email, password })
+
+		await call('POST', 'raindrops', {
+			items: [
+				{ link: 'https://unreachable.invalid/python', title: 'Snakes' },
+				{ link: 'https://unreachable.invalid/b', title: 'Python tips', tags: ['Code'] },
+				{ link: 'https://unreachable.invalid/c', title: 'Rust', tags: ['Code'] },
+			],
+		})
+		const found = async (search) =>
+			(await call('GET', `raindrops/0?sort=score&search=${encodeURIComponent(search)}`)).items.map((i) => i.title)
+		expect(await found('python')).toEqual(['Python tips', 'Snakes'])
+		expect(await found('#code -python')).toEqual(['Rust'])
+	})
+})
