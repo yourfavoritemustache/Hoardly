@@ -35,6 +35,9 @@ jobs:
         run: |
           supabase status -o json | jq -r '"SUPABASE_URL=\(.API_URL)\nSUPABASE_PUBLISHABLE_KEY=\(.ANON_KEY)\nSUPABASE_SERVICE_ROLE_KEY=\(.SERVICE_ROLE_KEY)"' >> "$GITHUB_ENV"
       - run: test -n "$SUPABASE_URL" && test -n "$SUPABASE_SERVICE_ROLE_KEY" && npx vitest run src/data/modules/adapter.supabase.test.js
+      - name: pg_net spike (temporary)
+        if: always()
+        run: psql "$(supabase status -o json | jq -r .DB_URL)" -f scripts/pg_net_spike.sql
 
   news:
     if: github.event_name == 'pull_request'
