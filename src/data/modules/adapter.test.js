@@ -261,9 +261,11 @@ describe('adapter bookmarks', () => {
 		const call = adapter(client)
 		expect(await call('GET', 'raindrops/12?sort=sort')).toEqual({ result: true, items: [], count: 0 })
 		await call('GET', `raindrops/0?search=${encodeURIComponent('❤️')}`)
+		await call('GET', `raindrops/0?search=${encodeURIComponent('duplicate:true')}`)
 		expect(client.calls.map(([, args]) => [args.space, args.search, args.sort])).toEqual([
 			['12', '', 'newest'],
 			['favorites', '', 'newest'],
+			['duplicates', '', 'newest'],
 		])
 	})
 
@@ -600,6 +602,23 @@ describe('adapter Tags', () => {
 			['list_tags', { space: 'unsorted', sort: 'count' }],
 			['list_tags', { space: '12', sort: 'name' }],
 		])
+	})
+
+	it('offers the Duplicates filter in All, with its count', async () => {
+		const calls = []
+		const call = adapter({
+			async rpc(fn, args) {
+				calls.push([fn, args])
+				return { data: fn == 'list_tags' ? [{ name: 'Python', count: 3 }] : [{ ...row, count: 5 }], error: null }
+			},
+		})
+		expect(await call('GET', 'filters/0?perpage=50&tagsSort=-count')).toEqual({
+			result: true,
+			tags: [{ _id: 'Python', count: 3 }],
+			duplicate: { count: 5 },
+		})
+		expect(calls[1]).toEqual(['list_bookmarks', { space: 'duplicates', per_page: 1 }])
+		expect(await call('GET', 'filters/12?perpage=50&tagsSort=-count')).not.toHaveProperty('duplicate')
 	})
 
 	it('renames a Tag, merging into one that already has the new name', async () => {
