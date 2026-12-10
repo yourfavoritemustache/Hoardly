@@ -827,17 +827,37 @@ describe('adapter Tags', () => {
 		])
 	})
 
-	it('refuses bulk changes other than Tags', async () => {
-		const client = fakeClient({ data: 1, error: null, status: 200 })
-		await expect(adapter(client)('PUT', 'raindrops/0', { important: true, ids: [1] })).rejects.toMatchObject({
-			status: 501,
-		})
-		expect(client.calls).toEqual([])
-	})
-
 	it('deletes a Tag', async () => {
 		const client = fakeClient({ data: 1, error: null, status: 200 })
 		expect(await adapter(client)('DELETE', 'tag?tag=C%2B%2B')).toEqual({ result: true })
 		expect(client.calls).toEqual([['delete_tags', { names: ['C++'] }]])
+	})
+})
+
+describe('adapter bulk actions', () => {
+	it('moves and favorites many Bookmarks', async () => {
+		const client = fakeClient({ data: 2, error: null, status: 200 })
+		const call = adapter(client)
+		expect(await call('PUT', 'raindrops/5?perpage=50&dangerAll=true', { collectionId: 7, ids: [1, 2] })).toEqual({
+			result: true,
+			modified: 2,
+		})
+		await call('PUT', `raindrops/-99?search=${encodeURIComponent('#a')}&dangerAll=true`, { collectionId: -1 })
+		await call('PUT', 'raindrops/0?dangerAll=true', { important: false })
+		await call('PUT', 'raindrops/-99?dangerAll=true', { collectionId: -99, ids: [3] })
+		expect(client.calls).toEqual([
+			['update_bookmarks', { selection: { ids: [1, 2] }, patch: { collection_id: 7 } }],
+			['update_bookmarks', { selection: { space: 'trash', search: '#a' }, patch: { collection_id: null } }],
+			['update_bookmarks', { selection: { space: 'all', search: '' }, patch: { favorite: false } }],
+			['update_bookmarks', { selection: { ids: [3] }, patch: { trash: true } }],
+		])
+	})
+
+	it('refuses other bulk changes', async () => {
+		const client = fakeClient({ data: 1, error: null, status: 200 })
+		const call = adapter(client)
+		for (const body of [{ media: [] }, { important: true, pleaseParse: {} }, {}])
+			await expect(call('PUT', 'raindrops/0', { ...body, ids: [1] })).rejects.toMatchObject({ status: 501 })
+		expect(client.calls).toEqual([])
 	})
 })
