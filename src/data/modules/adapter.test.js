@@ -737,6 +737,19 @@ describe('adapter Trash', () => {
 		])
 	})
 
+	it('exports the selected Bookmarks, or all in the space, as file text', async () => {
+		const client = fakeClient({ data: 'id,title\n', error: null, status: 200 })
+		const call = adapter(client)
+		expect(await call('GET', 'raindrops/12/export.csv?sort=-created&ids=1%2C2')).toBe('id,title\n')
+		await call('GET', `raindrops/0/export.html?sort=-created&search=${encodeURIComponent('#web')}`)
+		await call('GET', 'raindrops/-99/export.html')
+		expect(client.calls).toEqual([
+			['export_bookmarks', { selection: { ids: [1, 2] }, format: 'csv' }],
+			['export_bookmarks', { selection: { space: 'all', search: '#web' }, format: 'html' }],
+			['export_bookmarks', { selection: { space: 'trash', search: '' }, format: 'html' }],
+		])
+	})
+
 	it('empties Trash', async () => {
 		const client = fakeClient({ data: 3, error: null, status: 200 })
 		expect(await adapter(client)('DELETE', 'collection/-99')).toEqual({ result: true })

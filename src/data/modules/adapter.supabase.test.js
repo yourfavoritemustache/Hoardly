@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { createClient } from '@supabase/supabase-js'
 import adapter from './adapter'
+import { parseImport } from './import'
 
 const { SUPABASE_URL: url, SUPABASE_PUBLISHABLE_KEY: key } = process.env
 
@@ -230,6 +231,41 @@ describe.skipIf(!url || !key || !serviceKey)('Bulk actions against local Supabas
 		expect(await titles('raindrops/-99')).toEqual(['alpha-2'])
 		await call('PUT', 'raindrops/-99?dangerAll=true', { collectionId: -1 })
 		expect(await titles('raindrops/-1')).toEqual(['alpha-2', 'beta'])
+	})
+})
+
+describe.skipIf(!url || !key || !serviceKey)('Export against local Supabase', () => {
+	it('exports HTML and CSV that the import parser reads back', async () => {
+		const email = `export-${Date.now()}@test.local`
+		const password = 'secret-password'
+		await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const call = adapter(createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } }))
+		await call('POST', 'auth/email/login', { email, password })
+
+		const { item: folder } = await call('POST', 'collection', { title: 'Reading' })
+		const saved = {
+			link: 'https://unreachable.invalid/a?x=1&y=2',
+			title: 'A & "B"',
+			excerpt: 'An, excerpt',
+			note: 'My <note>',
+			tags: ['js', 'web'],
+			cover: 'https://unreachable.invalid/c.png',
+			important: true,
+			collectionId: folder._id,
+		}
+		const { items } = await call('POST', 'raindrops', {
+			items: [saved, { link: 'https://unreachable.invalid/loose', title: 'Loose' }],
+		})
+
+		const html = await call('GET', 'raindrops/0/export.html')
+		const csv = await call('GET', 'raindrops/0/export.csv')
+		const { collectionId, ...fields } = saved
+		expect(parseImport([html, csv]).items).toMatchObject([
+			{ title: 'Reading', folders: [], bookmarks: [{ ...fields, created: expect.any(String) }] },
+			{ title: '', folders: [], bookmarks: [{ link: 'https://unreachable.invalid/loose', title: 'Loose' }] },
+		])
+		const one = await call('GET', `raindrops/0/export.csv?ids=${items[1]._id}`)
+		expect(one.trim().split('\n')).toHaveLength(2)
 	})
 })
 
