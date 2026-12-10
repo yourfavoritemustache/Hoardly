@@ -36,6 +36,7 @@ Supabase Cloud, once:
 - Authentication → URL Configuration: Site URL `https://hoardly-app.pages.dev`
 - Authentication → Users → Add user: the owner's account
 - Integrations → Vault: secret `resend_api_key` (a Resend API key) for Reminder emails; optional `reminder_from`, a sender on a domain verified in Resend (without it, Resend's `onboarding@resend.dev` only mails the Resend account's own address)
+- Integrations → Vault: secrets `project_url` (`https://<project ref>.supabase.co`) and `service_role_key` (Settings → API), so deleting an uploaded file's Bookmark forever deletes the stored file; without them that delete fails
 
 Cloudflare Pages, connected to this repo:
 

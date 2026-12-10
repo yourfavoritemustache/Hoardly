@@ -1,8 +1,8 @@
 import React from 'react'
 import t from '~t'
-import { API_ENDPOINT_URL } from '~data/constants/app'
 import Popover, { Menu, MenuItem, MenuSeparator } from '~co/overlay/popover'
 import { target } from '~target'
+import Api from '~data/modules/api'
 
 export default function BookmarksItemContextmenu({
 	_id,
@@ -35,7 +35,10 @@ export default function BookmarksItemContextmenu({
 				)}
 
 				{fileType ? (
-					<MenuItem href={`${API_ENDPOINT_URL}raindrop/${_id}/file?download`}>{t.s('download')}</MenuItem>
+					// The file's link has a download name, so the page stays
+					<MenuItem onClick={() => Api._get(`raindrop/${_id}/file?download`).then(({ url }) => location.assign(url))}>
+						{t.s('download')}
+					</MenuItem>
 				) : null}
 
 				{access && access.level >= 3 ? (

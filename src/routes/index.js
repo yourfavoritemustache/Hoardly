@@ -11,6 +11,7 @@ import Add from './add'
 import Extension from './extension'
 import My from './my'
 import Settings from './settings'
+import File from './file'
 
 const Router = target == 'web' ? BrowserRouter : HashRouter
 
@@ -27,6 +28,7 @@ export default function Pages() {
 					<Route path='add' element={<Add />} />
 					<Route path='my'>{My()}</Route>
 					<Route path='settings'>{Settings()}</Route>
+					<Route path='file/:id' element={<File />} />
 				</Route>
 
 				<Route path='*' element={<NotFound />} />
