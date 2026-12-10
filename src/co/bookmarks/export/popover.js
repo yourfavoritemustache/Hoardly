@@ -1,11 +1,11 @@
-import React, { useRef, useMemo } from 'react'
-import t from '~t'
+import React, { useRef } from 'react'
 import { useSelector } from 'react-redux'
 import { query as getQuery, makeSelectMode } from '~data/selectors/bookmarks'
 import { getUrlQuery } from '~data/helpers/bookmarks'
-import { API_ENDPOINT_URL } from '~data/constants/app'
+import Api from '~data/modules/api'
+import { Error } from '~co/overlay/dialog'
 
-import Popover, { Menu, MenuItem, MenuSection } from '~co/overlay/popover'
+import Popover, { Menu, MenuItem } from '~co/overlay/popover'
 
 export default function BookmarksExportPopover({ spaceId = 0, pin, onClose }) {
 	//space
@@ -15,33 +15,27 @@ export default function BookmarksExportPopover({ spaceId = 0, pin, onClose }) {
 	const getSelectMode = useRef(makeSelectMode()).current
 	const selectMode = useSelector((state) => getSelectMode(state, spaceId))
 
-	//url generation
-	const prefix = useMemo(() => `${API_ENDPOINT_URL}raindrops/${spaceId}`, [spaceId])
-	const suffix = useMemo(
-		() => getUrlQuery(query) + (selectMode.ids.length ? `&ids=${encodeURIComponent(selectMode.ids.join(','))}` : ''),
-		[spaceId, query, selectMode.ids],
-	)
+	// The selected ids, or with none, the whole space and its search, saved as a file
+	const download = (format) => async () => {
+		try {
+			const ids = selectMode.ids.length ? `&ids=${encodeURIComponent(selectMode.ids.join(','))}` : ''
+			const text = await Api._get(`raindrops/${parseInt(spaceId) || 0}/export.${format}${getUrlQuery(query)}${ids}`)
+			const a = document.createElement('a')
+			a.href = URL.createObjectURL(new Blob([text], { type: format == 'csv' ? 'text/csv' : 'text/html' }))
+			a.download = `hoardly.${format}`
+			a.click()
+			// Revoked at once, Firefox may cancel the download
+			setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+		} catch (e) {
+			Error(e)
+		}
+	}
 
 	return (
 		<Popover pin={pin} onClose={onClose}>
 			<Menu style={{ maxWidth: '250px' }}>
-				<MenuItem href={`${prefix}/export.html${suffix}`} download>
-					HTML
-				</MenuItem>
-
-				<MenuItem href={`${prefix}/export.csv${suffix}`} download>
-					CSV
-				</MenuItem>
-
-				<MenuItem href={`${prefix}/export.txt${suffix}`} download>
-					TXT
-				</MenuItem>
-
-				<MenuItem href={`${prefix}/export.zip${suffix}`} download>
-					ZIP
-				</MenuItem>
-
-				<MenuSection>{t.s('exportZipHint')}</MenuSection>
+				<MenuItem onClick={download('html')}>HTML</MenuItem>
+				<MenuItem onClick={download('csv')}>CSV</MenuItem>
 			</Menu>
 		</Popover>
 	)

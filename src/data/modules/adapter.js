@@ -211,6 +211,10 @@ const routes = {
 		return { result: true, modified }
 	},
 
+	// Export, as file text, of the selected ids (comma-separated), or with none, every Bookmark in the space
+	'GET raindrops/:id/export.html': (ctx, data, params, id) => exportBookmarks(ctx, params, id, 'html'),
+	'GET raindrops/:id/export.csv': (ctx, data, params, id) => exportBookmarks(ctx, params, id, 'csv'),
+
 	// Bulk edit of the selected ids, or with none, every Bookmark in the space: move (collectionId, out of Trash too; -99
 	// sends to Trash but, unlike bulk delete, never deletes forever), favorite (important) and Tags (a list adds them,
 	// [] clears them). modified is the selection's size (the last call's, when Tags and a patch come together).
@@ -282,6 +286,12 @@ const appSorts = invert(sorts)
 // Raindrop collection id and query → { space, search } of list_bookmarks; the search's operators and filters are parsed in SQL
 function toSpace(id, params) {
 	return { space: spaces[id] || String(id), search: params.get('search') || '' }
+}
+
+function exportBookmarks({ rpc }, params, id, format) {
+	const ids = params.get('ids')
+	const selection = ids ? { ids: ids.split(',').map(Number) } : toSpace(id, params)
+	return rpc('export_bookmarks', { selection, format })
 }
 
 // Bookmark row → Raindrop item
