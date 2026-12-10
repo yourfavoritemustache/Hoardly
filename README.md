@@ -35,6 +35,7 @@ Supabase Cloud, once:
 - Authentication → Multi-Factor: TOTP enabled
 - Authentication → URL Configuration: Site URL `https://hoardly-app.pages.dev`
 - Authentication → Users → Add user: the owner's account
+- Integrations → Vault: secret `resend_api_key` (a Resend API key) for Reminder emails; optional `reminder_from`, a sender on a domain verified in Resend (without it, Resend's `onboarding@resend.dev` only mails the Resend account's own address)
 
 Cloudflare Pages, connected to this repo:
 
