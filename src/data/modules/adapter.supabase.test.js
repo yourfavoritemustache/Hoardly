@@ -376,6 +376,23 @@ describe.skipIf(!url || !key || !serviceKey)('file uploads against local Supabas
 		expect(intrude.error).not.toBeNull()
 	})
 
+	it('leaves no file behind when the save fails, and keeps a saved one', async () => {
+		const { client, call } = await signIn('orphans')
+		const {
+			data: { user },
+		} = await client.auth.getUser()
+		const bucket = client.storage.from('files')
+		const upload = (collectionId) =>
+			call('PUT', 'raindrop/file', { file: new File(['x'], 'a.txt', { type: 'text/plain' }), collectionId })
+		await expect(upload(999999999)).rejects.toBeDefined()
+		expect((await bucket.list(user.id)).data).toEqual([])
+
+		await upload(-1)
+		const [{ name }] = (await bucket.list(user.id)).data
+		await bucket.remove([`${user.id}/${name}`])
+		expect((await bucket.list(user.id)).data).toHaveLength(1)
+	})
+
 	it('refuses a type the bucket does not take, even past the adapter', async () => {
 		const { client } = await signIn('types')
 		const {

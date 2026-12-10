@@ -12,12 +12,17 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 ]);
 
 -- Owner rule for stored files: each user reads and uploads only in their own folder, and with TOTP on, only once
--- signed in fully. No update or delete: deleting goes through delete_file.
+-- signed in fully. No update. The owner deletes only a file no Bookmark holds (an upload whose save failed); a
+-- Bookmark's file goes with it through delete_file.
 create policy files_read on storage.objects for select to authenticated using (
 	bucket_id = 'files' and (storage.foldername(name))[1] = (select auth.uid())::text and (select public.signed_in_fully())
 );
 create policy files_upload on storage.objects for insert to authenticated with check (
 	bucket_id = 'files' and (storage.foldername(name))[1] = (select auth.uid())::text and (select public.signed_in_fully())
+);
+create policy files_delete on storage.objects for delete to authenticated using (
+	bucket_id = 'files' and (storage.foldername(name))[1] = (select auth.uid())::text and (select public.signed_in_fully())
+	and not exists (select from public.bookmarks b where b.file_path = name)
 );
 
 -- A Bookmark has a url, or is an uploaded file with none. The path is a plain name in the owner's folder, so the

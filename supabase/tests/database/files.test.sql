@@ -112,7 +112,7 @@ select is_empty($$select * from public.bookmarks$$, 'the Bookmarks are gone');
 
 -- Another owner's bucket folder stays theirs: covered end to end in adapter.supabase.test.js
 select ok(
-	(select count(*) = 2 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname like 'files_%'),
+	(select count(*) = 3 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname like 'files_%'),
 	'stored files have the owner rule'
 );
 

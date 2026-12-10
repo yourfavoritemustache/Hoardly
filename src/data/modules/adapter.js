@@ -197,8 +197,14 @@ const routes = {
 			file_name: file.name,
 			file_size: file.size,
 		}
-		const [row] = await rpc('save_bookmarks', { items: [item] })
-		return { result: true, item: toItem(row) }
+		try {
+			const [row] = await rpc('save_bookmarks', { items: [item] })
+			return { result: true, item: toItem(row) }
+		} catch (e) {
+			// No Bookmark holds the file: remove it, so it is not left behind
+			await storage.from('files').remove([path])
+			throw e
+		}
 	},
 
 	// An uploaded file: { url }, a link to it that the signed-in session makes, valid for a minute. With ?download the

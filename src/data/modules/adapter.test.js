@@ -890,6 +890,7 @@ function fakeStorage(answers) {
 			from: (bucket) => ({
 				upload: answer(`${bucket}.upload`),
 				createSignedUrl: answer(`${bucket}.createSignedUrl`),
+				remove: answer(`${bucket}.remove`),
 			}),
 		},
 	}
@@ -926,6 +927,17 @@ describe('adapter file uploads', () => {
 			],
 		])
 		expect(item).toMatchObject({ link: '/file/7', fileType: 'file', type: 'file', reparse: false })
+	})
+
+	it('removes the uploaded file when saving its Bookmark fails', async () => {
+		const { auth } = fakeAuth({ getUser: { user: owner } })
+		const { storage, calls } = fakeStorage({})
+		const client = fakeClient({ data: null, error: { code: '23503', message: 'no such Collection' }, status: 409 })
+		const file = new File(['pdf'], 'a.pdf')
+		const call = adapter({ ...client, auth, storage })
+		await expect(call('PUT', 'raindrop/file', { file, collectionId: 9 })).rejects.toMatchObject({ status: 409 })
+		const [[, path], removed] = calls
+		expect(removed).toEqual(['files.remove', [path]])
 	})
 
 	it('refuses other types and files over 50 MB before uploading', async () => {
