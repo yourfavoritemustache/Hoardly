@@ -211,15 +211,15 @@ const routes = {
 		return { result: true, modified }
 	},
 
-	// Bulk edit of the selected ids, or with none, every Bookmark in the space: move (collectionId, out of Trash too),
-	// favorite (important) and Tags (a list adds them, [] clears them).
-	// modified is the selection's size (the last call's, when Tags and a patch come together).
-	// shortcut: screenshot, reparse and a move to Trash (bulk delete covers it) fail with 501; build them if the owner uses them
+	// Bulk edit of the selected ids, or with none, every Bookmark in the space: move (collectionId, out of Trash too; -99
+	// sends to Trash but, unlike bulk delete, never deletes forever), favorite (important) and Tags (a list adds them,
+	// [] clears them). modified is the selection's size (the last call's, when Tags and a patch come together).
+	// shortcut: screenshot and reparse fail with 501; build them if the owner uses them
 	'PUT raindrops/:id': async ({ rpc }, { ids, tags, ...fields }, params, id) => {
 		const patch = toRow(fields)
+		if (fields.collectionId == -99) patch.trash = true
 		const supported = Object.keys(fields).every((k) => k == 'important' || k == 'collectionId')
-		if (!supported || fields.collectionId == -99 || !(tags || Object.keys(patch).length))
-			throw new ApiError({ status: 501 })
+		if (!supported || !(tags || Object.keys(patch).length)) throw new ApiError({ status: 501 })
 		const selection = ids ? { ids } : toSpace(id, params)
 		let modified = 0
 		// Tags first: a move takes the Bookmarks out of a selected space

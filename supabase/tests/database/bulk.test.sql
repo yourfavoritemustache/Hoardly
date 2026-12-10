@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(14);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -65,8 +65,22 @@ select results_eq(
 
 select throws_ok(
 	$$select api.update_bookmarks('{"space": "all"}', '{"title": "x"}')$$,
-	'22023', null, 'a patch without collection_id or favorite is refused'
+	'22023', null, 'a patch without collection_id, favorite or trash is refused'
 );
+
+-- trash: Bookmarks go to Trash; those already there are not deleted forever
+select api.update_bookmarks(jsonb_build_object('ids', (select jsonb_agg(id) from ids where title = 'alpha two')), '{"trash": true}');
+select is(
+	api.update_bookmarks(jsonb_build_object('ids', (select jsonb_agg(id) from ids where title in ('alpha two', 'alpha trashed'))), '{"trash": true}'),
+	2::bigint, 'trash counts the selection, Bookmarks already in Trash included'
+);
+select results_eq(
+	$$select title from api.list_bookmarks('trash', sort => 'oldest')$$,
+	$$values ('alpha two'), ('alpha trashed')$$,
+	'both are in Trash, none deleted forever'
+);
+select api.update_bookmarks('{"space": "trash"}', '{"trash": true}');
+select is((select count(*) from public.bookmarks where title like 'alpha%'), 3::bigint, 'trash in the Trash space deletes nothing');
 select throws_ok(
 	format('select api.update_bookmarks(''{"space": "all"}'', ''{"collection_id": %s}'')', (select id from theirs)),
 	'23503', null, 'no move into another owner''s Collection'
