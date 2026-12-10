@@ -97,7 +97,7 @@ revoke execute on function public.delete_file from public, anon, authenticated;
 create trigger delete_file after delete on public.bookmarks
 	for each row when (old.file_path is not null) execute function public.delete_file();
 
--- A file has no url: escape it as empty, so export still lists it
+-- A file has no url: escape it as empty, so export lists it with an empty link
 create or replace function public.html_escape(s text) returns text
 language sql immutable as $$
 	select replace(replace(replace(replace(coalesce(s, ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '"', '&quot;')
