@@ -1,10 +1,5 @@
 -- Export: the owner downloads the whole library, one Collection or a selection as Netscape HTML or CSV.
 
-create function public.html_escape(s text) returns text
-language sql immutable as $$
-	select replace(replace(replace(replace(s, '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '"', '&quot;')
-$$;
-
 create function public.csv_field(s text) returns text
 language sql immutable as $$
 	select '"' || replace(coalesce(s, ''), '"', '""') || '"'
@@ -94,5 +89,7 @@ begin
 		|| E'</DL><p>\n';
 end
 $$;
-revoke execute on function public.html_escape, public.csv_field, public.export_folder from public, anon;
-grant execute on function public.html_escape, public.csv_field, public.export_folder to authenticated;
+revoke execute on function public.csv_field, public.export_folder from public, anon;
+grant execute on function public.csv_field, public.export_folder to authenticated;
+-- html_escape (reminders.sql) now also runs as the owner, inside export_folder
+grant execute on function public.html_escape to authenticated;

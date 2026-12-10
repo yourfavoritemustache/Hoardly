@@ -24,7 +24,8 @@ export default function BookmarksExportPopover({ spaceId = 0, pin, onClose }) {
 			a.href = URL.createObjectURL(new Blob([text], { type: format == 'csv' ? 'text/csv' : 'text/html' }))
 			a.download = `hoardly.${format}`
 			a.click()
-			URL.revokeObjectURL(a.href)
+			// Revoked at once, Firefox may cancel the download
+			setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 		} catch (e) {
 			Error(e)
 		}

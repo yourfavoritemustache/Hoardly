@@ -21,7 +21,8 @@ select api.save_bookmarks(jsonb_build_array(
 	jsonb_build_object('url', 'https://a.test/1?x=1&y=2', 'title', 'A & "B"', 'description', 'desc', 'note', E'line1\n<b>',
 		'tags', '["web", "js"]'::jsonb, 'cover_url', 'https://a.test/c.png', 'favorite', true,
 		'collection_id', (select id from cols where name = 'Child'), 'created_at', '2026-01-01T00:00:00Z'),
-	jsonb_build_object('url', 'https://a.test/2', 'title', 'Loose', 'created_at', '2026-01-02T00:00:00Z'),
+	-- An uploaded file, listed like any Bookmark
+	jsonb_build_object('url', 'https://a.test/2', 'title', 'Loose', 'type', 'file', 'created_at', '2026-01-02T00:00:00Z'),
 	jsonb_build_object('url', 'https://a.test/3', 'title', 'Other one',
 		'collection_id', (select id from cols where name = 'Other'), 'created_at', '2026-01-03T00:00:00Z'),
 	jsonb_build_object('url', 'https://a.test/4', 'title', 'Gone',
