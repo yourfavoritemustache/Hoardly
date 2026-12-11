@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Recent Tags in the edit panel (#53, 2026-12-11)
+
+The edit panel's Tag field suggests the owner's recently used Tags again. A new migration adds `api.recent_tags(lim)` (20 by default, at most 200): the Tags most recently added to a Bookmark outside Trash, most recent first, by their newest Bookmark↔Tag link (link ids grow with each one made, so no timestamp column is needed). Deleted Tags, including those the Trash rule removes, have no links and so never appear. The adapter answers `GET tags/recent` with it instead of an empty list. pgTAP covers the order, the cap, deleted Tags, Trash and another owner; Vitest the mapping.
+
 ## Reminder presets (#68, 2026-12-11)
 
 In the bookmark edit form, a plain click on the Reminder button sets the reminder to this weekend (the coming Sunday) at the current time of day, instead of now; on a Saturday or Sunday it sets next week. Its menu offers Tomorrow, This weekend (not shown on a Saturday or Sunday), Next week, In 1 month (31 Jan gives the last day of February) and Custom date, all keeping the time of day; Random date is gone. Custom date opens the date-time picker and saves only once a date is picked; leaving it without picking adds no reminder. The labels are translation keys (English only for now; other languages fall back to it). Vitest covers the preset dates.

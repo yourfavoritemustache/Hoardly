@@ -27,10 +27,9 @@ describe('adapter', () => {
 		expect(client.calls).toEqual([])
 	})
 
-	it('answers recent Tags and recent searches with empty lists', async () => {
+	it('answers recent searches with an empty list', async () => {
 		const client = fakeClient({})
 		const call = adapter(client)
-		expect(await call('GET', 'tags/recent')).toEqual({ result: true, items: [] })
 		expect(await call('GET', 'raindrops/recent/search')).toEqual({ result: true, items: [] })
 		expect(await call('DELETE', 'raindrops/recent/search')).toEqual({ result: true, modified: 1 })
 		expect(client.calls).toEqual([])
@@ -877,6 +876,15 @@ describe('adapter Tags', () => {
 			['add_tags', { selection: { ids: [1, 2] }, names: ['Go'] }],
 			['clear_tags', { selection: { space: 'unsorted', search: '' } }],
 		])
+	})
+
+	it('lists recent Tags', async () => {
+		const client = fakeClient({ data: [{ name: 'Go' }, { name: 'web dev' }], error: null, status: 200 })
+		expect(await adapter(client)('GET', 'tags/recent')).toEqual({
+			result: true,
+			items: [{ _id: 'Go' }, { _id: 'web dev' }],
+		})
+		expect(client.calls).toEqual([['recent_tags', undefined]])
 	})
 
 	it('deletes a Tag', async () => {
