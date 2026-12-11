@@ -6,7 +6,7 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ## Release 1.0 (tag `v1.0`, 2026-12-11)
 
-Hoardly 1.0: `main` at `bee39a0`, tagged `v1.0`, version 1.0.0 in `package.json`. It holds every entry below, plus `bee39a0`, merged without a pull request, which redraws the extension's toolbar icon (`action.svg` and its Chrome and Safari PNGs).
+Hoardly 1.0: tag `v1.0` (this commit), version 1.0.0 in `package.json`. It holds every entry below, plus `bee39a0`, merged without a pull request, which redraws the extension's toolbar icon (`action.svg` and its Chrome and Safari PNGs).
 
 ## Manual Refresh: image only or all fields (#73, 2026-12-11)
 
