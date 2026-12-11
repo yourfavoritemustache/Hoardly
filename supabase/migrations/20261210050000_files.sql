@@ -20,10 +20,6 @@ create policy files_read on storage.objects for select to authenticated using (
 create policy files_upload on storage.objects for insert to authenticated with check (
 	bucket_id = 'files' and (storage.foldername(name))[1] = (select auth.uid())::text and (select public.signed_in_fully())
 );
-create policy files_delete on storage.objects for delete to authenticated using (
-	bucket_id = 'files' and (storage.foldername(name))[1] = (select auth.uid())::text and (select public.signed_in_fully())
-	and not exists (select from public.bookmarks b where b.file_path = name)
-);
 
 -- A Bookmark has a url, or is an uploaded file with none. The path is a plain name in the owner's folder, so the
 -- Storage request in delete_file cannot reach another owner's file; unique, so deleting one Bookmark frees no other's.
@@ -37,6 +33,12 @@ alter table public.bookmarks
 		or file_path is not null and url is null and type = 'file' and file_name is not null and file_size is not null
 			and file_path ~ ('^' || owner_id::text || '/[A-Za-z0-9_-]+$')
 	);
+
+-- Stored files, continued (needs file_path): the owner deletes only a file no Bookmark holds
+create policy files_delete on storage.objects for delete to authenticated using (
+	bucket_id = 'files' and (storage.foldername(name))[1] = (select auth.uid())::text and (select public.signed_in_fully())
+	and not exists (select from public.bookmarks b where b.file_path = objects.name)
+);
 
 create or replace view public.bookmark_rows with (security_invoker = true) as
 	select b.id, b.title, b.description, b.url, b.domain, b.cover_url, b.favicon_url, b.note, b.favorite, b.type,
