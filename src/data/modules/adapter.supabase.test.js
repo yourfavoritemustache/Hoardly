@@ -411,3 +411,48 @@ describe.skipIf(!url || !key || !serviceKey)('file uploads against local Supabas
 		expect(error).not.toBeNull()
 	})
 })
+
+describe.skipIf(!url || !key || !serviceKey)('personal tokens against local Supabase', () => {
+	it('lets a script with a token reach the owner, and nobody else', async () => {
+		const email = `tokens-${Date.now()}@test.local`
+		const password = 'secret-password'
+		await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const call = adapter(createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } }))
+		await call('POST', 'auth/email/login', { email, password })
+		await call('POST', 'raindrops', { items: [{ link: 'https://unreachable.invalid/token', collectionId: -1 }] })
+		const { item } = await call('POST', 'tokens', { name: 'script' })
+		expect(item.token).toMatch(/^hrd_[0-9a-f]{64}$/)
+
+		// As a script would: curl -X POST $URL/rest/v1/rpc/list_bookmarks -H "apikey: $KEY" -H "X-Hoardly-Token: hrd_..."
+		const script = (token, fn = 'list_bookmarks', args = { space: 'all' }) =>
+			fetch(`${url}/rest/v1/rpc/${fn}`, {
+				method: 'POST',
+				headers: {
+					apikey: key,
+					'X-Hoardly-Token': token,
+					'Content-Type': 'application/json',
+					'Content-Profile': 'api',
+				},
+				body: JSON.stringify(args),
+			})
+		const res = await script(item.token)
+		expect(res.status).toBe(200)
+		expect((await res.json()).map((b) => b.url)).toEqual(['https://unreachable.invalid/token'])
+		const lastChange = async () => (await call('GET', 'tokens')).items[0].last_used_at
+		expect(await lastChange()).toBeNull()
+
+		// A call that changes data stamps the token's last change
+		const saved = await script(item.token, 'save_bookmarks', {
+			items: [{ url: 'https://unreachable.invalid/by-script' }],
+		})
+		expect(saved.status).toBe(200)
+		const { items } = await call('GET', 'tokens')
+		expect(items).toMatchObject([{ id: item.id, name: 'script' }])
+		expect(items[0].last_used_at).not.toBeNull()
+		expect(items[0]).not.toHaveProperty('token')
+
+		expect((await script('hrd_wrong')).status).toBe(401)
+		expect(await call('DELETE', `token/${item.id}`)).toEqual({ result: true })
+		expect((await script(item.token)).status).toBe(401)
+	})
+})

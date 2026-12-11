@@ -300,6 +300,11 @@ const routes = {
 		await rpc('delete_tags', { names: [params.get('tag')] })
 		return { result: true }
 	},
+
+	// Personal tokens (Hoardly's own endpoints; Raindrop has none). Only POST returns the token, once.
+	'GET tokens': async ({ rpc }) => ({ result: true, items: await rpc('list_tokens') }),
+	'POST tokens': async ({ rpc }, { name }) => ({ result: true, item: (await rpc('create_token', { name }))[0] }),
+	'DELETE token/:id': async ({ rpc }, data, params, id) => ({ result: (await rpc('revoke_token', { id })) > 0 }),
 }
 
 // Raindrop's special collection ids
