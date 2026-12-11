@@ -16,14 +16,7 @@ module.exports = ({ vendor, production = false }, l) => {
 	const json = {
 		manifest_version: 3,
 
-		//internal version bigger
-		version: version.replace(/^5/, '6'),
-		//showed for user (ignored in firefox)
-		...(vendor != 'firefox'
-			? {
-					version_name: version,
-				}
-			: {}),
+		version,
 
 		name: 'Hoardly' + (!production ? ' (Dev)' : ''),
 		description: '__MSG_appDesc__',
