@@ -25,9 +25,7 @@ Needs Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-devel
 
 ### Chrome extension
 
-- `npm run build:extension:chrome` builds it into `dist/chrome/prod` (set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` first, as for the web app)
-- In Chrome: `chrome://extensions` → Developer mode → Load unpacked → `dist/chrome/prod`
-- Click its icon (or Ctrl+Shift+S) and sign in once; the session stays in the extension's storage
+Build, load and sign in: `docs/chrome-extension.md`.
 
 ### Scripts
 
