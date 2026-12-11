@@ -151,14 +151,14 @@ const routes = {
 	// shortcut: reloads even when nothing changed; return a data version from the database if the extra loads show
 	'GET collection/:id/lastAction': async () => ({ result: true, lastAction: String(Math.random()), version: '' }),
 
-	'GET raindrops/:id': async ({ rpc }, data, params, id) => {
+	'GET raindrops/:id': async ({ rpc, storage }, data, params, id) => {
 		const rows = await rpc('list_bookmarks', {
 			...toSpace(id, params),
 			sort: sorts[params.get('sort')] || 'newest',
 			page: Number(params.get('page')) || 0,
 			per_page: Number(params.get('perpage')) || 50,
 		})
-		return { result: true, items: rows.map(toItem), count: rows[0]?.count ?? 0 }
+		return { result: true, items: (await withFileCovers(storage, rows)).map(toItem), count: rows[0]?.count ?? 0 }
 	},
 
 	// Saves at once, without parsing the page first; save_bookmarks sets needs_details for page details
@@ -198,8 +198,8 @@ const routes = {
 			file_size: file.size,
 		}
 		try {
-			const [row] = await rpc('save_bookmarks', { items: [item] })
-			return { result: true, item: toItem(row) }
+			const rows = await rpc('save_bookmarks', { items: [item] })
+			return { result: true, item: toItem((await withFileCovers(storage, rows))[0]) }
 		} catch (e) {
 			// No Bookmark holds the file: remove it, so it is not left behind
 			await storage.from('files').remove([path])
@@ -217,14 +217,14 @@ const routes = {
 		return { url: signedUrl }
 	},
 
-	'GET raindrop/:id': async ({ rpc }, data, params, id) => {
+	'GET raindrop/:id': async ({ rpc, storage }, data, params, id) => {
 		const [row] = await rpc('get_bookmark', { id })
 		if (!row) throw new ApiError({ status: 404 })
-		return { result: true, item: toItem(row) }
+		return { result: true, item: toItem((await withFileCovers(storage, [row]))[0]) }
 	},
 
 	// { removed: false } restores from Trash to the Bookmark's own Collection; a move to a Collection restores into it
-	'PUT raindrop/:id': async ({ rpc }, data, params, id) => {
+	'PUT raindrop/:id': async ({ rpc, storage }, data, params, id) => {
 		if (data.removed === false || ('collectionId' in data && data.collectionId != -99))
 			await rpc('restore_bookmarks', { selection: { ids: [id] } })
 		let [row] = await rpc('update_bookmark', { id, patch: toRow(data) })
@@ -233,7 +233,7 @@ const routes = {
 		if ('order' in data) await rpc('reorder_bookmark', { id, at: data.order })
 		// Refresh (reparse): the app has emptied title, description and cover, so the page's details fill them again
 		if (data.pleaseParse) [row] = await rpc('refresh_bookmark', { id })
-		return { result: true, item: toItem(row) }
+		return { result: true, item: toItem((await withFileCovers(storage, [row]))[0]) }
 	},
 
 	// To Trash; from Trash, forever
@@ -355,6 +355,21 @@ function exportBookmarks({ rpc }, params, id, format) {
 	return rpc('export_bookmarks', { selection, format })
 }
 
+// Rows with an uploaded image and no cover of their own get file_cover: the image, through a link the signed-in session
+// makes, valid for an hour. Never stored, so the bucket stays private. One Storage request for all rows.
+async function withFileCovers(storage, rows) {
+	const images = rows.filter((r) => r.file_path && !r.cover_url && /\.(jpe?g|gif|png|webp)$/i.test(r.file_name))
+	if (!images.length) return rows
+	const signed = await check(
+		storage.from('files').createSignedUrls(
+			images.map((r) => r.file_path),
+			3600,
+		),
+	)
+	const urls = Object.fromEntries(signed.map((s) => [s.path, s.signedUrl]))
+	return rows.map((r) => (urls[r.file_path] ? { ...r, file_cover: urls[r.file_path] } : r))
+}
+
 // Bookmark row → Raindrop item
 function toItem(row) {
 	return {
@@ -366,7 +381,7 @@ function toItem(row) {
 		domain: row.domain,
 		// Shows "File" for the domain, hides the link field and offers Download
 		...(row.url == null && { fileType: row.type }),
-		cover: row.cover_url || '',
+		cover: row.cover_url || row.file_cover || '',
 		favicon: row.favicon_url || '',
 		// The cover picker's choices: the page's images, and a cover set by URL
 		media: [...new Set([row.cover_url, ...(row.images || [])])].filter(Boolean).map((link) => ({ link })),

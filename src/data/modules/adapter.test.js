@@ -891,6 +891,7 @@ function fakeStorage(answers) {
 				upload: answer(`${bucket}.upload`),
 				createSignedUrl: answer(`${bucket}.createSignedUrl`),
 				remove: answer(`${bucket}.remove`),
+				createSignedUrls: answer(`${bucket}.createSignedUrls`),
 			}),
 		},
 	}
@@ -961,6 +962,25 @@ describe('adapter file uploads', () => {
 			['files.createSignedUrl', 'u1/x', 60, { download: false }],
 			['files.createSignedUrl', 'u1/x', 60, { download: 'Report.PDF' }],
 		])
+	})
+
+	it('shows an uploaded image as its own cover, through one short-lived link per image', async () => {
+		const image = { ...fileRow, id: 8, file_path: 'u1/img', file_name: 'cat.JPG', cover_url: null }
+		const covered = { ...image, id: 9, file_path: 'u1/own', cover_url: 'https://c.test/own.png' }
+		const { storage, calls } = fakeStorage({
+			'files.createSignedUrls': [{ path: 'u1/img', signedUrl: 'https://s.test/img' }],
+		})
+		const client = fakeClient({ data: [image, covered, fileRow, row].map((r) => ({ ...r, count: 4 })) })
+		const { items } = await adapter({ ...client, storage })('GET', 'raindrops/0')
+		expect(items.map((i) => i.cover)).toEqual([
+			'https://s.test/img',
+			'https://c.test/own.png',
+			'https://example.com/c.png',
+			'https://example.com/c.png',
+		])
+		// The link is no cover choice, so editing never stores it
+		expect(items[0].media).not.toContainEqual({ link: 'https://s.test/img' })
+		expect(calls).toEqual([['files.createSignedUrls', ['u1/img'], 3600]])
 	})
 
 	it('answers 404 for a Bookmark that is not an uploaded file', async () => {

@@ -393,6 +393,13 @@ describe.skipIf(!url || !key || !serviceKey)('file uploads against local Supabas
 		expect((await bucket.list(user.id)).data).toHaveLength(1)
 	})
 
+	it('shows an uploaded image as its cover', async () => {
+		const { call } = await signIn('covers')
+		await call('PUT', 'raindrop/file', { file: new File(['png'], 'cat.png', { type: 'image/png' }), collectionId: -1 })
+		const [{ cover }] = (await call('GET', 'raindrops/-1')).items
+		expect(await (await fetch(cover)).text()).toBe('png')
+	})
+
 	it('refuses a type the bucket does not take, even past the adapter', async () => {
 		const { client } = await signIn('types')
 		const {
