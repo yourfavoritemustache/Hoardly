@@ -1,19 +1,5 @@
 {
-	"hooks": {
-		"PostToolUse": [
-			{
-				"matcher": "Edit|Write",
-				"hooks": [
-					{
-						"type": "command",
-						"command": "node .claude/hooks/format.mjs"
-					}
-				]
-			}
-		]
-	},
 	"permissions": {
-		"deny": ["mcp__supabase__apply_migration"],
 		"allow": [
 			"Bash(node *)",
 			"Bash(gh issue create *)",
@@ -36,6 +22,20 @@
 			"Bash(npx tsc:*)",
 			"Bash(npm test:*)",
 			"Bash(npm run check)"
+		],
+		"deny": []
+	},
+	"hooks": {
+		"PostToolUse": [
+			{
+				"matcher": "Edit|Write",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node .claude/hooks/format.mjs"
+					}
+				]
+			}
 		]
 	}
 }
