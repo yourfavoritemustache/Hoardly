@@ -7,7 +7,7 @@ import Clipper from './clipper'
 export default () => {
 	return (
 		<Route element={<Protected redirect />}>
-			<Route path='clipper' element={<Clipper />} />{' '}
+			<Route path='clipper' element={<Clipper />} />
 		</Route>
 	)
 }

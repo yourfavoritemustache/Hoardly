@@ -1,14 +1,16 @@
--- The Chrome extension saves the page images it read from the tab (save_bookmarks `images`). The page fetch adds its
--- own after them instead of replacing them: unique, at most 20. A refresh still starts from scratch.
+-- The Chrome extension saves the page images it read from the tab (save_bookmarks `images`). The page fetch appends
+-- its images after the saved ones: unique, at most 20. A refresh clears them, so the fetch fills them from scratch.
 
--- a's images, then b's not already there: no nulls, at most 20
-create function public.merge_images(a text[], b text[]) returns text[]
+-- The saved images, then the fetched ones not already there: no nulls, at most 20
+create function public.merge_images(saved text[], fetched text[]) returns text[]
 language sql immutable as $$
 	select coalesce(array(
-		select i from unnest(coalesce(a, '{}') || coalesce(b, '{}')) with ordinality u (i, n)
+		select i from unnest(coalesce(saved, '{}') || coalesce(fetched, '{}')) with ordinality u (i, n)
 		where i is not null group by i order by min(n) limit 20
 	), '{}')
 $$;
+revoke execute on function public.merge_images from public, anon;
+grant execute on function public.merge_images to authenticated;
 
 -- As in files.sql, plus images.
 create or replace function api.save_bookmarks(items jsonb, import_mode boolean default false) returns setof public.bookmark_rows
