@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Bookmark issue log (#74, 2026-12-11)
+
+A Bookmark's background page fetch (after save, and Refresh) no longer fails silently. A new migration adds `public.bookmark_issues` (Bookmark, reason, `retry_at`, `created_at`; owner rule, but the owner can only read: insert, update and delete are revoked) and `fill_details` writes an entry for every failed attempt: a timeout, a network error (pg_net's message), 429 (rate-limited) or 5xx (server error), each with when the retry happens and ", gave up after 3 retries" on the last; any other status, final (404 and 410 a dead link, 401 and 403 blocked); an answer that is not a page Hoardly reads (its content type); and an HTML page with no image for the cover. A successful fetch removes the Bookmark's entries first. `bookmark_rows` (so `get_bookmark` and the others) and `list_bookmarks` return `issues`, newest first (`[]` when none). The edit panel lists them below the saved time, each with its time and retry; lists show a warning sign on a Bookmark with entries, the latest reason on hover. Reasons are English only. pgTAP covers each reason, the retries, clearing on success, read-only access and another owner; Vitest the mapping.
+
 ## Recent Tags in the edit panel (#53, 2026-12-11)
 
 The edit panel's Tag field suggests the owner's recently used Tags again. A new migration adds `api.recent_tags(lim)` (20 by default, at most 200): the Tags most recently added to a Bookmark outside Trash, most recent first, by their newest Bookmark↔Tag link (link ids grow with each one made, so no timestamp column is needed). Deleted Tags, including those the Trash rule removes, have no links and so never appear. The adapter answers `GET tags/recent` with it instead of an empty list. pgTAP covers the order, the cap, deleted Tags, Trash and another owner; Vitest the mapping.

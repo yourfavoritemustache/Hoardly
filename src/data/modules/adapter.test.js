@@ -243,6 +243,7 @@ const row = {
 	remind_at: null,
 	needs_details: true,
 	tags: ['Python'],
+	issues: [{ reason: 'Page answered 404 (dead link)', retry_at: null, created_at: '2026-12-08T10:01:00+00:00' }],
 }
 
 const item = {
@@ -262,6 +263,7 @@ const item = {
 	lastUpdate: '2026-12-08T11:00:00+00:00',
 	collectionId: -1,
 	tags: ['Python'],
+	issues: [{ reason: 'Page answered 404 (dead link)', retry_at: null, created_at: '2026-12-08T10:01:00+00:00' }],
 }
 
 describe('adapter bookmarks', () => {

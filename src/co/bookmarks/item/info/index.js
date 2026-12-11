@@ -22,6 +22,7 @@ export default function BookmarkItemInfo(props) {
 		duplicate,
 		highlight,
 		fileType,
+		issues,
 	} = props
 
 	return (
@@ -52,6 +53,12 @@ export default function BookmarkItemInfo(props) {
 						</Link>
 					</section>
 				</>
+			) : null}
+
+			{issues?.length ? (
+				<section data-inline className={s.issueLabel} title={issues[0].reason}>
+					<Icon name='broken' size='micro' />
+				</section>
 			) : null}
 
 			{reparse ? (
