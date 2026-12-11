@@ -83,7 +83,7 @@ module.exports = (env = {}, args = {}) => {
 		module: {
 			rules: [
 				{
-					test: /manifest\/index\.js$/,
+					test: /manifest[\\/]index\.js$/,
 					use: [
 						{
 							loader: 'file-loader',

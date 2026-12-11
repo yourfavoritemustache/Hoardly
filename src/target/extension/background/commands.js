@@ -1,32 +1,8 @@
 import browser from 'webextension-polyfill'
 import config from '~config'
-import { currentTab } from '~target'
-import { open } from './action'
-import Api from '~data/modules/api'
 
 async function onCommand(command, tab) {
 	switch (command) {
-		case 'save_page': {
-			const { url = '' } = tab || (await currentTab())
-
-			let openAction = false
-			try {
-				const {
-					user: { config },
-				} = await Api._get('user')
-				openAction = config.browser_extension_mode == 'clipper' && config.add_auto_save == true
-			} catch (e) {
-				console.error(e)
-			}
-
-			const add = `/add?link=${encodeURIComponent(url)}`
-
-			//clipper reads active tab of its own window, so it can't work in a separate one
-			if (openAction) return open(undefined, { path: add })
-
-			return open(add)
-		}
-
 		case 'open_raindrop_web':
 			return browser.tabs.create({
 				url: config.links.app.index,

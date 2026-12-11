@@ -23,6 +23,12 @@ Needs Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-devel
 - Other builds read `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the environment
 - Sign-up is off: make the owner's account in Supabase Studio (Authentication → Users → Add user)
 
+### Chrome extension
+
+- `npm run build:extension:chrome` builds it into `dist/chrome/prod` (set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` first, as for the web app)
+- In Chrome: `chrome://extensions` → Developer mode → Load unpacked → `dist/chrome/prod`
+- Click its icon (or Ctrl+Shift+S) and sign in once; the session stays in the extension's storage
+
 ### Scripts
 
 Make a Personal token in Settings → Integrations, then call any `api` function:

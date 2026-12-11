@@ -44,10 +44,6 @@ module.exports = ({ emitFile }) => {
 					message: s(lang, 'extSaveVideo'),
 					description: '',
 				},
-				saveTabs: {
-					message: s(lang, 'saveTabs'),
-					description: '',
-				},
 				openRaindrop: {
 					message: s(lang, 'extOpenWebsite'),
 					description: '',
