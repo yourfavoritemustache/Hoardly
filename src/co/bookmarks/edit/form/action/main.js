@@ -3,8 +3,9 @@ import t from '~t'
 
 import Preloader from '~co/common/preloader'
 import Button, { ButtonsGroup } from '~co/common/button'
+import Refresh from '~co/bookmarks/refresh'
 
-export default function BookmarkEditFormActionMain({ status, onRemove, onRecover }) {
+export default function BookmarkEditFormActionMain({ status, item, onRemove, onRecover, onRefresh }) {
 	switch (status) {
 		case 'saving':
 		case 'loading':
@@ -17,6 +18,7 @@ export default function BookmarkEditFormActionMain({ status, onRemove, onRecover
 		case 'loaded':
 			return (
 				<ButtonsGroup>
+					<Refresh {...item} variant='flat' onRefresh={onRefresh} />
 					<Button variant='flat' accent='danger' onClick={onRemove}>
 						{t.s('remove')}
 					</Button>

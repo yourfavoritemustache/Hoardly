@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(28);
+select plan(29);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -191,6 +191,19 @@ select results_eq(
 	$$select title, cover_url, favicon_url, images from pg_temp.bm('https://a.test/blog/post?x=1')$$,
 	$$values ('New title', null, 'https://a.test/blog/favicon.ico', '{}'::text[])$$,
 	'a refreshed page fills the fields emptied by the refresh'
+);
+
+-- Refresh image: the app empties only the cover (one the user picked too), so title and description stay
+set local role authenticated;
+select api.update_bookmark((select id from public.bookmarks where url = 'https://a.test/mine'), '{"cover_url": null}');
+select api.refresh_bookmark((select id from public.bookmarks where url = 'https://a.test/mine'));
+reset role;
+select pg_temp.answer('https://a.test/mine', 200, (select html from page));
+select public.fill_details();
+select results_eq(
+	$$select title, description, cover_url from pg_temp.bm('https://a.test/mine')$$,
+	$$values ('My title', 'My words', 'https://a.test/img/cover.png')$$,
+	'Refresh image replaces the cover and keeps title and description'
 );
 
 -- Another owner cannot refresh it

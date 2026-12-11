@@ -77,6 +77,8 @@ class BookmarkItem extends React.Component {
 
 		onReparseClick: () => this.props.actions.oneReparse(this.props.item._id),
 
+		onRefresh: (imageOnly) => this.props.actions.oneReparse(this.props.item._id, undefined, undefined, imageOnly),
+
 		onContextMenu: (e) => {
 			e.preventDefault()
 			e.target.focus()
