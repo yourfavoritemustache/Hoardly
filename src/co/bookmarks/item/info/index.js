@@ -19,7 +19,6 @@ export default function BookmarkItemInfo(props) {
 		collectionId,
 		spaceId,
 		important,
-		broken,
 		duplicate,
 		highlight,
 		fileType,
@@ -36,12 +35,6 @@ export default function BookmarkItemInfo(props) {
 			{important ? (
 				<section data-inline className={s.importantLabel}>
 					<Icon name='important_active' size='micro' />
-				</section>
-			) : null}
-
-			{broken ? (
-				<section>
-					<Icon name='broken' size='micro' />
 				</section>
 			) : null}
 

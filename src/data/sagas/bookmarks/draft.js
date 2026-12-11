@@ -1,16 +1,14 @@
-import { call, put, takeEvery, select } from 'redux-saga/effects'
+import { call, put, takeEvery } from 'redux-saga/effects'
 import Api from '../../modules/api'
 import _ from 'lodash'
 
 import {
 	BOOKMARK_UPDATE_REQ,
 	BOOKMARK_CREATE_REQ,
-	BOOKMARK_UPDATE_SUCCESS,
 	BOOKMARK_DRAFT_LOAD_REQ,
 	BOOKMARK_DRAFT_LOAD_SUCCESS,
 	BOOKMARK_DRAFT_LOAD_ERROR,
 	BOOKMARK_DRAFT_COMMIT,
-	BOOKMARK_DRAFT_COVER_UPLOAD,
 } from '../../constants/bookmarks'
 
 //Requests
@@ -18,7 +16,6 @@ export default function* () {
 	//draft
 	yield takeEvery(BOOKMARK_DRAFT_LOAD_REQ, draftLoad)
 	yield takeEvery(BOOKMARK_DRAFT_COMMIT, draftCommit)
-	yield takeEvery(BOOKMARK_DRAFT_COVER_UPLOAD, draftCoverUpload)
 }
 
 function* draftLoad({ newOne, ignore = false, ...draft }) {
@@ -108,25 +105,4 @@ function* draftCommit({ _id, item, changedFields, ignore = false, onSuccess, onF
 			onSuccess,
 			onFail,
 		})
-}
-
-function* draftCoverUpload({ _id, cover, ignore = false, onSuccess, onFail }) {
-	if (ignore) return
-
-	try {
-		const state = yield select()
-		const draft = state.bookmarks.getIn(['drafts', _id])
-		if (!draft || !draft.item._id) throw new Error('draft is new, so it should be saved first to upload cover')
-
-		const { item = {} } = yield call(Api.upload, `raindrop/${draft.item._id}/cover`, { cover }, { timeout: 0 })
-
-		yield put({
-			type: BOOKMARK_UPDATE_SUCCESS,
-			item,
-			onSuccess,
-			onFail,
-		})
-	} catch (error) {
-		onFail(error)
-	}
 }

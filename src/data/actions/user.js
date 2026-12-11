@@ -4,16 +4,10 @@ import {
 	USER_REFRESH_REQ,
 	USER_LOGOUT_REQ,
 	USER_LOGIN_PASSWORD,
-	USER_LOGIN_NATIVE,
-	USER_LOGIN_JWT,
 	USER_LOGIN_TFA,
-	USER_UPDATE_REQ,
-	USER_AVATAR_UPLOAD_REQ,
 	USER_TFA_CONFIGURE,
 	USER_TFA_VERIFY,
 	USER_TFA_REVOKE,
-	USER_SEND_EMAIL_CONFIRM,
-	USER_CONFIRM_EMAIL,
 } from '../constants/user'
 
 export const load = () => ({
@@ -25,38 +19,10 @@ export const refresh = () => ({
 	reset: false,
 })
 
-export const save = (user, onSuccess, onFail) => ({
-	type: USER_UPDATE_REQ,
-	user,
-	onSuccess: wrapFunc(onSuccess),
-	onFail: wrapFunc(onFail),
-})
-
-export const avatarUpload = (avatar, onSuccess, onFail) => ({
-	type: USER_AVATAR_UPLOAD_REQ,
-	avatar,
-	onSuccess: wrapFunc(onSuccess),
-	onFail: wrapFunc(onFail),
-})
-
 export const loginWithPassword = ({ email, password }, onSuccess, onFail) => ({
 	type: USER_LOGIN_PASSWORD,
 	email,
 	password,
-	onSuccess: wrapFunc(onSuccess),
-	onFail: wrapFunc(onFail),
-})
-
-export const loginNative = (params, onSuccess, onFail) => ({
-	type: USER_LOGIN_NATIVE,
-	params,
-	onSuccess: wrapFunc(onSuccess),
-	onFail: wrapFunc(onFail),
-})
-
-export const loginWithJWT = (token, onSuccess, onFail) => ({
-	type: USER_LOGIN_JWT,
-	token,
 	onSuccess: wrapFunc(onSuccess),
 	onFail: wrapFunc(onFail),
 })
@@ -90,19 +56,6 @@ export const tfaVerify = ({ code }, onSuccess, onFail) => ({
 export const tfaRevoke = ({ code }, onSuccess, onFail) => ({
 	type: USER_TFA_REVOKE,
 	code,
-	onSuccess: wrapFunc(onSuccess),
-	onFail: wrapFunc(onFail),
-})
-
-export const sendEmailConfirm = (onSuccess, onFail) => ({
-	type: USER_SEND_EMAIL_CONFIRM,
-	onSuccess: wrapFunc(onSuccess),
-	onFail: wrapFunc(onFail),
-})
-
-export const confirmEmail = ({ token }, onSuccess, onFail) => ({
-	type: USER_CONFIRM_EMAIL,
-	token,
 	onSuccess: wrapFunc(onSuccess),
 	onFail: wrapFunc(onFail),
 })

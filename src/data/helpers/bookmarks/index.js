@@ -77,7 +77,6 @@ export const normalizeBookmark = (item = {}, options) => {
 		created: item.created || null,
 		lastUpdate: item.lastUpdate || null,
 		important: item.important ? true : false,
-		broken: item.broken ? true : false,
 		duplicate: item.duplicate ? parseInt(item.duplicate) : null,
 		tags: (item.tags || []).join(', '),
 		reparse: item.reparse || (item.pleaseParse ? true : false),
@@ -139,8 +138,3 @@ export const blankDraft = Immutable({
 export const blankMeta = normalizeMeta()
 
 export const blankBookmark = normalizeBookmark()
-
-export const blankHtml = Immutable({
-	status: 'idle', //idle/loading/loaded/error
-	html: '',
-})

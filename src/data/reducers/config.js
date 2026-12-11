@@ -77,12 +77,6 @@ const initialState = Immutable({
 	default_collection_view: 'list',
 	nested_view_legacy: false,
 
-	font_size: 0,
-	font_color: '',
-	font_family: '',
-
-	broken_level: '',
-
 	add_default_collection: 0, //last_used
 	add_auto_save: false,
 	mobile_add_auto_save: false,
