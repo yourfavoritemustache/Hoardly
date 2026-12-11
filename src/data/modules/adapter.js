@@ -248,8 +248,9 @@ const routes = {
 		if (!row) throw new ApiError({ status: 404 })
 		// Dragged in manual order: order is its new index in the space
 		if ('order' in data) await rpc('reorder_bookmark', { id, at: data.order })
-		// Refresh (reparse): the app has emptied title, description and cover, so the page's details fill them again
-		if (data.pleaseParse) [row] = await rpc('refresh_bookmark', { id })
+		// Refresh (reparse): the app has emptied title, description and cover, so the page's details fill them again;
+		// Refresh image (imageOnly) empties nothing, the page's cover replaces the Bookmark's
+		if (data.pleaseParse) [row] = await rpc('refresh_bookmark', { id, image_only: !!data.pleaseParse.imageOnly })
 		return { result: true, item: toItem((await withFileCovers(storage, [row]))[0]) }
 	},
 

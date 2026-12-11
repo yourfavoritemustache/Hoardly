@@ -12,10 +12,10 @@ const run = async (action) => {
 }
 
 describe('Refresh', () => {
-	it('Refresh image empties only the cover, so title and description stay', async () => {
+	it('Refresh image empties nothing and asks the server for the cover only', async () => {
 		const set = await run({ _id: 7, imageOnly: true })
-		expect(Object.keys(set).sort()).toEqual(['cover', 'media', 'pleaseParse'])
-		expect(set.cover).toBe('')
+		expect(Object.keys(set)).toEqual(['pleaseParse'])
+		expect(set.pleaseParse.imageOnly).toBe(true)
 	})
 
 	it('Refresh all fields empties title, description and cover', async () => {
