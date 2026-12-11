@@ -336,3 +336,78 @@ describe.skipIf(!url || !key || !serviceKey)('Views, sorts and settings against 
 		expect((await titles('sort'))[0]).toBe('b')
 	})
 })
+
+describe.skipIf(!url || !key || !serviceKey)('file uploads against local Supabase', () => {
+	const signIn = async (name) => {
+		const email = `${name}-${Date.now()}@test.local`
+		const password = 'secret-password'
+		await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const client = createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } })
+		const call = adapter(client)
+		await call('POST', 'auth/email/login', { email, password })
+		return { client, call }
+	}
+
+	it('uploads, lists and downloads a file; the bucket is private', async () => {
+		const { client, call } = await signIn('files')
+		const { item } = await call('PUT', 'raindrop/file', {
+			file: new File(['# Notes'], 'notes.md', { type: 'text/markdown' }),
+			collectionId: -1,
+		})
+		expect(item).toMatchObject({ title: 'notes.md', type: 'file', fileType: 'file', link: `/file/${item._id}` })
+		expect((await call('GET', 'raindrops/-1')).items.map((i) => i._id)).toEqual([item._id])
+		expect((await call('GET', 'raindrops/0?search=duplicate%3Atrue')).count).toBe(0)
+
+		const { url: signed } = await call('GET', `raindrop/${item._id}/file?download`)
+		const res = await fetch(signed)
+		expect(await res.text()).toBe('# Notes')
+		expect(res.headers.get('content-disposition')).toContain('notes.md')
+
+		// Without a session, or as another owner, the file cannot be read
+		const [{ file_path: path }] = await client.rpc('get_bookmark', { id: item._id }).then((r) => r.data)
+		const anon = await createClient(url, key).storage.from('files').download(path)
+		expect(anon.error).not.toBeNull()
+		const other = await signIn('other')
+		expect((await other.client.storage.from('files').download(path)).error).not.toBeNull()
+		await expect(other.call('GET', `raindrop/${item._id}/file`)).rejects.toMatchObject({ status: 404 })
+		const intrude = await other.client.storage.from('files').upload(`${path.split('/')[0]}/x`, new Blob(['x']), {
+			contentType: 'text/plain',
+		})
+		expect(intrude.error).not.toBeNull()
+	})
+
+	it('leaves no file behind when the save fails, and keeps a saved one', async () => {
+		const { client, call } = await signIn('orphans')
+		const {
+			data: { user },
+		} = await client.auth.getUser()
+		const bucket = client.storage.from('files')
+		const upload = (collectionId) =>
+			call('PUT', 'raindrop/file', { file: new File(['x'], 'a.txt', { type: 'text/plain' }), collectionId })
+		await expect(upload(999999999)).rejects.toBeDefined()
+		expect((await bucket.list(user.id)).data).toEqual([])
+
+		await upload(-1)
+		const [{ name }] = (await bucket.list(user.id)).data
+		await bucket.remove([`${user.id}/${name}`])
+		expect((await bucket.list(user.id)).data).toHaveLength(1)
+	})
+
+	it('shows an uploaded image as its cover', async () => {
+		const { call } = await signIn('covers')
+		await call('PUT', 'raindrop/file', { file: new File(['png'], 'cat.png', { type: 'image/png' }), collectionId: -1 })
+		const [{ cover }] = (await call('GET', 'raindrops/-1')).items
+		expect(await (await fetch(cover)).text()).toBe('png')
+	})
+
+	it('refuses a type the bucket does not take, even past the adapter', async () => {
+		const { client } = await signIn('types')
+		const {
+			data: { user },
+		} = await client.auth.getUser()
+		const { error } = await client.storage
+			.from('files')
+			.upload(`${user.id}/page`, new Blob(['<p>']), { contentType: 'text/html' })
+		expect(error).not.toBeNull()
+	})
+})

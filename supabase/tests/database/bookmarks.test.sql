@@ -23,7 +23,7 @@ select results_eq(
 	$$values ('One', 'd', '**n**', true, 'video', 'https://a.test/c.png'), ('Two', '', '', false, 'link', null)$$,
 	'saves many at once, keeping given fields'
 );
-select throws_ok($$select api.save_bookmarks('[{"title": "no url"}]')$$, '23502', null, 'a save needs a URL');
+select throws_ok($$select api.save_bookmarks('[{"title": "no url"}]')$$, '23514', null, 'a save needs a URL');
 select throws_ok(
 	format('select api.save_bookmarks(%L)', jsonb_build_array(jsonb_build_object('url', 'https://a.test/n', 'note', repeat('x', 10001)))),
 	'23514', null, 'a Note is at most 10,000 characters'

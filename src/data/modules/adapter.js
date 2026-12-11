@@ -151,14 +151,14 @@ const routes = {
 	// shortcut: reloads even when nothing changed; return a data version from the database if the extra loads show
 	'GET collection/:id/lastAction': async () => ({ result: true, lastAction: String(Math.random()), version: '' }),
 
-	'GET raindrops/:id': async ({ rpc }, data, params, id) => {
+	'GET raindrops/:id': async ({ rpc, storage }, data, params, id) => {
 		const rows = await rpc('list_bookmarks', {
 			...toSpace(id, params),
 			sort: sorts[params.get('sort')] || 'newest',
 			page: Number(params.get('page')) || 0,
 			per_page: Number(params.get('perpage')) || 50,
 		})
-		return { result: true, items: rows.map(toItem), count: rows[0]?.count ?? 0 }
+		return { result: true, items: (await withFileCovers(storage, rows)).map(toItem), count: rows[0]?.count ?? 0 }
 	},
 
 	// Saves at once, without parsing the page first; save_bookmarks sets needs_details for page details
@@ -180,14 +180,51 @@ const routes = {
 		return { result: true, items, count }
 	},
 
-	'GET raindrop/:id': async ({ rpc }, data, params, id) => {
+	// Upload: the file goes to the private bucket under the owner's folder, then becomes a file Bookmark. Raindrop's types
+	// only, up to 50 MB; the bucket refuses the rest too.
+	'PUT raindrop/file': async ({ rpc, auth, storage }, { file, collectionId }) => {
+		const contentType = fileTypes[file.name.split('.').pop().toLowerCase()]
+		if (!contentType) throw new ApiError({ status: 415, errorMessage: `${file.name}: this file type is not supported` })
+		if (file.size > maxFileSize)
+			throw new ApiError({ status: 413, errorMessage: `${file.name}: files are up to 50 MB` })
+		const { user } = await check(auth.getUser())
+		const path = `${user.id}/${crypto.randomUUID()}`
+		await check(storage.from('files').upload(path, file, { contentType }))
+		const item = {
+			...toRow({ collectionId }),
+			type: 'file',
+			file_path: path,
+			file_name: file.name,
+			file_size: file.size,
+		}
+		try {
+			const rows = await rpc('save_bookmarks', { items: [item] })
+			return { result: true, item: toItem((await withFileCovers(storage, rows))[0]) }
+		} catch (e) {
+			// No Bookmark holds the file: remove it, so it is not left behind
+			await storage.from('files').remove([path])
+			throw e
+		}
+	},
+
+	// An uploaded file: { url }, a link to it that the signed-in session makes, valid for a minute. With ?download the
+	// link saves the file under its own name.
+	'GET raindrop/:id/file': async ({ rpc, storage }, data, params, id) => {
+		const [row] = await rpc('get_bookmark', { id })
+		if (!row?.file_path) throw new ApiError({ status: 404 })
+		const download = params.has('download') && row.file_name
+		const { signedUrl } = await check(storage.from('files').createSignedUrl(row.file_path, 60, { download }))
+		return { url: signedUrl }
+	},
+
+	'GET raindrop/:id': async ({ rpc, storage }, data, params, id) => {
 		const [row] = await rpc('get_bookmark', { id })
 		if (!row) throw new ApiError({ status: 404 })
-		return { result: true, item: toItem(row) }
+		return { result: true, item: toItem((await withFileCovers(storage, [row]))[0]) }
 	},
 
 	// { removed: false } restores from Trash to the Bookmark's own Collection; a move to a Collection restores into it
-	'PUT raindrop/:id': async ({ rpc }, data, params, id) => {
+	'PUT raindrop/:id': async ({ rpc, storage }, data, params, id) => {
 		if (data.removed === false || ('collectionId' in data && data.collectionId != -99))
 			await rpc('restore_bookmarks', { selection: { ids: [id] } })
 		let [row] = await rpc('update_bookmark', { id, patch: toRow(data) })
@@ -196,7 +233,7 @@ const routes = {
 		if ('order' in data) await rpc('reorder_bookmark', { id, at: data.order })
 		// Refresh (reparse): the app has emptied title, description and cover, so the page's details fill them again
 		if (data.pleaseParse) [row] = await rpc('refresh_bookmark', { id })
-		return { result: true, item: toItem(row) }
+		return { result: true, item: toItem((await withFileCovers(storage, [row]))[0]) }
 	},
 
 	// To Trash; from Trash, forever
@@ -279,6 +316,30 @@ const sorts = {
 	'-deleted': 'deleted',
 	score: 'relevance',
 }
+// Raindrop's upload types by extension (the browser often gives no type for .md), as the files bucket allows them
+const fileTypes = {
+	jpg: 'image/jpeg',
+	jpeg: 'image/jpeg',
+	gif: 'image/gif',
+	png: 'image/png',
+	webp: 'image/webp',
+	heic: 'image/heic',
+	mp4: 'video/mp4',
+	mov: 'video/quicktime',
+	wmv: 'video/x-ms-wmv',
+	webm: 'video/webm',
+	mp3: 'audio/mpeg',
+	wav: 'audio/wav',
+	aif: 'audio/aiff',
+	aiff: 'audio/aiff',
+	flac: 'audio/flac',
+	epub: 'application/epub+zip',
+	pdf: 'application/pdf',
+	md: 'text/markdown',
+	txt: 'text/plain',
+}
+const maxFileSize = 50 * 1024 * 1024
+
 const invert = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k]))
 const appViews = invert(views)
 const appSorts = invert(sorts)
@@ -294,15 +355,33 @@ function exportBookmarks({ rpc }, params, id, format) {
 	return rpc('export_bookmarks', { selection, format })
 }
 
+// Rows with an uploaded image and no cover of their own get file_cover: the image, through a link the signed-in session
+// makes, valid for an hour. Never stored, so the bucket stays private. One Storage request for all rows.
+async function withFileCovers(storage, rows) {
+	const images = rows.filter((r) => r.file_path && !r.cover_url && /\.(jpe?g|gif|png|webp)$/i.test(r.file_name))
+	if (!images.length) return rows
+	const signed = await check(
+		storage.from('files').createSignedUrls(
+			images.map((r) => r.file_path),
+			3600,
+		),
+	)
+	const urls = Object.fromEntries(signed.map((s) => [s.path, s.signedUrl]))
+	return rows.map((r) => (urls[r.file_path] ? { ...r, file_cover: urls[r.file_path] } : r))
+}
+
 // Bookmark row → Raindrop item
 function toItem(row) {
 	return {
 		_id: row.id,
 		title: row.title,
 		excerpt: row.description,
-		link: row.url,
+		// An uploaded file has no url: its link is the app page that opens it (routes/file)
+		link: row.url ?? `/file/${row.id}`,
 		domain: row.domain,
-		cover: row.cover_url || '',
+		// Shows "File" for the domain, hides the link field and offers Download
+		...(row.url == null && { fileType: row.type }),
+		cover: row.cover_url || row.file_cover || '',
 		favicon: row.favicon_url || '',
 		// The cover picker's choices: the page's images, and a cover set by URL
 		media: [...new Set([row.cover_url, ...(row.images || [])])].filter(Boolean).map((link) => ({ link })),
@@ -442,7 +521,12 @@ export default function adapter(client) {
 		const idSegment = /\/(-?\d+)(?=\/|$)/
 		const id = path.match(idSegment)?.[1]
 		const route = routes[`${method} ${path.replace(idSegment, '/:id')}`]
-		return route?.({ rpc, auth: client.auth }, data, new URLSearchParams(query), id && Number(id))
+		return route?.(
+			{ rpc, auth: client.auth, storage: client.storage },
+			data,
+			new URLSearchParams(query),
+			id && Number(id),
+		)
 	}
 }
 

@@ -874,3 +874,123 @@ describe('adapter bulk actions', () => {
 		expect(client.calls).toEqual([])
 	})
 })
+
+// Supabase Storage stand-in for the files bucket: records calls and answers each method from `answers`
+function fakeStorage(answers) {
+	const calls = []
+	const answer =
+		(name) =>
+		async (...args) => {
+			calls.push([name, ...args])
+			return { data: answers[name] ?? null, error: null }
+		}
+	return {
+		calls,
+		storage: {
+			from: (bucket) => ({
+				upload: answer(`${bucket}.upload`),
+				createSignedUrl: answer(`${bucket}.createSignedUrl`),
+				remove: answer(`${bucket}.remove`),
+				createSignedUrls: answer(`${bucket}.createSignedUrls`),
+			}),
+		},
+	}
+}
+
+describe('adapter file uploads', () => {
+	const fileRow = {
+		...row,
+		url: null,
+		domain: null,
+		type: 'file',
+		needs_details: false,
+		file_path: 'u1/x',
+		file_name: 'Report.PDF',
+		file_size: 3,
+	}
+
+	it('uploads a file to the owner folder, then saves it as a file Bookmark with no url', async () => {
+		const { auth } = fakeAuth({ getUser: { user: owner } })
+		const { storage, calls } = fakeStorage({})
+		const client = fakeClient({ data: [fileRow], error: null, status: 200 })
+		const file = new File(['pdf'], 'Report.PDF')
+		const { item } = await adapter({ ...client, auth, storage })('PUT', 'raindrop/file', { file, collectionId: 5 })
+
+		const [[, path, uploaded, options]] = calls
+		expect(path).toMatch(/^u1\/[0-9a-f-]{36}$/)
+		expect([uploaded, options]).toEqual([file, { contentType: 'application/pdf' }])
+		expect(client.calls).toEqual([
+			[
+				'save_bookmarks',
+				{
+					items: [{ collection_id: 5, type: 'file', file_path: path, file_name: 'Report.PDF', file_size: 3 }],
+				},
+			],
+		])
+		expect(item).toMatchObject({ link: '/file/7', fileType: 'file', type: 'file', reparse: false })
+	})
+
+	it('removes the uploaded file when saving its Bookmark fails', async () => {
+		const { auth } = fakeAuth({ getUser: { user: owner } })
+		const { storage, calls } = fakeStorage({})
+		const client = fakeClient({ data: null, error: { code: '23503', message: 'no such Collection' }, status: 409 })
+		const file = new File(['pdf'], 'a.pdf')
+		const call = adapter({ ...client, auth, storage })
+		await expect(call('PUT', 'raindrop/file', { file, collectionId: 9 })).rejects.toMatchObject({ status: 409 })
+		const [[, path], removed] = calls
+		expect(removed).toEqual(['files.remove', [path]])
+	})
+
+	it('refuses other types and files over 50 MB before uploading', async () => {
+		const { storage, calls } = fakeStorage({})
+		const client = fakeClient({})
+		const call = adapter({ ...client, storage })
+		await expect(call('PUT', 'raindrop/file', { file: new File(['x'], 'page.html') })).rejects.toMatchObject({
+			status: 415,
+		})
+		const big = { name: 'big.mp4', size: 50 * 1024 * 1024 + 1 }
+		await expect(call('PUT', 'raindrop/file', { file: big })).rejects.toMatchObject({ status: 413 })
+		expect([calls, client.calls]).toEqual([[], []])
+	})
+
+	it('opens a file through a short-lived link; ?download names it', async () => {
+		const { storage, calls } = fakeStorage({ 'files.createSignedUrl': { signedUrl: 'https://s.test/x' } })
+		const call = adapter({ ...fakeClient({ data: [fileRow], error: null, status: 200 }), storage })
+		expect(await call('GET', 'raindrop/7/file')).toEqual({ url: 'https://s.test/x' })
+		await call('GET', 'raindrop/7/file?download')
+		expect(calls).toEqual([
+			['files.createSignedUrl', 'u1/x', 60, { download: false }],
+			['files.createSignedUrl', 'u1/x', 60, { download: 'Report.PDF' }],
+		])
+	})
+
+	it('shows an uploaded image as its own cover, through one short-lived link per image', async () => {
+		const image = { ...fileRow, id: 8, file_path: 'u1/img', file_name: 'cat.JPG', cover_url: null }
+		const covered = { ...image, id: 9, file_path: 'u1/own', cover_url: 'https://c.test/own.png' }
+		const { storage, calls } = fakeStorage({
+			'files.createSignedUrls': [{ path: 'u1/img', signedUrl: 'https://s.test/img' }],
+		})
+		const client = fakeClient({ data: [image, covered, fileRow, row].map((r) => ({ ...r, count: 4 })) })
+		const { items } = await adapter({ ...client, storage })('GET', 'raindrops/0')
+		expect(items.map((i) => i.cover)).toEqual([
+			'https://s.test/img',
+			'https://c.test/own.png',
+			'https://example.com/c.png',
+			'https://example.com/c.png',
+		])
+		// The link is no cover choice, so editing never stores it
+		expect(items[0].media).not.toContainEqual({ link: 'https://s.test/img' })
+		expect(calls).toEqual([['files.createSignedUrls', ['u1/img'], 3600]])
+	})
+
+	it('answers 404 for a Bookmark that is not an uploaded file', async () => {
+		const call = adapter({ ...fakeClient({ data: [row], error: null, status: 200 }), ...fakeStorage({}) })
+		await expect(call('GET', 'raindrop/7/file')).rejects.toMatchObject({ status: 404 })
+	})
+
+	it('keeps a link Bookmark as it was', async () => {
+		const client = fakeClient({ data: [{ ...row, count: 1 }], error: null, status: 200 })
+		const { items } = await adapter(client)('GET', 'raindrops/0')
+		expect(items[0]).not.toHaveProperty('fileType')
+	})
+})
