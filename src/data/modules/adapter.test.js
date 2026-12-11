@@ -328,6 +328,36 @@ describe('adapter bookmarks', () => {
 		])
 	})
 
+	it("saves the extension's page details with the page images", async () => {
+		const client = fakeClient({ data: [row], error: null, status: 200 })
+		await adapter(client)('POST', 'raindrop', {
+			link: 'https://example.com/a',
+			title: 'A',
+			excerpt: 'About A',
+			cover: 'https://example.com/a.png',
+			media: [
+				{ type: 'image', link: 'https://example.com/a.png' },
+				{ type: 'image', link: 'https://example.com/b.png' },
+			],
+		})
+		expect(client.calls[0][1].items).toEqual([
+			{
+				url: 'https://example.com/a',
+				title: 'A',
+				description: 'About A',
+				cover_url: 'https://example.com/a.png',
+				images: ['https://example.com/a.png', 'https://example.com/b.png'],
+			},
+		])
+	})
+
+	it('finds the Bookmarks a URL already has, for the popup to open', async () => {
+		const client = fakeClient({ data: [3, 9], error: null, status: 200 })
+		const answer = await adapter(client)('GET', 'import/url/exists?url=https%3A%2F%2Fa.test%2Fx%3Fy%3D1')
+		expect(answer).toEqual({ result: true, ids: [3, 9] })
+		expect(client.calls).toEqual([['find_bookmarks', { url: 'https://a.test/x?y=1' }]])
+	})
+
 	it('saves many Bookmarks', async () => {
 		const client = fakeClient({ data: [row, { ...row, id: 8 }], error: null, status: 200 })
 		const { items } = await adapter(client)('POST', 'raindrops', {

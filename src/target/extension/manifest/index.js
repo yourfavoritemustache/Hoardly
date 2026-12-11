@@ -124,24 +124,22 @@ module.exports = ({ vendor, production = false }, l) => {
 		},
 
 		commands: {
+			//opens the popup, which saves the current tab
 			...(vendor != 'safari'
 				? {
-						_execute_action: {},
+						_execute_action: {
+							suggested_key:
+								vendor == 'chrome'
+									? {
+											default: 'Ctrl+Shift+S',
+										}
+									: {
+											default: 'Alt+X',
+											mac: 'MacCtrl+X',
+										},
+						},
 					}
 				: {}),
-
-			save_page: {
-				suggested_key:
-					vendor == 'chrome' || vendor == 'safari'
-						? {
-								default: 'Ctrl+Shift+S',
-							}
-						: {
-								default: 'Alt+X',
-								mac: 'MacCtrl+X',
-							},
-				description: '__MSG_savePage__',
-			},
 
 			open_raindrop_web: {
 				description: '__MSG_openRaindrop__',

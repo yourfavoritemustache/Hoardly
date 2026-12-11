@@ -161,11 +161,19 @@ const routes = {
 		return { result: true, items: (await withFileCovers(storage, rows)).map(toItem), count: rows[0]?.count ?? 0 }
 	},
 
-	// Saves at once, without parsing the page first; save_bookmarks sets needs_details for page details
+	// Saves at once, without parsing the page first; save_bookmarks sets needs_details for page details.
+	// media: the page images the extension read from the tab, kept as the cover picker's choices
 	'POST raindrop': async ({ rpc }, data) => {
-		const [row] = await rpc('save_bookmarks', { items: [toRow(data)] })
-		return { result: true, item: toItem(row) }
+		const row = { ...toRow(data), ...(data.media?.length && { images: data.media.map((m) => m.link) }) }
+		const [saved] = await rpc('save_bookmarks', { items: [row] })
+		return { result: true, item: toItem(saved) }
 	},
+
+	// The Bookmarks the URL already has, oldest first: the extension's popup opens the first instead of a new one
+	'GET import/url/exists': async ({ rpc }, data, params) => ({
+		result: true,
+		ids: await rpc('find_bookmarks', { url: params.get('url') }),
+	}),
 
 	// import: true (from Import) skips Duplicates, keeps the items' dates and fetches no page details
 	'POST raindrops': async ({ rpc }, { items, import: isImport }) => {

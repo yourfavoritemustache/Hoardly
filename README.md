@@ -23,6 +23,10 @@ Needs Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-devel
 - Other builds read `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the environment
 - Sign-up is off: make the owner's account in Supabase Studio (Authentication → Users → Add user)
 
+### Chrome extension
+
+Build, load and sign in: `docs/chrome-extension.md`.
+
 ### Scripts
 
 Make a Personal token in Settings → Integrations, then call any `api` function:

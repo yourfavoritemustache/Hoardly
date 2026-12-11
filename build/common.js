@@ -120,7 +120,7 @@ module.exports = ({ production, filename = '[name].[contenthash]' }, { profile }
 		rules: [
 			{
 				test: /\.js$/,
-				exclude: [/node_modules/, /build\/polyfills/],
+				exclude: [/node_modules/, /build[\\/]polyfills/],
 				oneOf: [
 					{
 						resourceQuery: /asis/,

@@ -17,9 +17,6 @@ async function onClicked({ menuItemId, pageUrl, srcUrl, linkUrl }, { windowId })
 		case 'save_image':
 			return open(`/add?link=${encodeURIComponent(srcUrl)}`)
 
-		case 'save_tabs':
-			return open('/extension/tabs/-1')
-
 		case 'open_app':
 			return browser.tabs.create({
 				url: config.links.app.index,
@@ -81,12 +78,6 @@ async function init() {
 		browser.contextMenus.create({
 			id: 'open_app',
 			title: browser.i18n.getMessage('openApp'),
-			contexts: ['action'],
-		}),
-
-		browser.contextMenus.create({
-			id: 'save_tabs',
-			title: browser.i18n.getMessage('saveTabs'),
 			contexts: ['action'],
 		}),
 

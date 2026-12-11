@@ -2,11 +2,9 @@ import React from 'react'
 import { Route, Navigate } from 'react-router-dom'
 import { target } from '~target'
 
-import Protected from '../_protected'
 import Layout from './layout'
 import Redirect from './redirect'
 import Electron from './electron'
-import Extension from './extension'
 import JWT from './jwt'
 import Login from './login'
 import TfaLogin from './tfa/login'
@@ -20,9 +18,6 @@ export default function PageAccount() {
 					switch (target) {
 						case 'electron':
 							return <Route path='*' element={<Electron />} />
-
-						case 'extension':
-							return <Route path='*' element={<Extension />} />
 
 						default:
 							return (
@@ -38,10 +33,6 @@ export default function PageAccount() {
 			</Route>
 
 			<Route path='confirm/:token' element={<Confirm />} />
-
-			<Route element={<Protected redirect />}>
-				<Route path='extension' element={<Extension />} />
-			</Route>
 		</Route>
 	)
 }

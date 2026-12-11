@@ -170,8 +170,8 @@ select results_eq(
 set local role authenticated;
 select results_eq(
 	$$select needs_details, images from api.refresh_bookmark((select id from public.bookmarks where url = 'https://a.test/blog/post?x=1'))$$,
-	$$values (true, '{https://a.test/img/cover.png,https://cdn.a.test/tw.png,https://img.test/body.jpg}'::text[])$$,
-	'refresh_bookmark answers the Bookmark, waiting for details, with its page images'
+	$$values (true, '{}'::text[])$$,
+	'refresh_bookmark answers the Bookmark, waiting for details, its page images cleared for the fetch to fill'
 );
 select api.refresh_bookmark((select id from public.bookmarks where url = 'https://a.test/flaky'));
 reset role;
