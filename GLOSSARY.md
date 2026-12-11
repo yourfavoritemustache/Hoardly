@@ -40,6 +40,10 @@ _Avoid_: Alarm, notification, due date
 A Bookmark whose address matches an older Bookmark's after both are normalized. The oldest copy is the original; the others are Duplicates.
 _Avoid_: Copy, double
 
+**Issue log**:
+Problems Hoardly hit while working on a Bookmark (such as a dead link or a page that timed out), each with its reason and time. It clears itself once Hoardly succeeds.
+_Avoid_: Error log, broken link, warnings
+
 **Personal token**:
 A secret the user creates so their own scripts can use Hoardly without signing in. It can be revoked at any time.
 _Avoid_: API key, access token, password

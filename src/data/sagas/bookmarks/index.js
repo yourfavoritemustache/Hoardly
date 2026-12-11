@@ -4,7 +4,8 @@ import single from './single'
 import space from './space'
 import selectMode from './selectMode'
 import recent from './recent'
+import details from './details'
 
 export default function* () {
-	yield all([space(), single(), draft(), selectMode(), recent()])
+	yield all([space(), single(), draft(), selectMode(), recent(), details()])
 }

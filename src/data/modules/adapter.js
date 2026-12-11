@@ -417,6 +417,8 @@ function toItem(row) {
 		collectionId: row.deleted_at ? -99 : (row.collection_id ?? -1),
 		reminder: row.remind_at ? { date: row.remind_at } : undefined,
 		tags: row.tags,
+		// Issue log, newest first: [{ reason, retry_at, created_at }]
+		issues: row.issues || [],
 	}
 }
 
