@@ -424,8 +424,8 @@ describe.skipIf(!url || !key || !serviceKey)('personal tokens against local Supa
 		expect(item.token).toMatch(/^hrd_[0-9a-f]{64}$/)
 
 		// As a script would: curl -X POST $URL/rest/v1/rpc/list_bookmarks -H "apikey: $KEY" -H "X-Hoardly-Token: hrd_..."
-		const script = (token) =>
-			fetch(`${url}/rest/v1/rpc/list_bookmarks`, {
+		const script = (token, fn = 'list_bookmarks', args = { space: 'all' }) =>
+			fetch(`${url}/rest/v1/rpc/${fn}`, {
 				method: 'POST',
 				headers: {
 					apikey: key,
@@ -433,11 +433,19 @@ describe.skipIf(!url || !key || !serviceKey)('personal tokens against local Supa
 					'Content-Type': 'application/json',
 					'Content-Profile': 'api',
 				},
-				body: JSON.stringify({ space: 'all' }),
+				body: JSON.stringify(args),
 			})
 		const res = await script(item.token)
 		expect(res.status).toBe(200)
 		expect((await res.json()).map((b) => b.url)).toEqual(['https://unreachable.invalid/token'])
+		const lastChange = async () => (await call('GET', 'tokens')).items[0].last_used_at
+		expect(await lastChange()).toBeNull()
+
+		// A call that changes data stamps the token's last change
+		const saved = await script(item.token, 'save_bookmarks', {
+			items: [{ url: 'https://unreachable.invalid/by-script' }],
+		})
+		expect(saved.status).toBe(200)
 		const { items } = await call('GET', 'tokens')
 		expect(items).toMatchObject([{ id: item.id, name: 'script' }])
 		expect(items[0].last_used_at).not.toBeNull()

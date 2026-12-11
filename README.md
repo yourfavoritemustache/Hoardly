@@ -32,7 +32,7 @@ curl -X POST "$SUPABASE_URL/rest/v1/rpc/list_bookmarks" -H "apikey: $SUPABASE_PU
   -H "X-Hoardly-Token: hrd_..." -H "Content-Profile: api" -H "Content-Type: application/json" -d '{"space": "all"}'
 ```
 
-Use POST: a GET call works but does not update the token's "last used".
+The token's "Last change" moves only when a call changes data (save, delete, move...); reads leave it as it is.
 
 ### Deploy
 

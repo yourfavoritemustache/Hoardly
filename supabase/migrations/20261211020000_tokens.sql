@@ -33,8 +33,8 @@ $$;
 
 -- The token's owner, or null. Definer: the request is still anon when this runs.
 -- A token made before the owner turned TOTP on matches nothing: it was not made by a session that gave the code.
--- shortcut: last_used_at is only written in read-write transactions (PostgREST runs GET as read only); use POST, as
--- supabase-js rpc does, or move the stamp elsewhere if GET calls must count.
+-- last_used_at is the token's last change: PostgREST runs calls to stable functions (reads) read only, where no
+-- write is allowed, so only calls that change data stamp it.
 create function public.token_owner(token text) returns uuid
 language plpgsql volatile security definer set search_path = '' as $$
 declare

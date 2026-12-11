@@ -63,7 +63,7 @@ export default function SettingsIntegrations() {
 					<Item key={token.id}>
 						<ItemTitle>{token.name}</ItemTitle>
 						<ItemInfo>
-							Created {when(token.created_at)} · Last used {when(token.last_used_at)}
+							Created {when(token.created_at)} · Last change {when(token.last_used_at)}
 						</ItemInfo>
 						<ItemActions>
 							<Button title={t.s('remove')} onClick={() => onRevoke(token)}>
