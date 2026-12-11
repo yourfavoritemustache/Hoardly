@@ -5,6 +5,7 @@ import parseISO from 'date-fns/parseISO'
 
 export function DateTime({ className = '', left, right, value, min, onChange, onFocus, onDoubleClick, ...etc }) {
 	const convert = useCallback((date) => {
+		if (!date) return ''
 		try {
 			return format(date instanceof Date ? date : parseISO(date), "yyyy-MM-dd'T'HH:mm")
 		} catch (e) {

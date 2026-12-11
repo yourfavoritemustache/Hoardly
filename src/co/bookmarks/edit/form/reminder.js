@@ -1,36 +1,27 @@
-import React, { useCallback, useMemo } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import t from '~t'
-import { add, nextSunday } from 'date-fns'
+import { reminderPresets } from './reminder_presets'
 
 import { DateTime } from '~co/common/form'
 import { More, Menu, MenuItem } from '~co/overlay/popover'
 import Icon from '~co/common/icon'
 import Button from '~co/common/button'
 
-function Templates({ onSetDate }) {
-	const templates = useMemo(
-		() => [
-			['Tomorrow', add(new Date(), { days: 1 })],
-			['This weekend', nextSunday(new Date())],
-			['Next week', add(new Date(), { weeks: 1 })],
-			['Random date', add(new Date(), { days: Math.floor(Math.random() * 365) })],
-		],
-		[],
-	)
-
+function Templates({ onSetDate, onCustom }) {
 	return (
 		<More
 			variant='outline'
 			content={<Icon name='reminder_add' />}
 			title={t.s('addReminder')}
-			onClick={() => onSetDate(new Date())}
+			onClick={() => onSetDate(Object.fromEntries(reminderPresets(new Date())).reminderThisWeekend)}
 		>
 			<Menu>
-				{templates.map(([title, date]) => (
-					<MenuItem key={title} onClick={() => onSetDate(date)}>
-						{title}
+				{reminderPresets(new Date()).map(([key, date]) => (
+					<MenuItem key={key} onClick={() => onSetDate(date)}>
+						{t.s(key)}
 					</MenuItem>
 				))}
+				<MenuItem onClick={onCustom}>{t.s('reminderCustom')}</MenuItem>
 			</Menu>
 		</More>
 	)
@@ -59,6 +50,22 @@ export default function BookmarkEditFormReminder({ item: { reminder }, onChange,
 		onSave()
 	}, [onChangeDate, onSave])
 
+	const [custom, setCustom] = useState(false)
+
+	if (!reminder.date && custom)
+		return (
+			<DateTime
+				left={<Icon name='reminder' />}
+				autoFocus
+				min={minDate}
+				onChange={(date) => {
+					setCustom(false)
+					onSetDate(date)
+				}}
+				onBlur={() => setCustom(false)}
+			/>
+		)
+
 	return reminder.date ? (
 		<>
 			<DateTime
@@ -75,6 +82,6 @@ export default function BookmarkEditFormReminder({ item: { reminder }, onChange,
 			/>
 		</>
 	) : (
-		<Templates onSetDate={onSetDate} />
+		<Templates onSetDate={onSetDate} onCustom={() => setCustom(true)} />
 	)
 }
