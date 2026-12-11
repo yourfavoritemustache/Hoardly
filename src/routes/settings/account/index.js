@@ -1,51 +1,38 @@
 import React from 'react'
 import t from '~t'
 import { Helmet } from 'react-helmet'
+import { useSelector } from 'react-redux'
+import { user as getUser } from '~data/selectors/user'
 
-import { Layout, Separator } from '~co/common/form'
+import { Layout, Label } from '~co/common/form'
 import { Header } from '~co/screen/splitview/main'
 import { Title } from '~co/common/header'
 import { Wrap } from '~co/common/list'
 
-import Profile from './profile'
-import Connect from './connect'
-import Usage from './usage'
 import LogoutAll from './logoutAll'
-import Reset from './reset'
-import Remove from './remove'
 
-export default (props) => (
-	<>
-		<Helmet>
-			<title>{t.s('accountSettings')}</title>
-		</Helmet>
-		<Header data-fancy>
-			<Title>{t.s('account')}</Title>
-		</Header>
+// The one account is managed in the Supabase dashboard, so this page only shows it and signs out
+export default (props) => {
+	const { email } = useSelector(getUser)
 
-		<Layout type='grid'>
-			<Profile {...props} />
+	return (
+		<>
+			<Helmet>
+				<title>{t.s('accountSettings')}</title>
+			</Helmet>
+			<Header data-fancy>
+				<Title>{t.s('account')}</Title>
+			</Header>
 
-			<Separator />
+			<Layout type='grid'>
+				<Label>{t.s('email')}</Label>
+				<div>{email}</div>
 
-			<Connect {...props} />
-
-			<Separator />
-
-			<Usage {...props} />
-
-			<Separator />
-
-			<div />
-			<Wrap>
-				<LogoutAll {...props} />
-			</Wrap>
-
-			<div />
-			<Wrap>
-				<Reset {...props} />
-				<Remove {...props} />
-			</Wrap>
-		</Layout>
-	</>
-)
+				<div />
+				<Wrap>
+					<LogoutAll {...props} />
+				</Wrap>
+			</Layout>
+		</>
+	)
+}

@@ -23,7 +23,16 @@ describe('adapter', () => {
 
 	it('leaves endpoints it does not know to the caller', () => {
 		const client = fakeClient({})
-		expect(adapter(client)('GET', 'tags/recent')).toBeUndefined()
+		expect(adapter(client)('GET', 'user/avatar')).toBeUndefined()
+		expect(client.calls).toEqual([])
+	})
+
+	it('answers recent Tags and recent searches with empty lists', async () => {
+		const client = fakeClient({})
+		const call = adapter(client)
+		expect(await call('GET', 'tags/recent')).toEqual({ result: true, items: [] })
+		expect(await call('GET', 'raindrops/recent/search')).toEqual({ result: true, items: [] })
+		expect(await call('DELETE', 'raindrops/recent/search')).toEqual({ result: true, modified: 1 })
 		expect(client.calls).toEqual([])
 	})
 

@@ -1,38 +1,19 @@
 import React from 'react'
 import { Route, Navigate } from 'react-router-dom'
-import { target } from '~target'
 
 import Layout from './layout'
 import Redirect from './redirect'
-import Electron from './electron'
-import JWT from './jwt'
 import Login from './login'
 import TfaLogin from './tfa/login'
-import Confirm from './confirm'
 
 export default function PageAccount() {
 	return (
 		<Route element={<Layout />}>
 			<Route element={<Redirect />}>
-				{(() => {
-					switch (target) {
-						case 'electron':
-							return <Route path='*' element={<Electron />} />
-
-						default:
-							return (
-								<>
-									<Route index element={<Navigate replace to='login' />} />
-									<Route path='login' element={<Login />} />
-								</>
-							)
-					}
-				})()}
-				<Route path='jwt' element={<JWT />} />
+				<Route index element={<Navigate replace to='login' />} />
+				<Route path='login' element={<Login />} />
 				<Route path='tfa/login/:token' element={<TfaLogin />} />
 			</Route>
-
-			<Route path='confirm/:token' element={<Confirm />} />
 		</Route>
 	)
 }

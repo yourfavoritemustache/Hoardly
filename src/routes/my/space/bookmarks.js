@@ -11,8 +11,8 @@ export default function PageMySpaceBookmarks({ cId, search, itemId }) {
 
 	const onBookmarkClick = useCallback(
 		(item) => {
-			//no preview in extension, so open in new tab instead
-			if (target == 'extension' && raindrops_click == 'preview') raindrops_click = 'new_tab'
+			//Hoardly has no in-app preview, so a saved Preview or Web choice opens a new tab
+			if (raindrops_click == 'preview' || raindrops_click == 'web') raindrops_click = 'new_tab'
 
 			switch (raindrops_click) {
 				case 'current_tab':
