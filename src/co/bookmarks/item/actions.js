@@ -7,7 +7,7 @@ import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 
 export default function BookmarkItemActions(props) {
-	const { _id, link, access, important, type } = props
+	const { _id, link, access, important } = props
 	const { className = '' } = props
 	const { onCopyLinkClick, onImportantClick, onRemoveClick } = props
 
@@ -28,22 +28,6 @@ export default function BookmarkItemActions(props) {
 				title={t.s('openInNewTab')}
 			>
 				<Icon name='open' />
-			</Button>
-
-			{/* preview */}
-			<Button
-				data-button='preview'
-				as={Link}
-				to={`item/${_id}/${type == 'link' ? 'web' : 'preview'}`}
-				variant='outline'
-				title={t.s('preview')}
-			>
-				<Icon name='show' />
-			</Button>
-
-			{/* web */}
-			<Button data-button='web' as={Link} to={`item/${_id}/web`} variant='outline' title={'Web ' + t.s('preview')}>
-				<Icon name='web' />
 			</Button>
 
 			{/* copy */}

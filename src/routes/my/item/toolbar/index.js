@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom'
 
 import { Space } from '~co/common/header'
 import Tabs from '~co/common/tabs'
-import Settings from './settings'
 import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 
@@ -17,14 +16,6 @@ export default function PageMyItemToolbar({ item, tab, tabs }) {
 				{
 					key: 'edit',
 					title: t.s('editMin'),
-				},
-				{
-					key: 'preview',
-					title: t.s('preview'),
-				},
-				{
-					key: 'web',
-					title: 'Web',
 				},
 			].filter(({ key }) => tabs.includes(key)),
 		[tabs],
@@ -43,8 +34,6 @@ export default function PageMyItemToolbar({ item, tab, tabs }) {
 			<Button as='a' href={item.link} target='_blank'>
 				<Icon name='open' />
 			</Button>
-
-			{tab == 'preview' && (item.type == 'article' || item.type == 'book') ? <Settings tab={tab} item={item} /> : null}
 		</>
 	)
 }

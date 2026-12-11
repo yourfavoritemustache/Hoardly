@@ -4,7 +4,6 @@ import single from './single'
 import draft from './draft'
 import selectMode from './selectMode'
 import sort from './sort'
-import html from './html'
 import recent from './recent'
 
 import { blankSelectMode } from '../../helpers/bookmarks'
@@ -30,10 +29,6 @@ export default function (state = initialState, action = {}) {
 	const caseSort = sort(state, action)
 	if (caseSort) state = caseSort
 
-	//Html
-	const caseHtml = html(state, action)
-	if (caseHtml) state = caseHtml
-
 	//Recent
 	const caseRecent = recent(state, action)
 	if (caseRecent) state = caseRecent
@@ -58,7 +53,6 @@ const initialState = Immutable({
 
 	elements: {},
 	meta: {},
-	html: {},
 
 	selectMode: blankSelectMode,
 })

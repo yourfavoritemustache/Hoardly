@@ -66,7 +66,7 @@ const initialState = Immutable({
 	raindrops_list_cover_right: false,
 	raindrops_click: 'new_tab',
 	// Hover buttons on a Bookmark
-	raindrops_buttons: ['preview', 'edit', 'remove'],
+	raindrops_buttons: ['edit', 'remove'],
 	raindrops_search_by_score: true,
 	raindrops_search_incollection: false,
 
@@ -76,12 +76,6 @@ const initialState = Immutable({
 
 	default_collection_view: 'list',
 	nested_view_legacy: false,
-
-	font_size: 0,
-	font_color: '',
-	font_family: '',
-
-	broken_level: '',
 
 	add_default_collection: 0, //last_used
 	add_auto_save: false,

@@ -1,7 +1,6 @@
 import React from 'react'
 import t from '~t'
 import Popover, { Menu, MenuItem, MenuSeparator } from '~co/overlay/popover'
-import { target } from '~target'
 import Api from '~data/modules/api'
 
 export default function BookmarksItemContextmenu({
@@ -11,7 +10,6 @@ export default function BookmarksItemContextmenu({
 	access,
 	reparse,
 	fileType,
-	type,
 	onContextMenuClose,
 	onRemoveClick,
 	onCopyLinkClick,
@@ -29,10 +27,6 @@ export default function BookmarksItemContextmenu({
 				<MenuItem onClick={onCopyLinkClick}>{t.s('copyLinkToClipboard')}</MenuItem>
 
 				<MenuSeparator />
-
-				{target != 'extension' && (
-					<MenuItem to={`item/${_id}/${type == 'link' ? 'web' : 'preview'}`}>{t.s('preview')}</MenuItem>
-				)}
 
 				{fileType ? (
 					// The file's link has a download name, so the page stays

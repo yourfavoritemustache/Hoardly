@@ -1,4 +1,4 @@
-export const normalizeItems = ({ tags, broken, duplicate, important, note, notag, types, reminder, created, lang }) => {
+export const normalizeItems = ({ tags, duplicate, important, note, notag, types, reminder, created }) => {
 	let items = []
 
 	if (important && important.count)
@@ -20,17 +20,6 @@ export const normalizeItems = ({ tags, broken, duplicate, important, note, notag
 		items.push({ _id: 'created', count: created.length, query: 'created:', top: true })
 		items.push(...created.map((date) => ({ ...date, query: `created:${date._id} ` })))
 	}
-
-	items.push({ _id: 'info', query: 'info:', top: true })
-	items.push({ _id: 'url', query: 'link:', top: true })
-
-	if (lang && lang.length) {
-		items.push({ _id: 'lang', query: 'lang:', top: true })
-		items.push(...lang.map((l) => ({ ...l, query: `lang:${l._id} ` })))
-	}
-
-	if (broken && broken.count)
-		items.push({ _id: 'broken', count: broken.count, query: 'broken:true ', top: true, quick: true })
 
 	if (duplicate && duplicate.count)
 		items.push({ _id: 'duplicate', count: duplicate.count, query: 'duplicate:true ', top: true, quick: true })

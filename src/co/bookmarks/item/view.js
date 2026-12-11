@@ -11,13 +11,12 @@ import Tags from './tags'
 import Reminder from './reminder'
 import Info from './info'
 import Actions from './actions'
-import { PreloadPreviewLink } from '~routes/my/item/tab/preview'
 
 export default function BookmarkItemView(props) {
 	const { innerRef, isDragging } = props
 	const { _id, link, title, excerpt, highlight, cover, favicon, domain, tags, note, reminder, view, access, spaceId } =
 		props
-	const { active, selected, selectModeEnabled, selectDisabled, important, broken, coverSize } = props
+	const { active, selected, selectModeEnabled, selectDisabled, important, coverSize } = props
 	const { onClick, onDoubleClick, onSelectClick, onContextMenu, onKeyUp } = props
 
 	return (
@@ -31,7 +30,6 @@ export default function BookmarkItemView(props) {
                     ${active && s.active}
                     ${selected && s.checked}
                     ${important && s.important}
-                    ${broken && s.broken}
                     ${isDragging && s.isDragging}
                     ${s[view]}
                     ${selectModeEnabled && s.selectModeEnabled}
@@ -84,8 +82,6 @@ export default function BookmarkItemView(props) {
 					>
 						{title}
 					</SuperLink>
-
-					<PreloadPreviewLink item={props} />
 				</article>
 			)}
 		</DragItem>

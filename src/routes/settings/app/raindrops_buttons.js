@@ -14,8 +14,6 @@ class SettingsAppRaindropsButtons extends React.Component {
 		['select', t.s('select'), 'select_all'],
 		['current_tab', t.s('open'), 'click'],
 		['new_tab', t.s('openInNewTab'), 'open'],
-		['preview', t.s('preview'), 'show'],
-		['web', 'Web', 'web'],
 		['copy', t.s('copyLinkToClipboard'), 'duplicates'],
 		['important', t.s('addToFavorites'), 'like'],
 		['tags', t.s('tags'), 'tag'],

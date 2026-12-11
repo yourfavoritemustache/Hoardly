@@ -2,7 +2,6 @@ import React from 'react'
 import _ from 'lodash-es'
 import t from '~t'
 import { monthDate } from '~modules/format/date'
-import { codeToLanguage } from '~modules/format/string'
 import { compact } from '~modules/format/number'
 import CollectionIcon from '~co/collections/item/icon'
 
@@ -60,17 +59,6 @@ export default function useItemInfo({ _id, query = '', count, top, ...other }) {
 			icon = 'note'
 			break
 
-		case 'lang':
-			icon = 'public'
-			if (top) title = t.s('language')
-			else title = t.format('langFilter', _.capitalize(codeToLanguage(_id)))
-			break
-
-		case 'broken':
-			icon = token
-			title = t.s('brokenLinks')
-			break
-
 		case 'duplicate':
 			icon = 'duplicates'
 			title = t.s(token + 's')
@@ -80,15 +68,6 @@ export default function useItemInfo({ _id, query = '', count, top, ...other }) {
 			title = other.title
 			info = other.path
 			icon = <CollectionIcon _id={_id} cover={other.cover} />
-			break
-
-		case 'info':
-			title = t.s('inTitleDescription')
-			icon = 'info'
-			break
-
-		case 'link':
-			title = t.s('inUrl')
 			break
 
 		case 'match':

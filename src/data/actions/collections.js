@@ -17,7 +17,6 @@ import {
 	COLLECTION_CHANGE_VIEW,
 	COLLECTIONS_CHANGE_VIEW,
 	COLLECTION_EMPTY_TRASH,
-	COLLECTION_COVER_UPLOAD_REQ,
 	COLLECTIONS_DEFAULTS_CHANGE,
 	COLLECTIONS_EXPAND_TO,
 	COLLECTIONS_TOGGLE_ALL,
@@ -101,14 +100,6 @@ export const oneChangeView = (_id, view) => ({
 export const oneEmptyTrash = () => ({
 	type: COLLECTION_REMOVE_REQ,
 	_id: -99,
-})
-
-export const oneCoverUpload = (_id, cover, onSuccess, onFail) => ({
-	type: COLLECTION_COVER_UPLOAD_REQ,
-	_id: parseInt(_id),
-	cover,
-	onSuccess: wrapFunc(onSuccess),
-	onFail: wrapFunc(onFail),
 })
 
 //Drafts

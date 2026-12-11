@@ -16,14 +16,7 @@ module.exports = ({ vendor, production = false }, l) => {
 	const json = {
 		manifest_version: 3,
 
-		//internal version bigger
-		version: version.replace(/^5/, '6'),
-		//showed for user (ignored in firefox)
-		...(vendor != 'firefox'
-			? {
-					version_name: version,
-				}
-			: {}),
+		version,
 
 		name: 'Hoardly' + (!production ? ' (Dev)' : ''),
 		description: '__MSG_appDesc__',
@@ -103,25 +96,11 @@ module.exports = ({ vendor, production = false }, l) => {
 			'storage',
 			...(vendor == 'chrome' || vendor == 'edge' ? ['sidePanel'] : []),
 			...(vendor == 'safari-ios' ? ['tabs'] : []),
-
-			//fix safari profiles cookies
-			...(vendor.startsWith('safari') ? ['nativeMessaging', 'cookies', 'declarativeNetRequestWithHostAccess'] : []),
 		],
 
 		optional_permissions: [...(vendor != 'safari-ios' ? ['tabs'] : [])],
 
-		host_permissions: [
-			...(!production ? ['http://localhost:3000/*'] : []),
-
-			//fix firefox cookie protection
-			...(vendor == 'firefox' ? ['*://api.raindrop.io/*'] : []),
-		],
-
 		optional_host_permissions: ['*://*/*'],
-
-		omnibox: {
-			keyword: 'rd',
-		},
 
 		commands: {
 			//opens the popup, which saves the current tab

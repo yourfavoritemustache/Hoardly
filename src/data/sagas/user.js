@@ -8,19 +8,14 @@ import {
 	USER_UPDATE_REQ,
 	USER_UPDATE_SUCCESS,
 	USER_UPDATE_ERROR,
-	USER_AVATAR_UPLOAD_REQ,
 	USER_REFRESH_REQ,
 	USER_LOGOUT_REQ,
 	USER_NOT_AUTHORIZED,
 	USER_LOGIN_PASSWORD,
-	USER_LOGIN_NATIVE,
-	USER_LOGIN_JWT,
 	USER_LOGIN_TFA,
 	USER_TFA_CONFIGURE,
 	USER_TFA_VERIFY,
 	USER_TFA_REVOKE,
-	USER_SEND_EMAIL_CONFIRM,
-	USER_CONFIRM_EMAIL,
 } from '../constants/user'
 
 //Requests
@@ -28,11 +23,8 @@ export default function* () {
 	yield takeLatest([USER_LOAD_REQ, USER_REFRESH_REQ], loadUser)
 
 	yield takeLatest(USER_UPDATE_REQ, updateUser)
-	yield takeLatest(USER_AVATAR_UPLOAD_REQ, uploadAvatar)
 
 	yield takeLatest(USER_LOGIN_PASSWORD, loginWithPassword)
-	yield takeLatest(USER_LOGIN_NATIVE, loginNative)
-	yield takeLatest(USER_LOGIN_JWT, loginJWT)
 	yield takeLatest(USER_LOGIN_TFA, loginTFA)
 
 	yield takeLatest(USER_LOGOUT_REQ, logout)
@@ -40,9 +32,6 @@ export default function* () {
 	yield takeLatest(USER_TFA_CONFIGURE, tfaConfigure)
 	yield takeLatest(USER_TFA_VERIFY, tfaVerify)
 	yield takeLatest(USER_TFA_REVOKE, tfaRevoke)
-
-	yield takeLatest(USER_SEND_EMAIL_CONFIRM, sendEmailConfirm)
-	yield takeLatest(USER_CONFIRM_EMAIL, confirmEmail)
 }
 
 function* loadUser({ ignore = false, reset = true, way, onSuccess, onFail }) {
@@ -71,18 +60,6 @@ function* updateUser({ ignore = false, onSuccess, onFail, ...action }) {
 	}
 }
 
-function* uploadAvatar({ avatar, ignore = false, onSuccess, onFail }) {
-	if (ignore) return
-
-	try {
-		const { user } = yield call(Api.upload, 'user/avatar', { avatar })
-
-		yield put({ type: USER_UPDATE_SUCCESS, user, onSuccess })
-	} catch (error) {
-		yield put({ type: USER_UPDATE_ERROR, error, onFail })
-	}
-}
-
 function* loginWithPassword({ email, password, onSuccess, onFail }) {
 	try {
 		const { tfa } = yield call(Api.post, 'auth/email/login', { email, password })
@@ -95,34 +72,6 @@ function* loginWithPassword({ email, password, onSuccess, onFail }) {
 		yield put({ type: USER_REFRESH_REQ, way: 'login', onSuccess })
 	} catch (error) {
 		yield put({ type: USER_LOAD_ERROR, error, way: 'login', onFail })
-	}
-}
-
-function* loginNative({ params, onSuccess, onFail }) {
-	try {
-		const { auth, tfa, ...etc } = yield call(Api.get, 'auth/' + params.provider + '/native' + params.token)
-
-		if (tfa) {
-			onSuccess({ tfa })
-			return
-		}
-
-		if (!auth) throw new ApiError(etc)
-
-		yield put({ type: USER_REFRESH_REQ, way: 'native', onSuccess })
-	} catch (error) {
-		yield put({ type: USER_LOAD_ERROR, error, way: 'native', onFail })
-	}
-}
-
-function* loginJWT({ token, onSuccess, onFail }) {
-	try {
-		const { result, ...etc } = yield call(Api.post, 'auth/jwt', { token })
-		if (!result) throw new ApiError(etc)
-
-		yield put({ type: USER_REFRESH_REQ, way: 'jwt', onSuccess })
-	} catch (error) {
-		yield put({ type: USER_LOAD_ERROR, error, way: 'jwt', onFail })
 	}
 }
 
@@ -178,26 +127,6 @@ function* tfaRevoke({ ignore = false, code, onSuccess, onFail }) {
 	try {
 		const { user } = yield call(Api.del, 'user/tfa', { code })
 		yield put({ type: USER_UPDATE_SUCCESS, user })
-		onSuccess()
-	} catch (error) {
-		onFail(error)
-	}
-}
-
-function* sendEmailConfirm({ ignore = false, onSuccess, onFail }) {
-	if (ignore) return
-
-	try {
-		yield call(Api.post, `user/send_email_confirm`)
-		onSuccess()
-	} catch (error) {
-		onFail(error)
-	}
-}
-
-function* confirmEmail({ token, onSuccess, onFail }) {
-	try {
-		yield call(Api.post, 'auth/email/confirm', { token })
 		onSuccess()
 	} catch (error) {
 		onFail(error)

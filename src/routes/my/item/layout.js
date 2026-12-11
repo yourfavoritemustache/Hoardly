@@ -1,14 +1,12 @@
 import React, { useState, useCallback, useEffect } from 'react'
-import { useSelector } from 'react-redux'
 import { Outlet, useParams } from 'react-router-dom'
 import sessionStorage from '~modules/sessionStorage'
 
 import * as Reader from '~co/screen/splitview/reader'
 import Toolbar from './toolbar'
 
-export default function PageMyItemLayout({ tabs, item, webViewRef }) {
+export default function PageMyItemLayout({ tabs, item }) {
 	const { '*': tab } = useParams()
-	const font_color = useSelector((state) => state.config.font_color)
 
 	const [fullscreen, setFullscreen] = useState(false)
 	const onFullscreenClick = useCallback(() => setFullscreen((f) => !f), [])
@@ -24,11 +22,8 @@ export default function PageMyItemLayout({ tabs, item, webViewRef }) {
 	)
 
 	return (
-		<Reader.default
-			fullscreen={fullscreen}
-			data-theme={tab == 'preview' && item.type == 'article' && font_color ? font_color : undefined}
-		>
-			<Reader.Header data-no-shadow={tab != 'web'} backTo='../' onFullscreenClick={onFullscreenClick}>
+		<Reader.default fullscreen={fullscreen}>
+			<Reader.Header data-no-shadow backTo='../' onFullscreenClick={onFullscreenClick}>
 				<Toolbar item={item} tab={tab} tabs={tabs} />
 			</Reader.Header>
 
