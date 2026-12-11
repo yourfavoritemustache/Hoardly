@@ -24,7 +24,7 @@ export default function BookmarkEditFormDate({ item: { created, issues = [] } })
 						<ShortDateTime date={created_at} />
 						{retry_at ? (
 							<>
-								, {t.s('retryAt')} <ShortDateTime date={retry_at} />
+								, {t.s('retrying')} <ShortDateTime date={retry_at} />
 							</>
 						) : null}
 					</SubLabel>

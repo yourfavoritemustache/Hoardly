@@ -66,7 +66,10 @@ begin
 			continue;
 		end if;
 		if x.status_code between 200 and 299 then
-			delete from public.bookmark_issues i where i.bookmark_id = x.id;
+			-- An answer Hoardly can't read is no success: it keeps the earlier entries
+			if coalesce(x.content_type, 'text/html') ~* '^\s*(text/html|application/xhtml|image/|video/|audio/|application/pdf)' then
+				delete from public.bookmark_issues i where i.bookmark_id = x.id;
+			end if;
 			select * into p from public.page_details(x.url, x.content_type, x.content);
 			update public.bookmarks b set
 				title = case when b.title in ('', b.url) then coalesce(p.title, b.title) else b.title end,

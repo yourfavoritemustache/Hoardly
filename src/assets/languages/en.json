@@ -14,7 +14,7 @@
 	"saveError": "Saving error!",
 	"saveSuccess": "Saved successfully!",
 	"saved": "Saved",
-	"retryAt": "retrying",
+	"retrying": "retrying",
 	"removeSuccess": "Item deleted!",
 	"fileUploadUnable": "File cannot be uploaded!",
 	"fileUploadError": "Upload error. Try again!",
