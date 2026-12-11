@@ -1,0 +1,43 @@
+import { call, put, takeEvery, select, delay, fork } from 'redux-saga/effects'
+import Api from '../../modules/api'
+
+import {
+	BOOKMARK_CREATE_SUCCESS,
+	BOOKMARK_UPDATE_SUCCESS,
+	BOOKMARK_LOAD_SUCCESS,
+	BOOKMARK_DRAFT_LOAD_SUCCESS,
+} from '../../constants/bookmarks'
+
+// While a Bookmark waits for its page fetch (after a save or Refresh), asks for it again every 10 s, so the list and
+// the edit panel show its details or a new Issue log entry without reloading the page. Stops once the fetch is done or
+// a new entry is logged (the retry is minutes to a day away), or after 3 minutes (the job runs every minute).
+const polling = new Set()
+
+export default function* () {
+	yield takeEvery([BOOKMARK_CREATE_SUCCESS, BOOKMARK_UPDATE_SUCCESS, BOOKMARK_DRAFT_LOAD_SUCCESS], watch)
+}
+
+function* watch({ item }) {
+	for (const it of Array.isArray(item) ? item : [item])
+		if (it?.reparse && it._id && !polling.has(it._id)) yield fork(poll, it)
+}
+
+export function* poll({ _id, issues = [] }) {
+	polling.add(_id)
+	try {
+		for (let i = 0; i < 18; i++) {
+			yield delay(10000)
+			const { item } = yield call(Api.get, `raindrop/${_id}`)
+			yield put({ type: BOOKMARK_LOAD_SUCCESS, _id, item })
+			// Open edit panels; the draft keeps the fields the user is changing
+			const drafts = yield select((state) => state.bookmarks.drafts)
+			for (const key in drafts)
+				if (drafts[key]?.item?._id == _id) yield put({ type: BOOKMARK_DRAFT_LOAD_SUCCESS, _id: key, item })
+			if (!item.reparse || (item.issues || []).length != issues.length) return
+		}
+	} catch (e) {
+		// Gone (deleted) or offline: the next page load shows it
+	} finally {
+		polling.delete(_id)
+	}
+}
