@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(18);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -46,6 +46,22 @@ set local role anon;
 select set_config('request.headers', '{"x-hoardly-token": "hrd_wrong"}', true);
 select throws_ok('select public.check_token()', 'PT401', 'invalid token', 'a token that matches nothing is a 401');
 
+-- A signed-in session keeps its own identity, header or not
+set local role authenticated;
+set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000b"}';
+select set_config('request.headers', json_build_object('x-hoardly-token', current_setting('test.token'))::text, true);
+select public.check_token();
+select is(auth.uid(), '00000000-0000-0000-0000-00000000000b'::uuid, 'a signed-in request ignores the header');
+
+-- Turning TOTP on retires the tokens made before it
+reset role;
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at)
+values (gen_random_uuid(), '00000000-0000-0000-0000-00000000000a', 'app', 'totp', 'verified', now() + interval '1 minute', now());
+set local role anon;
+select throws_ok('select public.check_token()', 'PT401', 'invalid token', 'a token made before TOTP was turned on is a 401');
+reset role;
+delete from auth.mfa_factors where user_id = '00000000-0000-0000-0000-00000000000a';
+
 -- revoke_token
 set local role authenticated;
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"}';
@@ -60,6 +76,7 @@ select is(
 	false,
 	'signed-in sessions cannot probe tokens'
 );
+select ok(has_function_privilege('service_role', 'public.check_token()', 'execute'), 'secret-key requests can run the check');
 
 select * from finish();
 rollback;

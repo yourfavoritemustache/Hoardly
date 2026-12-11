@@ -32,16 +32,23 @@ language sql volatile as $$
 $$;
 
 -- The token's owner, or null. Definer: the request is still anon when this runs.
+-- A token made before the owner turned TOTP on matches nothing: it was not made by a session that gave the code.
 -- shortcut: last_used_at is only written in read-write transactions (PostgREST runs GET as read only); use POST, as
 -- supabase-js rpc does, or move the stamp elsewhere if GET calls must count.
 create function public.token_owner(token text) returns uuid
 language plpgsql volatile security definer set search_path = '' as $$
 declare
+	token_hash bytea := sha256(convert_to(token, 'UTF8'));
 	owner uuid;
 begin
-	select owner_id into owner from public.api_tokens where hash = sha256(convert_to(token, 'UTF8'));
+	select t.owner_id into owner from public.api_tokens t
+	where t.hash = token_hash
+		and not exists (
+			select from auth.mfa_factors f
+			where f.user_id = t.owner_id and f.status = 'verified' and f.created_at > t.created_at
+		);
 	if owner is not null and current_setting('transaction_read_only') = 'off' then
-		update public.api_tokens set last_used_at = now() where hash = sha256(convert_to(token, 'UTF8'));
+		update public.api_tokens set last_used_at = now() where hash = token_hash;
 	end if;
 	return owner;
 end
@@ -59,7 +66,8 @@ declare
 	token text := nullif(current_setting('request.headers', true), '')::json ->> 'x-hoardly-token';
 	owner uuid;
 begin
-	if token is null then
+	-- A signed-in session (or the secret key) keeps its own identity
+	if token is null or current_user <> 'anon' then
 		return;
 	end if;
 	owner := public.token_owner(token);
@@ -71,7 +79,7 @@ begin
 end
 $$;
 revoke execute on function public.check_token from public;
-grant execute on function public.check_token to anon, authenticated;
+grant execute on function public.check_token to anon, authenticated, service_role;
 
 alter role authenticator set pgrst.db_pre_request = 'public.check_token';
 notify pgrst, 'reload config';
