@@ -309,25 +309,20 @@ function* screenshot({ _id, ignore = false, onSuccess, onFail }) {
 	}
 }
 
-function* reparse({ _id, ignore = false, onSuccess, onFail }) {
+// The page's details only fill empty fields. imageOnly empties none: the server lets the page's cover replace the
+// Bookmark's, which stays when the page has none.
+export function* reparse({ _id, imageOnly = false, ignore = false, onSuccess, onFail }) {
 	if (ignore || !_id) return
 
 	try {
 		const state = yield select()
 		const item = getBookmark(state.bookmarks, _id)
+		const pleaseParse = { date: new Date(), imageOnly }
 
 		yield put({
 			type: BOOKMARK_UPDATE_REQ,
 			_id: item._id,
-			set: {
-				title: item.link,
-				excerpt: '',
-				cover: '',
-				media: [],
-				pleaseParse: {
-					date: new Date(),
-				},
-			},
+			set: imageOnly ? { pleaseParse } : { title: item.link, excerpt: '', cover: '', media: [], pleaseParse },
 			onSuccess,
 		})
 	} catch (error) {

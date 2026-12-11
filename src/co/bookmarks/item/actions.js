@@ -5,6 +5,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import Button from '~co/common/button'
 import Icon from '~co/common/icon'
+import Refresh from '~co/bookmarks/refresh'
 
 export default function BookmarkItemActions(props) {
 	const { _id, link, access, important } = props
@@ -56,6 +57,8 @@ export default function BookmarkItemActions(props) {
 					<Button data-button='edit' as={Link} to={`item/${_id}/edit`} variant='outline'>
 						{t.s('editMin')}
 					</Button>
+
+					<Refresh {...props} />
 
 					{/* remove */}
 					<Button data-button='remove' variant='outline' title={t.s('remove')} onClick={onRemoveClick}>

@@ -435,7 +435,7 @@ describe('adapter bookmarks', () => {
 		expect(answer).toEqual({ result: true, item })
 		expect(client.calls).toEqual([
 			['update_bookmark', { id: 7, patch: { title: 'https://example.com/a', description: '', cover_url: null } }],
-			['refresh_bookmark', { id: 7 }],
+			['refresh_bookmark', { id: 7, image_only: false }],
 		])
 	})
 

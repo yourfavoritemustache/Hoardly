@@ -20,3 +20,8 @@ for button in current_tab new_tab preview web copy important tags edit remove
     :global(.button-{button}) [data-button={button}] {
         display: grid
     }
+
+// shortcut: Refresh rides on the Edit setting; make it its own choice in settings if someone wants them apart
+:global(.button-edit) [data-button=refresh] {
+    display: grid
+}

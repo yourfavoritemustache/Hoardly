@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(28);
+select plan(31);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -191,6 +191,34 @@ select results_eq(
 	$$select title, cover_url, favicon_url, images from pg_temp.bm('https://a.test/blog/post?x=1')$$,
 	$$values ('New title', null, 'https://a.test/blog/favicon.ico', '{}'::text[])$$,
 	'a refreshed page fills the fields emptied by the refresh'
+);
+
+-- Refresh image: the page's cover replaces the one the user picked; title and description stay
+set local role authenticated;
+select api.refresh_bookmark((select id from public.bookmarks where url = 'https://a.test/mine'), image_only => true);
+reset role;
+select pg_temp.answer('https://a.test/mine', 200, (select html from page));
+select public.fill_details();
+select results_eq(
+	$$select title, description, cover_url, replace_cover from pg_temp.bm('https://a.test/mine')$$,
+	$$values ('My title', 'My words', 'https://a.test/img/cover.png', false)$$,
+	'Refresh image replaces the cover and keeps title and description'
+);
+-- A page with no image keeps the cover, and says so in the Issue log
+set local role authenticated;
+select api.refresh_bookmark((select id from public.bookmarks where url = 'https://a.test/mine'), image_only => true);
+reset role;
+select pg_temp.answer('https://a.test/mine', 200, '<html><head><title>No image</title></head></html>');
+select public.fill_details();
+select results_eq(
+	$$select cover_url, replace_cover from pg_temp.bm('https://a.test/mine')$$,
+	$$values ('https://a.test/img/cover.png', false)$$,
+	'Refresh image of a page with no image keeps the cover'
+);
+select is(
+	(select reason from public.bookmark_issues i join public.bookmarks b on b.id = i.bookmark_id where b.url = 'https://a.test/mine'),
+	'Page read, but no image found for the cover',
+	'Refresh image of a page with no image logs it'
 );
 
 -- Another owner cannot refresh it

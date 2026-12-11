@@ -3,7 +3,7 @@ import React from 'react'
 import t from '~t'
 import { Prompt } from 'react-router-dom'
 import { connect } from 'react-redux'
-import { draftLoad, draftCommit, draftChange, oneRemove, oneRecover } from '~data/actions/bookmarks'
+import { draftLoad, draftCommit, draftChange, oneRemove, oneRecover, oneReparse } from '~data/actions/bookmarks'
 import { getDraftItem, getDraftStatus, makeDraftUnsaved } from '~data/selectors/bookmarks'
 import { target } from '~target'
 
@@ -106,6 +106,13 @@ class EditBookmarkContainer extends React.Component {
 				)
 		},
 
+		// Saves first: the refreshed answer replaces the draft, unsaved edits with it
+		onRefresh: (imageOnly) =>
+			this.handlers
+				.onSave()
+				.then(() => this.props.oneReparse(this.props.item._id, undefined, Error, imageOnly))
+				.catch(() => {}), // onSave already showed the error
+
 		onRecover: () => {
 			const {
 				oneRecover,
@@ -152,5 +159,5 @@ export default connect(
 			unsaved: getDraftUnsaved(state, _id),
 		})
 	},
-	{ draftLoad, draftCommit, draftChange, oneRemove, oneRecover },
+	{ draftLoad, draftCommit, draftChange, oneRemove, oneRecover, oneReparse },
 )(EditBookmarkContainer)

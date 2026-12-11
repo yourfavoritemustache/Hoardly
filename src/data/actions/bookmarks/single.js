@@ -50,9 +50,10 @@ export const oneScreenshot = (_id, onSuccess, onFail) => ({
 	onFail: wrapFunc(onFail),
 })
 
-export const oneReparse = (_id, onSuccess, onFail) => ({
+export const oneReparse = (_id, onSuccess, onFail, imageOnly = false) => ({
 	type: BOOKMARK_REPARSE,
 	_id: parseInt(_id),
+	imageOnly,
 	onSuccess: wrapFunc(onSuccess),
 	onFail: wrapFunc(onFail),
 })
