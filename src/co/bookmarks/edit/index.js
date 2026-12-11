@@ -108,7 +108,10 @@ class EditBookmarkContainer extends React.Component {
 
 		// Saves first: the refreshed answer replaces the draft, unsaved edits with it
 		onRefresh: (imageOnly) =>
-			this.handlers.onSave().then(() => this.props.oneReparse(this.props.item._id, undefined, Error, imageOnly)),
+			this.handlers
+				.onSave()
+				.then(() => this.props.oneReparse(this.props.item._id, undefined, Error, imageOnly))
+				.catch(() => {}), // onSave already showed the error
 
 		onRecover: () => {
 			const {
