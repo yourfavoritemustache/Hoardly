@@ -6,7 +6,7 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ## Reminder presets (#68, 2026-12-11)
 
-In the bookmark edit form, a plain click on the Reminder button sets the reminder to this weekend (the next Sunday; on a Sunday, the one after) at the current time of day, instead of now. Its menu offers Tomorrow, This weekend, Next week, In 1 month (31 Jan gives the last day of February) and Custom date, all keeping the time of day; Random date is gone. Custom date opens the date-time picker and saves only once a date is picked; leaving it without picking adds no reminder. The labels are translation keys (English only for now; other languages fall back to it). Vitest covers the preset dates.
+In the bookmark edit form, a plain click on the Reminder button sets the reminder to this weekend (the coming Sunday) at the current time of day, instead of now; on a Saturday or Sunday it sets next week. Its menu offers Tomorrow, This weekend (not shown on a Saturday or Sunday), Next week, In 1 month (31 Jan gives the last day of February) and Custom date, all keeping the time of day; Random date is gone. Custom date opens the date-time picker and saves only once a date is picked; leaving it without picking adds no reminder. The labels are translation keys (English only for now; other languages fall back to it). Vitest covers the preset dates.
 
 ## Remove leftover Raindrop-server screens and calls (#69, 2026-12-11)
 

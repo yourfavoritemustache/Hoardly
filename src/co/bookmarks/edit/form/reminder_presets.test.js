@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { reminderPresets } from './reminder_presets'
+import { reminderPresets, defaultReminder } from './reminder_presets'
 
 const at = (now) => Object.fromEntries(reminderPresets(now))
 
@@ -23,12 +23,25 @@ describe('reminderPresets', () => {
 		expect(at(wed).reminderInMonth).toEqual(new Date(2026, 0, 10, 14, 30))
 	})
 
-	it('this weekend on Saturday is the next day', () => {
-		expect(at(new Date(2025, 11, 13, 9, 0)).reminderThisWeekend).toEqual(new Date(2025, 11, 14, 9, 0))
+	it('has no this weekend on Saturday or Sunday', () => {
+		for (const day of [13, 14]) {
+			const now = new Date(2025, 11, day, 9, 0)
+			expect(reminderPresets(now).map(([key]) => key)).toEqual([
+				'reminderTomorrow',
+				'reminderNextWeek',
+				'reminderInMonth',
+			])
+		}
 	})
 
-	it('this weekend on Sunday is the following Sunday', () => {
-		expect(at(new Date(2025, 11, 14, 9, 0)).reminderThisWeekend).toEqual(new Date(2025, 11, 21, 9, 0))
+	it('defaults to this weekend, or next week on a weekend', () => {
+		expect(defaultReminder(wed)).toEqual(new Date(2025, 11, 14, 14, 30))
+		expect(defaultReminder(new Date(2025, 11, 13, 9, 0))).toEqual(new Date(2025, 11, 20, 9, 0))
+		expect(defaultReminder(new Date(2025, 11, 14, 9, 0))).toEqual(new Date(2025, 11, 21, 9, 0))
+	})
+
+	it('this weekend on Friday is the coming Sunday', () => {
+		expect(at(new Date(2025, 11, 12, 9, 0)).reminderThisWeekend).toEqual(new Date(2025, 11, 14, 9, 0))
 	})
 
 	it('in 1 month from 31 Jan clamps to end of February', () => {

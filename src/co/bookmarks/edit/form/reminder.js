@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import t from '~t'
-import { reminderPresets, thisWeekend } from './reminder_presets'
+import { reminderPresets, defaultReminder } from './reminder_presets'
 
 import { DateTime } from '~co/common/form'
 import { More, Menu, MenuItem } from '~co/overlay/popover'
@@ -13,7 +13,7 @@ function Templates({ onSetDate, onCustom }) {
 			variant='outline'
 			content={<Icon name='reminder_add' />}
 			title={t.s('addReminder')}
-			onClick={() => onSetDate(thisWeekend(new Date()))}
+			onClick={() => onSetDate(defaultReminder(new Date()))}
 		>
 			<Menu>
 				{reminderPresets(new Date()).map(([key, date]) => (
