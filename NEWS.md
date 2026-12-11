@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Release 1.0 (tag `v1.0`, 2026-12-11)
+
+Hoardly 1.0: `main` at `bee39a0`, tagged `v1.0`, version 1.0.0 in `package.json`. It holds every entry below, plus `bee39a0`, merged without a pull request, which redraws the extension's toolbar icon (`action.svg` and its Chrome and Safari PNGs).
+
 ## Manual Refresh: image only or all fields (#73, 2026-12-11)
 
 A Refresh button in the edit panel (next to Remove) and among a Bookmark's hover actions in lists (next to Edit, shown whenever Edit is) asks: **Refresh image** or **Refresh all fields**. Refresh all fields is the context menu's Refresh preview (title, description and cover emptied, then filled from the page). Refresh image calls `refresh_bookmark(id, image_only => true)`, which a new migration adds along with a `replace_cover` flag on `bookmarks`: `fill_details` then lets the page's cover replace the Bookmark's, a picked one too, while a page with no image (logged in the Issue log) or a failed fetch keeps it; the flag clears once the fetch is done. Title, description, note and Tags stay (page details fill empty fields only, so an empty title or description is filled too), and the image choices come from the page. The edit panel saves unsaved changes first. The button shows a spinner while the Bookmark waits for its details, and is hidden for uploaded files. A failed refresh lands in the Issue log as any fetch does. pgTAP covers Refresh image replacing the cover and keeping title and description, and a page with no image keeping the cover; Vitest what each choice sends.
