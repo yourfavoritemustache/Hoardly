@@ -23,6 +23,17 @@ Needs Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-devel
 - Other builds read `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the environment
 - Sign-up is off: make the owner's account in Supabase Studio (Authentication → Users → Add user)
 
+### Scripts
+
+Make a Personal token in Settings → Integrations, then call any `api` function:
+
+```sh
+curl -X POST "$SUPABASE_URL/rest/v1/rpc/list_bookmarks" -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+  -H "X-Hoardly-Token: hrd_..." -H "Content-Profile: api" -H "Content-Type: application/json" -d '{"space": "all"}'
+```
+
+Use POST: a GET call works but does not update the token's "last used".
+
 ### Deploy
 
 Static site on Cloudflare Pages, backend on Supabase Cloud. Nothing runs on Cloudflare but the files.

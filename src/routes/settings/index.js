@@ -7,6 +7,7 @@ import Account from './account'
 import App from './app'
 import Extension from './extension'
 import Import from './import'
+import Integrations from './integrations'
 import Tfa from './tfa'
 
 export default function PageSettings() {
@@ -17,6 +18,7 @@ export default function PageSettings() {
 			<Route path='app' element={<App />} />
 			<Route path='extension' element={<Extension />} />
 			<Route path='import' element={<Import />} />
+			<Route path='integrations' element={<Integrations />} />
 			<Route path='tfa' element={<Tfa />} />
 		</Route>
 	)

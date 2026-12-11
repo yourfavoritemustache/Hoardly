@@ -994,3 +994,23 @@ describe('adapter file uploads', () => {
 		expect(items[0]).not.toHaveProperty('fileType')
 	})
 })
+
+describe('adapter personal tokens', () => {
+	it('lists, creates and revokes tokens', async () => {
+		const token = { id: 3, name: 'script', created_at: '2026-12-11T00:00:00Z', last_used_at: null }
+		let client = fakeClient({ data: [token], error: null, status: 200 })
+		expect(await adapter(client)('GET', 'tokens')).toEqual({ result: true, items: [token] })
+		expect(client.calls).toEqual([['list_tokens', undefined]])
+
+		client = fakeClient({ data: [{ ...token, token: 'hrd_x' }], error: null, status: 200 })
+		expect(await adapter(client)('POST', 'tokens', { name: 'script' })).toEqual({
+			result: true,
+			item: { ...token, token: 'hrd_x' },
+		})
+		expect(client.calls).toEqual([['create_token', { name: 'script' }]])
+
+		client = fakeClient({ data: 1, error: null, status: 200 })
+		expect(await adapter(client)('DELETE', 'token/3')).toEqual({ result: true })
+		expect(client.calls).toEqual([['revoke_token', { id: 3 }]])
+	})
+})
