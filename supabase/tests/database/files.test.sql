@@ -89,10 +89,11 @@ select isnt_empty($$select * from api.list_bookmarks('trash')$$, 'the file stays
 
 reset role;
 select vault.create_secret('http://storage.test/', 'project_url');
-select vault.create_secret('sk_test', 'service_role_key');
-create function pg_temp.deletes() returns table (url text, key text)
+select vault.create_secret('sb_secret_test', 'secret_key');
+create function pg_temp.deletes() returns table (url text, key text, bearer boolean)
 language sql as $$
-	select q.url, q.headers ->> 'Authorization' from net.http_request_queue q where q.method = 'DELETE' order by q.id
+	select q.url, q.headers ->> 'apikey', q.headers ? 'Authorization'
+	from net.http_request_queue q where q.method = 'DELETE' order by q.id
 $$;
 set local role authenticated;
 
@@ -104,9 +105,9 @@ reset role;
 select results_eq(
 	$$select * from pg_temp.deletes()$$,
 	$$values
-		('http://storage.test/storage/v1/object/files/00000000-0000-0000-0000-00000000000a/one', 'Bearer sk_test'),
-		('http://storage.test/storage/v1/object/files/00000000-0000-0000-0000-00000000000a/two', 'Bearer sk_test')$$,
-	'delete forever and empty Trash ask Storage to delete each file, and only files'
+		('http://storage.test/storage/v1/object/files/00000000-0000-0000-0000-00000000000a/one', 'sb_secret_test', false),
+		('http://storage.test/storage/v1/object/files/00000000-0000-0000-0000-00000000000a/two', 'sb_secret_test', false)$$,
+	'delete forever and empty Trash ask Storage to delete each file, and only files, with the secret key as apikey'
 );
 select is_empty($$select * from public.bookmarks$$, 'the Bookmarks are gone');
 
