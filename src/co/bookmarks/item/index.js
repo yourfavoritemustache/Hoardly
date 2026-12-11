@@ -13,6 +13,7 @@ import {
 import * as bookmarksActions from '~data/actions/bookmarks'
 import { copyText } from '~modules/browser'
 import { openTab } from '~target'
+import { Error } from '~co/overlay/dialog'
 
 import View from './view'
 import Contextmenu from './contextmenu'
@@ -77,7 +78,7 @@ class BookmarkItem extends React.Component {
 
 		onReparseClick: () => this.props.actions.oneReparse(this.props.item._id),
 
-		onRefresh: (imageOnly) => this.props.actions.oneReparse(this.props.item._id, undefined, undefined, imageOnly),
+		onRefresh: (imageOnly) => this.props.actions.oneReparse(this.props.item._id, undefined, Error, imageOnly),
 
 		onContextMenu: (e) => {
 			e.preventDefault()
