@@ -151,8 +151,12 @@ const routes = {
 	// shortcut: reloads even when nothing changed; return a data version from the database if the extra loads show
 	'GET collection/:id/lastAction': async () => ({ result: true, lastAction: String(Math.random()), version: '' }),
 
-	// Hoardly keeps no recent Tags or searches
-	'GET tags/recent': async () => ({ result: true, items: [] }),
+	'GET tags/recent': async ({ rpc }) => ({
+		result: true,
+		items: (await rpc('recent_tags')).map((t) => ({ _id: t.name })),
+	}),
+
+	// Hoardly keeps no recent searches
 	'GET raindrops/recent/search': async () => ({ result: true, items: [] }),
 	'DELETE raindrops/recent/search': async () => ({ result: true, modified: 1 }),
 
