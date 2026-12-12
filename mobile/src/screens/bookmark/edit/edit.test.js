@@ -1,5 +1,6 @@
 import { Clipboard } from 'react-native'
 import Share from 'react-native-share'
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import NavigationContainer from 'co/navigation/container'
 import Stack from 'co/navigation/stack'
@@ -45,6 +46,7 @@ afterEach(() => {
 	Object.assign(data, original)
 	jest.restoreAllMocks()
 	Share.open.mockClear()
+	DateTimePickerAndroid.open.mockReset()
 })
 
 const renderEdit = async () => {
@@ -89,6 +91,32 @@ it('saves an edited title and Tags through the adapter', async () => {
 	// Back on the edit screen, which lists the Tag
 	await waitFor(() => expect(screen.queryByPlaceholderText('Add tags...')).toBeNull())
 	expect(screen.getByText('python')).toBeTruthy()
+})
+
+it('sets a Reminder from the date, then the time, picked', async () => {
+	const patches = []
+	data.update_bookmark = ({ patch }) => {
+		patches.push(patch)
+		return [{ ...data.get_bookmark[0], ...patch }]
+	}
+	// The owner picks 20 December, then 09:30
+	DateTimePickerAndroid.open.mockImplementation(({ mode, value, onValueChange }) => {
+		const picked = new Date(value)
+		if (mode == 'date') picked.setFullYear(2026, 11, 20)
+		else picked.setHours(9, 30, 0, 0)
+		onValueChange({ type: 'set' }, picked)
+	})
+	await renderEdit()
+
+	await fireEvent.press(await screen.findByText('Reminders'))
+	expect(screen.getByLabelText('Clear reminder')).toBeTruthy()
+	await screen.unmount()
+
+	await waitFor(() => expect(patches).toHaveLength(1))
+	const date = new Date(patches[0].remind_at)
+	expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes()]).toEqual([
+		2026, 11, 20, 9, 30,
+	])
 })
 
 it('clears a Reminder', async () => {
