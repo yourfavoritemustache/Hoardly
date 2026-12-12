@@ -238,7 +238,7 @@ const routes = {
 		const [row] = await rpc('get_bookmark', { id })
 		if (!row) throw new ApiError({ status: 404 })
 		const item = toItem((await withFileCovers(storage, [row]))[0])
-		// A Duplicate (as api.is_duplicate): an older Bookmark outside Trash has its URL; duplicate is the oldest's id
+		// A Duplicate: an older Bookmark outside Trash has its URL; duplicate is the oldest's id
 		if (row.url != null && !row.deleted_at) {
 			const [oldest] = await rpc('find_bookmarks', { url: row.url })
 			if (oldest != null && oldest != id) item.duplicate = oldest

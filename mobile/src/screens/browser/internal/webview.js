@@ -14,7 +14,8 @@ export default function OpenInternalWebView({ bookmark: { link }, reader, naviga
 	const { dark } = useTheme()
 
 	// Reader view rewrites the loaded page; leaving it loads the page again
-	const onLoadEnd = () => reader && ref.current?.injectJavaScript(readerScript(dark))
+	const applyReader = () => ref.current?.injectJavaScript(readerScript(dark))
+	const onLoadEnd = () => reader && applyReader()
 	const mounted = useRef(false)
 	useEffect(() => {
 		// The first load runs onLoadEnd
@@ -22,9 +23,11 @@ export default function OpenInternalWebView({ bookmark: { link }, reader, naviga
 			mounted.current = true
 			return
 		}
-		if (reader) ref.current?.injectJavaScript(readerScript(dark))
+		if (reader) applyReader()
 		else ref.current?.reload()
-	}, [reader, dark])
+		// Only a toggle, not a theme change, rewrites or reloads the page
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [reader])
 
 	//back gesture
 	const [canGoBack, setCanGoBack] = useState(false)

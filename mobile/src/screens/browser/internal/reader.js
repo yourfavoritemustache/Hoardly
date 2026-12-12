@@ -2,7 +2,9 @@
 // paragraph text) under its title, in one readable column, in the app's light or dark colours.
 // shortcut: a text-density guess, not Readability; bundle @mozilla/readability if pages come out wrong.
 export default function readerScript(dark) {
-	const colors = dark ? ['#1c1c1e', '#e5e5e7', '#6ea8fe'] : ['#ffffff', '#1c1c1e', '#0a62d6']
+	const { background, text, link } = dark
+		? { background: '#1c1c1e', text: '#e5e5e7', link: '#6ea8fe' }
+		: { background: '#ffffff', text: '#1c1c1e', link: '#0a62d6' }
 
 	return `(function () {
 		var best = document.querySelector('article'), bestLength = 0
@@ -20,7 +22,7 @@ export default function readerScript(dark) {
 		title.textContent = document.title
 		document.head.innerHTML = '<meta name="viewport" content="width=device-width, initial-scale=1">' +
 			'<style>body{margin:0 auto;max-width:42em;padding:16px 20px 48px;font:18px/1.6 Georgia,serif;' +
-			'background:${colors[0]};color:${colors[1]}}a{color:${colors[2]}}img,video,figure{max-width:100%;height:auto}' +
+			'background:${background};color:${text}}a{color:${link}}img,video,figure{max-width:100%;height:auto}' +
 			'h1{font:bold 26px/1.3 sans-serif}pre{white-space:pre-wrap}</style>'
 		document.body.innerHTML = ''
 		document.body.append(title, content)
