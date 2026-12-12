@@ -22,7 +22,7 @@ function Tag(props) {
 		<Button
 			key='edit'
 			icon='edit-box'
-			accessibilityLabel={t.s('edit')}
+			accessibilityLabel={t.s('edit') + ' ' + _id}
 			background='color.accent'
 			onPress={() => onEdit && onEdit(_id)}
 		/>,
@@ -30,7 +30,7 @@ function Tag(props) {
 		<Button
 			key='delete'
 			icon='delete-bin'
-			accessibilityLabel={t.s('remove')}
+			accessibilityLabel={t.s('remove') + ' ' + _id}
 			background='color.danger'
 			onPress={onRemove}
 		/>,

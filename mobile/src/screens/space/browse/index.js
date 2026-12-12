@@ -68,6 +68,7 @@ SpaceScreen.options = ({
 		<Header.ButtonsWrap>
 			<Header.Button
 				icon='search'
+				// "Search"
 				accessibilityLabel={t.s('defaultCollection-0')}
 				onPress={() => navigation.navigate('space/search', { spaceId })}
 			/>

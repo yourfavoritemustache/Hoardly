@@ -29,14 +29,16 @@ const row = (id, title, tags = []) => ({
 
 // A small backend: list_bookmarks finds a word in the title or `#tag`, as the SQL search does for these queries;
 // the Tag functions change `bookmarks`
-let bookmarks, searches
+let bookmarks, searches, sorts
 const original = { ...data }
 beforeEach(async () => {
 	account.level = 'aal1'
 	account.factors = []
 	bookmarks = [row(11, 'React guide', ['dev']), row(12, 'Pasta recipe', ['food']), row(13, 'Vue guide', ['dev'])]
 	searches = []
-	data.list_bookmarks = ({ space, search = '' }) => {
+	sorts = {}
+	data.list_bookmarks = ({ space, search = '', sort }) => {
+		sorts[search] = sort
 		searches.push([space, search])
 		const words = search.split(/\s+/).filter(Boolean)
 		const rows = bookmarks.filter((b) =>
@@ -89,6 +91,8 @@ it('searches all Bookmarks', async () => {
 	expect(screen.getByText('React guide')).toBeTruthy()
 	expect(screen.getByText('Vue guide')).toBeTruthy()
 	expect(searches).toContainEqual(['all', 'guide'])
+	// Most relevant first, as the web app sorts a search
+	expect(sorts.guide).toBe('relevance')
 })
 
 it('shows filters and Tags while searching, and a tap narrows the search', async () => {
@@ -120,10 +124,8 @@ it('opens a Tag from home and lists its Bookmarks', async () => {
 })
 
 describe('Tag edit', () => {
-	// Home lists dev, then food
 	const edit = async (name) => {
-		await screen.findByText(name)
-		fireEvent.press(screen.getAllByLabelText('Edit')[['dev', 'food'].indexOf(name)])
+		fireEvent.press(await screen.findByLabelText(`Edit ${name}`))
 		return await screen.findByDisplayValue(name)
 	}
 
