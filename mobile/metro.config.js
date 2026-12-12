@@ -1,6 +1,8 @@
 const path = require('path')
 const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config')
 
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 /**
  * Metro configuration
  * https://reactnative.dev/docs/metro
@@ -13,7 +15,7 @@ const config = {
 	resolver: {
 		// Packages always come from mobile/node_modules, never the web app's (React 17, redux 4, ...)
 		nodeModulesPaths: [path.resolve(__dirname, 'node_modules')],
-		disableHierarchicalLookup: true,
+		blockList: [new RegExp(`^${escape(path.resolve(__dirname, '../node_modules'))}[\\\\/].*`)],
 	},
 }
 
