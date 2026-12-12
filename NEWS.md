@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Android: search, filters and Tags (#83, 2026-12-12)
+
+Search in the Android app goes through the same adapter and `list_bookmarks` search as the web app, so a query finds the same Bookmarks, and now in the same order: most relevant first, as the web app sorts a search (it listed them newest first). While typing it suggests filters (Favorites, Notes, Reminders, Duplicates, types, created month, without Tags) and Tags, and a tap narrows the search. A Tag on the home screen opens its Bookmarks (`#tag`); its swipe actions rename (merging into a Tag of the same name) or delete it. The adapter needed no new endpoint. Renaming a Tag into another one already listed now merges the two rows in the Tag list instead of showing the name twice, matching names as `api.rename_tag` does, ignoring case and outer spaces (shared `src/data`, so the web app too); the merged Tag's count updates at the next load. The search buttons in the home and Collection headers and a Tag's swipe Edit and Delete (with the Tag's name, as "Edit food") have accessibility labels. Recent searches stay empty and there is no broken-links filter, as in the web app (Hoardly keeps neither). New Jest tests on the real store and adapter: a search lists only the Bookmarks found, most relevant first; filters show while searching and a Tag suggestion narrows the search; a Tag opens its Bookmarks; rename, merge (a name differing only in case and spaces), leaving the edit screen unchanged keeps the Tag, and delete.
+
 ## CI: run the Android app's tests (2026-12-12)
 
 A new `mobile` job in `check.yml` installs `mobile/`'s own packages (with `.env.example` as `.env`, which its postinstall reads) and runs `npm run lint` and `npm test`, so a pull request now fails when the app's Jest tests or lint do. Jest also looks in `mobile/node_modules` for packages the root `src/data` needs (`@babel/runtime`), since that job installs no root `node_modules`. ESLint knows Jest's globals in the app's test files, setup and helpers, so `npm run lint` in `mobile/` passes.

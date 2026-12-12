@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { autoLoad } from 'data/actions/filters'
 import { load } from 'data/actions/bookmarks'
 
@@ -18,10 +18,12 @@ export default function SpaceSearchLoad({ route: { params } }) {
 		return () => dispatch(autoLoad(spaceId, false))
 	}, [spaceId, dispatch])
 
-	//load bookmarks
+	//load bookmarks, most relevant first as in the web app
+	const searchByScore = useSelector((state) => state.config.raindrops_search_by_score)
 	useEffect(() => {
-		if (!wait || !query) dispatch(load(spaceId, { search: (query || '').trim() }))
-	}, [spaceId, query, wait, dispatch])
+		const search = (query || '').trim()
+		if (!wait || !query) dispatch(load(spaceId, { search, ...(search && searchByScore ? { sort: 'score' } : {}) }))
+	}, [spaceId, query, wait, searchByScore, dispatch])
 
 	return null
 }
