@@ -18,13 +18,17 @@ export default function (state, action) {
 
 			_.forEach(state.spaces, (space, spaceId) => {
 				const path = ['spaces', spaceId, 'tags']
+				const tags = state.getIn(path)
 
+				// A rename to a Tag already listed merges into it: its count stays until the next load
 				state = state.setIn(
 					path,
-					state.getIn(path).map((item) => {
-						if (item._id == action.tagName) return normalizeTag(item.set('_id', action.newName))
-						return item
-					}),
+					tags.some((item) => item._id == action.newName)
+						? tags.filter((item) => item._id != action.tagName)
+						: tags.map((item) => {
+								if (item._id == action.tagName) return normalizeTag(item.set('_id', action.newName))
+								return item
+							}),
 				)
 			})
 

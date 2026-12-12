@@ -2,6 +2,7 @@ import { memo } from 'react'
 import PropTypes from 'prop-types'
 import { useDispatch } from 'react-redux'
 import { oneRemove } from 'data/actions/tags'
+import t from 't'
 
 import { Bg } from './style'
 import Goto from 'co/goto'
@@ -18,9 +19,21 @@ function Tag(props) {
 	}
 
 	const rightActions = () => [
-		<Button key='edit' icon='edit-box' background='color.accent' onPress={() => onEdit && onEdit(_id)} />,
+		<Button
+			key='edit'
+			icon='edit-box'
+			accessibilityLabel={t.s('edit')}
+			background='color.accent'
+			onPress={() => onEdit && onEdit(_id)}
+		/>,
 
-		<Button key='delete' icon='delete-bin' background='color.danger' onPress={onRemove} />,
+		<Button
+			key='delete'
+			icon='delete-bin'
+			accessibilityLabel={t.s('remove')}
+			background='color.danger'
+			onPress={onRemove}
+		/>,
 	]
 
 	return (

@@ -41,7 +41,11 @@ HomeScreen.options = ({ navigation }) => ({
 	},
 	headerRight: () => (
 		<>
-			<Header.Button icon='search' onPress={() => navigation.navigate('space/search', { spaceId: 0 })} />
+			<Header.Button
+				icon='search'
+				accessibilityLabel={t.s('defaultCollection-0')}
+				onPress={() => navigation.navigate('space/search', { spaceId: 0 })}
+			/>
 
 			<Header.Button
 				icon='settings-2'
