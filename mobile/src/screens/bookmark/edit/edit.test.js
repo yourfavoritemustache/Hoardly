@@ -36,7 +36,12 @@ beforeEach(() => {
 	]
 })
 
-afterEach(() => Object.assign(data, { restore_bookmarks: undefined, update_bookmark: undefined }))
+// The fake's answers before any test adds its own
+const original = { ...data }
+afterEach(() => {
+	for (const fn in data) if (!(fn in original)) delete data[fn]
+	Object.assign(data, original)
+})
 
 const renderEdit = async () => {
 	const Root = Bootstrap(() => (

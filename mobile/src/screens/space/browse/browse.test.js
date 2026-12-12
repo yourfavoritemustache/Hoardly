@@ -30,7 +30,8 @@ const row = (id, title, collection_id) => ({
 
 // A stateful backend: list_bookmarks answers each space from `bookmarks`, delete_bookmarks sends ids to Trash
 let bookmarks, pages
-const original = { list_bookmarks: data.list_bookmarks }
+// The fake's answers before any test adds its own
+const original = { ...data }
 beforeEach(async () => {
 	account.level = 'aal1'
 	account.factors = []
@@ -42,7 +43,7 @@ beforeEach(async () => {
 		row(14, 'Loose page', null),
 	]
 	pages = []
-	data.list_bookmarks = ({ space, page = 0, per_page = 50 }) => {
+	data.list_bookmarks = ({ space, page = 0, per_page = 40 }) => {
 		pages.push([space, page])
 		const rows = bookmarks.filter((b) =>
 			space == 'trash'
@@ -61,8 +62,8 @@ beforeEach(async () => {
 	await renderApp()
 })
 afterEach(() => {
-	const added = ['delete_bookmarks', 'update_bookmarks', 'add_tags', 'update_collection', 'update_settings']
-	Object.assign(data, original, Object.fromEntries(added.map((fn) => [fn, undefined])))
+	for (const fn in data) if (!(fn in original)) delete data[fn]
+	Object.assign(data, original)
 	jest.restoreAllMocks()
 })
 
@@ -91,7 +92,7 @@ it.each([
 	['Trash', 'trash'],
 ])('%s: pull to refresh shows new Bookmarks, scrolling to the end loads the next page', async (name, space) => {
 	fireEvent.press(await screen.findByText(name))
-	const [list] = await screen.findAllByText(/page$/)
+	const [item] = await screen.findAllByText(/page$/)
 
 	// A Bookmark the server got meanwhile, in this space
 	const added = (id, title) => ({
@@ -99,12 +100,12 @@ it.each([
 		deleted_at: space == 'trash' ? '2026-12-12T00:00:00+00:00' : null,
 	})
 	bookmarks.push(added(15, 'New page'))
-	fireEvent(list, 'refresh')
+	fireEvent(item, 'refresh')
 	expect(await screen.findByText('New page')).toBeTruthy()
 
 	// A full first page (40) asks for the second
 	bookmarks.push(...Array.from({ length: 40 }, (_, i) => added(100 + i, `Filler ${i}`)))
-	fireEvent(list, 'refresh')
+	fireEvent(item, 'refresh')
 	await screen.findByText('Filler 0')
 	fireEvent(screen.getByText('Filler 0'), 'endReached')
 	await waitFor(() => expect(pages).toContainEqual([space, 1]))
@@ -112,7 +113,10 @@ it.each([
 
 it("saves a Collection's view", async () => {
 	const patches = []
-	data.update_collection = ({ id, patch }) => patches.push([id, patch]) && []
+	data.update_collection = ({ id, patch }) => {
+		patches.push([id, patch])
+		return []
+	}
 	fireEvent.press(await screen.findByText('Projects'))
 	await screen.findByText('First page')
 
@@ -124,7 +128,10 @@ it("saves a Collection's view", async () => {
 
 it("saves Unsorted's sort in the settings", async () => {
 	const patches = []
-	data.update_settings = ({ patch }) => patches.push(patch) && []
+	data.update_settings = ({ patch }) => {
+		patches.push(patch)
+		return []
+	}
 	fireEvent.press(await screen.findByText('Unsorted'))
 	await screen.findByText('Loose page')
 
