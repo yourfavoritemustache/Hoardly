@@ -48,7 +48,6 @@ function Routes({ logged }) {
 
 					{/* Browser */}
 					<Stack.Screen name='browser/internal' component={Browser.Internal} options={Browser.Internal.options} />
-					<Stack.Screen name='browser/font' component={Browser.Font} options={Browser.Font.options} />
 
 					{/* Bookmark */}
 					<Stack.Screen name='bookmark/edit' component={Bookmark.Edit} options={Bookmark.Edit.options} />

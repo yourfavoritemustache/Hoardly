@@ -12,14 +12,11 @@ import Tags from './tags'
 import Reminder from './reminder'
 import Important from './important'
 import URL from './url'
-import * as Suggestions from './suggestions'
 
 export default function BookmarkEditItem(etc) {
 	const dispatch = useDispatch()
 
 	const onChange = (obj) => dispatch(draftChange(etc._id, obj))
-
-	Suggestions.useLoadSuggestions(etc)
 
 	return (
 		<>
@@ -39,12 +36,10 @@ export default function BookmarkEditItem(etc) {
 			<Form>
 				<Path last {...etc} onChange={onChange} />
 			</Form>
-			<Suggestions.Collections {...etc} onChange={onChange} />
 
 			<Form>
 				<Tags last {...etc} onChange={onChange} />
 			</Form>
-			<Suggestions.Tags {...etc} onChange={onChange} />
 
 			<Form>
 				<Reminder {...etc} onChange={onChange} />

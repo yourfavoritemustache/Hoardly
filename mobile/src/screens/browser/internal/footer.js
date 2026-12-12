@@ -4,10 +4,8 @@ import shareBookmark from 'co/bookmarks/item/share'
 import Button from 'co/button'
 import { Toolbar } from './style'
 
-export default function OpenInternalFooter({ navigation, bookmark, view }) {
+export default function OpenInternalFooter({ navigation, bookmark }) {
 	const onBack = () => navigation.pop()
-
-	const onFont = () => navigation.navigate('browser/font')
 
 	const onShare = () => shareBookmark(bookmark)
 
@@ -18,8 +16,6 @@ export default function OpenInternalFooter({ navigation, bookmark, view }) {
 	return (
 		<Toolbar>
 			<Button icon='arrow-left' color='text.secondary' onPress={onBack} />
-
-			{view == 'article' ? <Button icon='font-size' onPress={onFont} /> : null}
 
 			<Button icon='share' onPress={onShare} />
 
