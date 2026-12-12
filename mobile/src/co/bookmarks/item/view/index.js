@@ -1,4 +1,5 @@
 import { View } from 'react-native'
+import t from 't'
 import Swipeable, { Button } from 'co/list/swipeable'
 import { Touchable } from 'react-native-gesture-handler'
 
@@ -12,15 +13,33 @@ export default function BookmarkView({ view, onItemPress, viewHide = [], highlig
 	const etc = { ...props, viewHide, highlight }
 
 	const leftActions = () => (
-		<Button icon='checkbox-multiple' background='color.yellow' color='black' onPress={etc.onSelect} />
+		<Button
+			icon='checkbox-multiple'
+			background='color.yellow'
+			color='black'
+			accessibilityLabel={t.s('select')}
+			onPress={etc.onSelect}
+		/>
 	)
 
 	const rightActions = () => [
-		<Button key='share' icon='share' onPress={etc.onShare} />,
+		<Button key='share' icon='share' accessibilityLabel={t.s('share')} onPress={etc.onShare} />,
 
-		<Button key='move' icon='folder-shared' background='color.purple' onPress={etc.onMove} />,
+		<Button
+			key='move'
+			icon='folder-shared'
+			background='color.purple'
+			accessibilityLabel={t.s('move')}
+			onPress={etc.onMove}
+		/>,
 
-		<Button key='remove' icon='delete-bin' background='color.danger' onPress={etc.onRemove} />,
+		<Button
+			key='remove'
+			icon='delete-bin'
+			background='color.danger'
+			accessibilityLabel={t.s('remove')}
+			onPress={etc.onRemove}
+		/>,
 	]
 
 	switch (view) {

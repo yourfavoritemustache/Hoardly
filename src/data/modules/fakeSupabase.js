@@ -12,14 +12,15 @@ export function fakeClient(response) {
 	}
 }
 
-// rpc stand-in: each api function answers its data from `answers`
+// rpc stand-in: each api function answers its data from `answers` (a value, or a function of the call's args)
 export function fakeRpc(answers) {
 	const calls = []
 	return {
 		calls,
 		async rpc(fn, args) {
 			calls.push([fn, args])
-			return { data: answers[fn], error: null, status: 200 }
+			const data = typeof answers[fn] == 'function' ? answers[fn](args) : answers[fn]
+			return { data, error: null, status: 200 }
 		},
 	}
 }

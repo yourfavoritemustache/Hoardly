@@ -43,16 +43,23 @@ export default function BookmarksHeader({ spaceId, navigation }) {
 						title={sort != 'sort' ? getSortLabel(sort) : undefined}
 						icon={sort == 'sort' ? 'arrow-up-down' : undefined}
 						color='text.secondary'
+						accessibilityLabel={t.s('sortBy')}
 						onPress={() => navigation.navigate('collection/sort', { _id: spaceId })}
 					/>
 
 					<Button
 						icon={getViewIcon(view)}
 						color='text.secondary'
+						accessibilityLabel={t.s('view')}
 						onPress={() => navigation.navigate('collection/view', { _id: spaceId })}
 					/>
 
-					<Button icon='checkbox-multiple' color='text.secondary' onPress={() => dispatch(selectAll(spaceId))} />
+					<Button
+						icon='checkbox-multiple'
+						color='text.secondary'
+						accessibilityLabel={t.s('selectAll')}
+						onPress={() => dispatch(selectAll(spaceId))}
+					/>
 				</>
 			)}
 		</SectionView>

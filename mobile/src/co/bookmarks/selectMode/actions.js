@@ -3,7 +3,7 @@ import t from 't'
 import { Alert } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { makeSelectMode } from 'data/selectors/bookmarks'
-import { importantSelected, screenshotSelected, removeSelected } from 'data/actions/bookmarks'
+import { importantSelected, removeSelected } from 'data/actions/bookmarks'
 
 import { Wrap } from './actions.style'
 import Action from './action'
@@ -34,7 +34,6 @@ export default function SelectModeActions({ spaceId, navigation }) {
 			countLabel,
 			null,
 			[
-				{ text: t.s('clickToMakeScreenshot'), onPress: () => dispatch(screenshotSelected(spaceId)) },
 				{ text: t.s('addToFavorites'), onPress: () => dispatch(importantSelected(spaceId)) },
 				{
 					text: t.s('removeFromFavorites'),

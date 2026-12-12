@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import NavigationContainer from 'co/navigation/container'
 import Stack from 'co/navigation/stack'
 import { Bootstrap } from '../../../index'
@@ -36,7 +36,9 @@ beforeEach(() => {
 	]
 })
 
-it('opens a Bookmark with its reminder, without Pro, highlights or AI suggestions', async () => {
+afterEach(() => Object.assign(data, { restore_bookmarks: undefined, update_bookmark: undefined }))
+
+const renderEdit = async () => {
 	const Root = Bootstrap(() => (
 		<NavigationContainer>
 			<Stack.Navigator>
@@ -45,9 +47,27 @@ it('opens a Bookmark with its reminder, without Pro, highlights or AI suggestion
 		</NavigationContainer>
 	))
 	await render(<Root />)
+}
+
+it('opens a Bookmark with its reminder, without Pro, highlights or AI suggestions', async () => {
+	await renderEdit()
 
 	expect(await screen.findByDisplayValue('Example')).toBeTruthy()
 	expect(screen.getByText('Reminders')).toBeTruthy()
 	expect(screen.queryByText('Only available with PRO account')).toBeNull()
 	expect(screen.queryByText('Highlights')).toBeNull()
+})
+
+it('restores a Bookmark from Trash', async () => {
+	const trashed = data.get_bookmark[0]
+	trashed.deleted_at = '2026-12-12T00:00:00+00:00'
+	const restored = []
+	data.restore_bookmarks = ({ selection: { ids } }) => restored.push(...ids)
+	data.update_bookmark = () => [{ ...trashed, deleted_at: null }]
+	await renderEdit()
+
+	fireEvent.press(await screen.findByText('Restore'))
+
+	await waitFor(() => expect(screen.queryByText('Restore')).toBeNull())
+	expect(restored).toEqual([7])
 })
