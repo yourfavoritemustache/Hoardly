@@ -6,7 +6,7 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ## CI: run the Android app's tests (2026-12-12)
 
-A new `mobile` job in `check.yml` installs `mobile/`'s own packages (with `.env.example` as `.env`, which its postinstall reads) and runs `npm run lint` and `npm test`, so a pull request now fails when the app's Jest tests or lint do. ESLint knows Jest's globals in the app's test files, setup and helpers, so `npm run lint` in `mobile/` passes.
+A new `mobile` job in `check.yml` installs `mobile/`'s own packages (with `.env.example` as `.env`, which its postinstall reads) and runs `npm run lint` and `npm test`, so a pull request now fails when the app's Jest tests or lint do. Jest also looks in `mobile/node_modules` for packages the root `src/data` needs (`@babel/runtime`), since that job installs no root `node_modules`. ESLint knows Jest's globals in the app's test files, setup and helpers, so `npm run lint` in `mobile/` passes.
 
 ## Android: browse Bookmarks in Collection, Unsorted, All, Trash (#82, 2026-12-12)
 
