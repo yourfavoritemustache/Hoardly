@@ -39,4 +39,10 @@ module.exports = [
 			globals: globals.node,
 		},
 	},
+	{
+		files: ['**/*.test.js', 'jest.setup.js', 'src/test/**'],
+		languageOptions: {
+			globals: globals.jest,
+		},
+	},
 ]

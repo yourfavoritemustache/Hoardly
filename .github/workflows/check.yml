@@ -17,6 +17,25 @@ jobs:
       - run: npm ci
       - run: npm run check
 
+  # The Android app has its own packages; root npm ci and Vitest skip mobile/
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      # postinstall's sync-dotenv reads .env; the tests mock react-native-config, so the example's values do
+      - run: cp .env.example .env
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --ci
+
   supabase:
     runs-on: ubuntu-latest
     steps:

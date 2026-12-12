@@ -8,6 +8,8 @@ module.exports = {
 		'^(lodash-es|lodash|redux|redux-saga|reselect|seamless-immutable|redux-persist|@supabase/supabase-js|react-native-mmkv)(/.*)?$':
 			path.join(__dirname, 'node_modules/$1$2'),
 	},
+	// Any other package the root src/data needs (@babel/runtime): from here too, CI installs no root node_modules
+	moduleDirectories: ['node_modules', path.join(__dirname, 'node_modules')],
 	transformIgnorePatterns: [
 		'node_modules/(?!((jest-)?react-native[^/]*|@react-native[^/]*|@react-navigation|lodash-es|humanize-string|decamelize|styled-components|react-redux|redux[^/]*|@redux-saga|reselect|@supabase)/)',
 	],

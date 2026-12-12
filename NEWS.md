@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## CI: run the Android app's tests (2026-12-12)
+
+A new `mobile` job in `check.yml` installs `mobile/`'s own packages (with `.env.example` as `.env`, which its postinstall reads) and runs `npm run lint` and `npm test`, so a pull request now fails when the app's Jest tests or lint do. Jest also looks in `mobile/node_modules` for packages the root `src/data` needs (`@babel/runtime`), since that job installs no root `node_modules`. ESLint knows Jest's globals in the app's test files, setup and helpers, so `npm run lint` in `mobile/` passes.
+
 ## Android: browse Bookmarks in Collection, Unsorted, All, Trash (#82, 2026-12-12)
 
 Opening a Collection, Unsorted, All bookmarks or Trash lists its Bookmarks through the same adapter as the web app, and every `data/` name the app imports now exists in the root `src/data` (#81 already fixed the `makeHighlights` crash). The adapter needed no new endpoint: the only call it refused (501) was the select-mode More menu's Make screenshot, which is removed. In Trash, a Bookmark is restored from its edit screen, as before. The icon-only buttons now have accessibility labels: a Bookmark's swipe actions (Select, Share, Move, Delete) and the list header's Sort by, View and Select all. The adapter tests' `fakeRpc` also takes a function of the call's arguments, so a test can keep a small backend. New Jest tests on the real store and adapter: a Collection lists its Bookmarks without those in Trash; pull to refresh shows new Bookmarks and scrolling to the end asks for the next page in a Collection, Unsorted, All and Trash; a Collection's view saves to it and Unsorted's sort to the settings; swipe Delete sends a Bookmark to Trash and, in Trash, deletes it forever; Restore in the edit screen brings one back; select mode moves, tags and deletes the selected Bookmarks.
