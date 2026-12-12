@@ -26,7 +26,7 @@ react {
 
     /* Bundling */
     //   A list containing the node command and its flags. Default is just 'node'.
-    nodeExecutableAndArgs = ["/Users/exentrich/.nvm/versions/node/v24.13.1/bin/node"]
+    // nodeExecutableAndArgs = ["node"]
     //
     //   The command to run when bundling. By default is 'bundle'
     // bundleCommand = "ram-bundle"
@@ -81,10 +81,10 @@ android {
 
     namespace "io.raindrop.raindropio"
     defaultConfig {
-        applicationId "io.raindrop.raindropio"
+        applicationId "app.hoardly"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode project.env.get("APP_VERSION_CODE").toInteger()+8694217 //need to fix weird google play old releases with giant version code
+        versionCode project.env.get("APP_VERSION_CODE").toInteger()
         versionName project.env.get("APP_VERSION")
         vectorDrawables.useSupportLibrary = true //react-native-image-crop-picker
         missingDimensionStrategy "store", "play" //react-native-iap
@@ -111,7 +111,8 @@ android {
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.release
+            // Without a release keystore (gradle.properties MYAPP_UPLOAD_*), sign with the debug key so the build still installs
+            signingConfig project.hasProperty("MYAPP_UPLOAD_STORE_FILE") ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
@@ -122,7 +123,6 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
-    implementation 'com.google.firebase:firebase-messaging:24.0.1'
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
@@ -139,5 +139,3 @@ dependencies {
         }
     }
 }
-
-apply plugin: 'com.google.gms.google-services'

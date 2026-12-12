@@ -1,5 +1,4 @@
 import Icon from 'co/icon'
-import getFavicon from 'data/modules/format/favicon'
 import { ListCover, ListInfo, ListMoreButton, SimpleView, moreIcon, SimpleSelectButton, constants } from './style'
 
 import ItemInfo from './info'
@@ -11,7 +10,7 @@ export default (props) => (
 		{!props.viewHide.includes('cover') && (
 			<ListCover>
 				<Cover
-					src={getFavicon(props.item.domain)}
+					src={props.item.favicon}
 					domain={props.item.domain}
 					width={constants.simple.coverSize}
 					height={constants.simple.coverSize}

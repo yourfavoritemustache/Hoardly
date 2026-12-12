@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react'
 import t from 't'
-import { Linking, Alert } from 'react-native'
+import { Alert } from 'react-native'
 import { useDispatch, useSelector } from 'react-redux'
 import { loginWithPassword } from 'data/actions/user'
 import { userStatus, errorReason } from 'data/selectors/user'
-import { links } from 'config'
 
 import { ScrollForm, Form, InputPassword, Input } from 'co/form'
 import Button, { Buttons } from 'co/button'
@@ -37,9 +36,10 @@ function AuthEmailLogin({ navigation }) {
 					value={email}
 					autoFocus={true}
 					blurOnSubmit={false}
-					placeholder={t.s('emailOrUsername')}
-					textContentType='username'
-					autoComplete='username'
+					placeholder={t.s('email')}
+					textContentType='emailAddress'
+					autoComplete='email'
+					keyboardType='email-address'
 					importantForAutofill='yes'
 					autoCapitalize='none'
 					returnKeyType='done'
@@ -68,14 +68,6 @@ function AuthEmailLogin({ navigation }) {
 					disabled={status == 'loading'}
 					onPress={onSubmit}
 					title={t.s('signIn')}
-				/>
-			</Buttons>
-
-			<Buttons vertical>
-				<Button
-					disabled={status == 'loading'}
-					onPress={() => Linking.openURL(links.app.account.lost)}
-					title={t.s('recoverPassword')}
 				/>
 			</Buttons>
 		</ScrollForm>

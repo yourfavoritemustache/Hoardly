@@ -1,3 +1,4 @@
+import t from 't'
 import Header from 'co/navigation/header'
 import Fab from '../fab'
 import Collections from 'co/collections/items'
@@ -32,7 +33,7 @@ function HomeScreen({ navigation }) {
 }
 
 HomeScreen.options = ({ navigation }) => ({
-	title: 'Raindrop.io',
+	title: 'Hoardly',
 	headerTitleAlign: 'left',
 	headerStyle: {
 		elevation: 0,
@@ -44,7 +45,11 @@ HomeScreen.options = ({ navigation }) => ({
 
 			<Header.Button icon='search' onPress={() => navigation.navigate('space/search', { spaceId: 0 })} />
 
-			<Header.Button icon='settings-2' onPress={() => navigation.navigate('settings')} />
+			<Header.Button
+				icon='settings-2'
+				accessibilityLabel={t.s('settings')}
+				onPress={() => navigation.navigate('settings')}
+			/>
 		</>
 	),
 })

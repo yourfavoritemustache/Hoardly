@@ -7,7 +7,6 @@ import { useSelector, useDispatch } from 'react-redux'
 import { userStatus } from 'data/selectors/user'
 import { refresh } from 'data/actions/user'
 
-import PushNotifications from './push-notifications'
 import * as Auth from 'screens/auth'
 import * as Space from 'screens/space'
 import * as Browser from 'screens/browser'
@@ -22,7 +21,7 @@ import Ask from 'screens/ask'
 
 //deep links
 const linking = {
-	prefixes: ['rnio://'],
+	prefixes: ['hoardly://'],
 	config: {
 		screens: {
 			settings: 'settings',
@@ -35,7 +34,7 @@ function Routes({ logged }) {
 	const linkTo = useLinkTo()
 	useEffect(() => {
 		Linking.getInitialURL().then((url) => {
-			if (url) linkTo(url.replace('rnio:/', ''))
+			if (url) linkTo(url.replace('hoardly:/', ''))
 		})
 	}, [linkTo])
 
@@ -129,8 +128,6 @@ function Routes({ logged }) {
 				<Stack.Group>
 					<Stack.Screen name='home' component={Auth.Home} options={Auth.Home.options} />
 					<Stack.Screen name='login' component={Auth.Login} options={Auth.Login.options} />
-					<Stack.Screen name='register' component={Auth.Register} options={Auth.Register.options} />
-					<Stack.Screen name='native' component={Auth.Native} options={Auth.Native.options} />
 					<Stack.Screen name='tfa' component={Auth.TFA} options={Auth.TFA.options} />
 				</Stack.Group>
 			)}
@@ -148,10 +145,8 @@ export default function App() {
 	}, [dispatch])
 
 	return (
-		<PushNotifications>
-			<NavigationContainer linking={linking}>
-				<Routes logged={logged} />
-			</NavigationContainer>
-		</PushNotifications>
+		<NavigationContainer linking={linking}>
+			<Routes logged={logged} />
+		</NavigationContainer>
 	)
 }

@@ -5,10 +5,7 @@ import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 
-import android.content.Intent
 import android.os.Bundle
-
-import io.raindrop.raindropio.fcm.FCM
 
 class MainActivity : ReactActivity() {
     /**
@@ -19,7 +16,6 @@ class MainActivity : ReactActivity() {
 
     // react-native-screens
     override fun onCreate(savedInstanceState: Bundle?) {
-        FCM.init(this)
         super.onCreate(null) // or super.onCreate(null) with react-native-screens
     }
 
@@ -29,15 +25,4 @@ class MainActivity : ReactActivity() {
      */
     override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
-
-    override fun onStart() {
-        super.onStart()
-        FCM.onIntent(intent, this)
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        FCM.onIntent(intent, this)
-    }
 }

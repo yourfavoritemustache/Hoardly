@@ -1,7 +1,5 @@
 import { PixelRatio } from 'react-native'
 import styled from 'styled-components/native'
-import getThumb from 'data/modules/format/thumb'
-import getScreenshotUri from 'data/modules/format/screenshot'
 import { ActivityIndicator } from 'co/native'
 
 //image
@@ -16,15 +14,13 @@ const defaultSource = {
 	dark: require('./defaultSource.dark.png'),
 }
 
-export const Image = styled.Image.attrs(({ src, link, mode = '', ar = '', width = '', height = '', theme }) => {
-	let thumb = src ? getThumb(src) : ''
-	if (!thumb && link) thumb = getScreenshotUri(link)
-
-	if (thumb)
+// Hoardly has no Raindrop image proxy (thumbs, screenshots): the cover URL is loaded as is
+export const Image = styled.Image.attrs(({ src, theme }) => {
+	if (src)
 		return {
 			src: undefined,
 			source: {
-				uri: `${thumb}?mode=${mode}&ar=${ar}&width=${width}&height=${height}&dpr=${getDPR()}`,
+				uri: src,
 				scale: getDPR(),
 			},
 			resizeMethod: 'resize',

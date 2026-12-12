@@ -14,7 +14,6 @@ import Files from '../files/item'
 import Help from '../help/item'
 import Import from '../import/item'
 import Logout from '../logout/item'
-import Pro from '../pro/item'
 import Profile from '../profile/item'
 import Support from '../support/item'
 import Appearance from '../appearance/item'
@@ -25,8 +24,7 @@ function SettingsMenu(props) {
 	return (
 		<ScrollForm>
 			<Form>
-				<Profile {...props} />
-				<Pro last {...props} />
+				<Profile last {...props} />
 			</Form>
 
 			<FormSection>

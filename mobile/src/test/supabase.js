@@ -1,0 +1,65 @@
+import { fakeAuth, fakeRpc } from 'data/modules/fakeSupabase'
+
+// A fake Hoardly backend for screen tests: the root adapter runs on it as on the real Supabase client.
+// Use in a test file with: jest.mock('data/modules/supabase', () => require('<relative path>/test/supabase').client)
+// Signed out until a test signs in; `account.factors` holds the owner's verified TOTP factors.
+export const account = { level: null, factors: [] }
+export const errors = {}
+
+const owner = {
+	id: 'u1',
+	email: 'me@test.local',
+	email_confirmed_at: '2026-12-01T00:00:00Z',
+	created_at: '2026-12-01T00:00:00Z',
+	updated_at: '2026-12-02T00:00:00Z',
+}
+const user = () => ({ user: { ...owner, factors: account.factors } })
+
+const { auth, calls } = fakeAuth(
+	{
+		aal: () => ({
+			currentLevel: account.level,
+			nextLevel: account.level && (account.factors.length ? 'aal2' : 'aal1'),
+		}),
+		getUser: user,
+		signInWithPassword: () => {
+			account.level = 'aal1'
+			return user()
+		},
+		challengeAndVerify: () => {
+			account.level = 'aal2'
+			return {}
+		},
+		signOut: () => {
+			account.level = null
+			return {}
+		},
+	},
+	errors,
+)
+
+export const data = {
+	get_settings: [
+		{
+			view: 'list',
+			sort: 'newest',
+			last_collection: true,
+			collection_id: null,
+			theme: null,
+			buttons: [],
+			spaces: {},
+			groups: [{ name: 'Work', collapsed: false, position: 0, collections: [1] }],
+		},
+	],
+	// "Projects" (3 Bookmarks) with "Drafts" (2) inside, in the Work Group
+	list_collections: [
+		{ id: 1, name: 'Projects', parent_id: null, position: 0, icon: null, expanded: true, view_settings: {}, count: 3 },
+		{ id: 2, name: 'Drafts', parent_id: 1, position: 0, icon: null, expanded: true, view_settings: {}, count: 2 },
+	],
+	// Every space's count: All, Unsorted and Trash each show 7
+	list_bookmarks: [{ count: 7 }],
+	list_tags: [],
+	bookmark_filters: { favorites: 0, notag: 0, note: 0, reminder: 0, duplicates: 0, types: [], months: [] },
+}
+
+export const client = { auth, rpc: fakeRpc(data).rpc, calls }
