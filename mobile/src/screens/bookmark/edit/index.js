@@ -16,24 +16,24 @@ import New from './new'
 import Header from './header'
 import Disabled from './disabled'
 
-function EditBookmarkContainer({ route: { params={} }, ...etc }) {
+function EditBookmarkContainer({ route: { params = {} }, ...etc }) {
 	const dispatch = useDispatch()
 
-	const getDraftItem = useMemo(()=>makeDraftItem(), [])
-	const getDraftStatus = useMemo(()=>makeDraftStatus(), [])
-	const getDraftUnsaved = useMemo(()=>makeDraftUnsaved(), [])
+	const getDraftItem = useMemo(() => makeDraftItem(), [])
+	const getDraftStatus = useMemo(() => makeDraftStatus(), [])
+	const getDraftUnsaved = useMemo(() => makeDraftUnsaved(), [])
 
-	const status = useSelector(state=>getDraftStatus(state, params._id))
-	const item = useSelector(state=>getDraftItem(state, params._id))
-	const error = useSelector(state=>getDraftError(state, params._id))
-	const unsaved = useSelector(state=>getDraftUnsaved(state, params._id))
+	const status = useSelector((state) => getDraftStatus(state, params._id))
+	const item = useSelector((state) => getDraftItem(state, params._id))
+	const error = useSelector((state) => getDraftError(state, params._id))
+	const unsaved = useSelector((state) => getDraftUnsaved(state, params._id))
 
-	useEffect(()=>{
+	useEffect(() => {
 		dispatch(draftLoad(params._id, params.new || {}))
 	}, [dispatch, params._id, params.new])
 
 	const prevStatus = useRef(status)
-	useEffect(()=>{
+	useEffect(() => {
 		if (prevStatus.current != status && status == 'error') {
 			console.error(error?.message)
 			Alert.alert(t.s('error'), error?.message)
@@ -41,14 +41,12 @@ function EditBookmarkContainer({ route: { params={} }, ...etc }) {
 		prevStatus.current = status
 	}, [status, error])
 
-	const save = async()=>{
-		try{
-			await new Promise((res,rej)=>
-				dispatch(draftCommit(params._id, res, rej))
-			)
+	const save = async () => {
+		try {
+			await new Promise((res, rej) => dispatch(draftCommit(params._id, res, rej)))
 
 			return true
-		} catch(error) {
+		} catch (error) {
 			console.error(error)
 			Alert.alert(t.s('error'), error?.message)
 			return false
@@ -57,25 +55,26 @@ function EditBookmarkContainer({ route: { params={} }, ...etc }) {
 
 	//save on close
 	const latest = useRef({})
-	useEffect(()=>{
+	useEffect(() => {
 		latest.current = { status, save, onClose: etc.onClose }
 	})
-	useEffect(()=>()=>{
-		const { status, save, onClose } = latest.current
+	useEffect(
+		() => () => {
+			const { status, save, onClose } = latest.current
 
-		if (status != 'new')
-			save()
+			if (status != 'new') save()
 
-		if (onClose)
-			onClose()
-	}, [])
+			if (onClose) onClose()
+		},
+		[],
+	)
 
 	const props = { ...params, ...etc, status, item, error, unsaved }
 
 	return (
 		<>
 			<Header {...props} />
-			
+
 			<ScrollForm>
 				<Indicators {...props} />
 				<Item {...props} />
@@ -91,22 +90,22 @@ function EditBookmarkContainer({ route: { params={} }, ...etc }) {
 }
 
 EditBookmarkContainer.propTypes = {
-	route:  PropTypes.shape({
+	route: PropTypes.shape({
 		params: PropTypes.shape({
-			_id: 			PropTypes.oneOfType([
-							PropTypes.number, //exact id
-							PropTypes.string //by link
+			_id: PropTypes.oneOfType([
+				PropTypes.number, //exact id
+				PropTypes.string, //by link
 			]),
-			new:			PropTypes.any, //optional, { item: {}, autoCreate: true, preventDuplicate: true }
-			spaceId:		PropTypes.any,
-			onClose:		PropTypes.func
-		})
-	})
+			new: PropTypes.any, //optional, { item: {}, autoCreate: true, preventDuplicate: true }
+			spaceId: PropTypes.any,
+			onClose: PropTypes.func,
+		}),
+	}),
 }
 
 EditBookmarkContainer.options = ({ route: { params } }) => ({
 	title: t.s('bookmark'),
-	animation: params?.animation
+	animation: params?.animation,
 })
 
 export default EditBookmarkContainer

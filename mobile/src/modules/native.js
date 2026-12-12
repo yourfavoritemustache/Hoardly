@@ -1,7 +1,3 @@
 import { NativeModules } from 'react-native'
 
-export const {
-	isTablet,
-	appVersion,
-	openFileUrl
-} = NativeModules.NativeBridge
+export const { isTablet, appVersion, openFileUrl } = NativeModules.NativeBridge

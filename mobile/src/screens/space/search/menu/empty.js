@@ -1,18 +1,12 @@
 import t from 't'
-import {
-	EmptyView,
-	EmptyTitle,
-	EmptyImageIcon
-} from 'co/style/empty'
+import { EmptyView, EmptyTitle, EmptyImageIcon } from 'co/style/empty'
 
 export default function SpaceSearchMenuEmpty() {
-    return (
-        <EmptyView>
-            <EmptyImageIcon
-                name='search'
-                size='48' />
+	return (
+		<EmptyView>
+			<EmptyImageIcon name='search' size='48' />
 
-            <EmptyTitle>{t.s('defaultCollection-0')}</EmptyTitle>
-        </EmptyView>
-    )
+			<EmptyTitle>{t.s('defaultCollection-0')}</EmptyTitle>
+		</EmptyView>
+	)
 }

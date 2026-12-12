@@ -13,21 +13,21 @@ function AuthEmailLogin({ navigation }) {
 	const dispatch = useDispatch()
 
 	const [email, setEmail] = useState('')
-    const [password, setPassword] = useState('')
-	const status = useSelector(state=>userStatus(state).login)
-    const error = useSelector(state=>errorReason(state).login)
+	const [password, setPassword] = useState('')
+	const status = useSelector((state) => userStatus(state).login)
+	const error = useSelector((state) => errorReason(state).login)
 
-	useEffect(()=>{
-        if (status == 'error' && error)
-			Alert.alert(t.s('error'), error?.message)
-    }, [status, error])
+	useEffect(() => {
+		if (status == 'error' && error) Alert.alert(t.s('error'), error?.message)
+	}, [status, error])
 
-	const onSubmit = ()=>{
-        dispatch(loginWithPassword({ email, password }, success=>{
-            if (success?.tfa)
-				navigation.replace('tfa', { token: success.tfa })
-        }))
-    }
+	const onSubmit = () => {
+		dispatch(
+			loginWithPassword({ email, password }, (success) => {
+				if (success?.tfa) navigation.replace('tfa', { token: success.tfa })
+			}),
+		)
+	}
 
 	return (
 		<ScrollForm>
@@ -44,7 +44,8 @@ function AuthEmailLogin({ navigation }) {
 					autoCapitalize='none'
 					returnKeyType='done'
 					onChangeText={setEmail}
-					onSubmitEditing={onSubmit} />
+					onSubmitEditing={onSubmit}
+				/>
 
 				<InputPassword
 					last
@@ -56,7 +57,8 @@ function AuthEmailLogin({ navigation }) {
 					importantForAutofill='yes'
 					returnKeyType='done'
 					onChangeText={setPassword}
-					onSubmitEditing={onSubmit} />
+					onSubmitEditing={onSubmit}
+				/>
 			</Form>
 
 			<Buttons vertical>
@@ -65,14 +67,16 @@ function AuthEmailLogin({ navigation }) {
 					background='color.accent'
 					disabled={status == 'loading'}
 					onPress={onSubmit}
-					title={t.s('signIn')} />
+					title={t.s('signIn')}
+				/>
 			</Buttons>
 
 			<Buttons vertical>
 				<Button
 					disabled={status == 'loading'}
-					onPress={()=>Linking.openURL(links.app.account.lost)}
-					title={t.s('recoverPassword')} />
+					onPress={() => Linking.openURL(links.app.account.lost)}
+					title={t.s('recoverPassword')}
+				/>
 			</Buttons>
 		</ScrollForm>
 	)
@@ -80,7 +84,7 @@ function AuthEmailLogin({ navigation }) {
 
 AuthEmailLogin.options = {
 	title: t.s('signIn'),
-	headerShadowVisible: false
+	headerShadowVisible: false,
 }
 
 export default AuthEmailLogin

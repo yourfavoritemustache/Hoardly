@@ -17,53 +17,48 @@ function SettingsExtensionMode() {
 	const dispatch = useDispatch()
 
 	const { isExtension } = useContext(ThemeContext)
-	const add_default_collection = useSelector(state=>state.config.add_default_collection)
-	const mobile_add_auto_save = useSelector(state=>state.config.mobile_add_auto_save)
+	const add_default_collection = useSelector((state) => state.config.add_default_collection)
+	const mobile_add_auto_save = useSelector((state) => state.config.mobile_add_auto_save)
 
-	const changeAddAutoSave = mobile_add_auto_save=>{
+	const changeAddAutoSave = (mobile_add_auto_save) => {
 		dispatch(set({ mobile_add_auto_save }))
 	}
 
-	const changeAddDefaultCollection = add_default_collection=>{
+	const changeAddDefaultCollection = (add_default_collection) => {
 		dispatch(set({ add_default_collection }))
 	}
 
-	const howTo = ()=>{
+	const howTo = () => {
 		Linking.openURL(links.help.shareExtension)
 	}
 
 	return (
 		<ScrollForm>
-			<FormSection><SectionText>{t.s('newBookmark')}</SectionText></FormSection>
+			<FormSection>
+				<SectionText>{t.s('newBookmark')}</SectionText>
+			</FormSection>
 			<Form>
-				<Toggle 
-					last
-					value={mobile_add_auto_save}
-					onChange={changeAddAutoSave}
-					label={t.s('saveAutomatically')} />
+				<Toggle last value={mobile_add_auto_save} onChange={changeAddAutoSave} label={t.s('saveAutomatically')} />
 			</Form>
 
-			<FormSection><SectionText>{t.s('defaultCollection')}</SectionText></FormSection>
+			<FormSection>
+				<SectionText>{t.s('defaultCollection')}</SectionText>
+			</FormSection>
 			<Form>
-				<PickFlatList
-					options={options}
-					selected={add_default_collection}
-					onSelect={changeAddDefaultCollection} />
+				<PickFlatList options={options} selected={add_default_collection} onSelect={changeAddDefaultCollection} />
 			</Form>
 
 			{isExtension ? (
 				<SectionText center>{t.s('changeLaterInSettings')}</SectionText>
 			) : (
-				<Button 
-					title={t.s('howToUse')}
-					onPress={howTo} />
+				<Button title={t.s('howToUse')} onPress={howTo} />
 			)}
 		</ScrollForm>
 	)
 }
 
 SettingsExtensionMode.options = {
-	title: t.s('shareExtension')
+	title: t.s('shareExtension'),
 }
 
 export default SettingsExtensionMode

@@ -12,21 +12,22 @@ function EditGroupScreen({ navigation }) {
 	const [title, setTitle] = useState('')
 	const [loading, setLoading] = useState(false)
 
-	const onSave = ()=>{
+	const onSave = () => {
 		setLoading(true)
 
-		dispatch(groupCreate(
-			title,
-			()=>{
-				setLoading(false)
-				navigation.goBack()
-			},
-			()=>
-				setLoading(false)
-		))
+		dispatch(
+			groupCreate(
+				title,
+				() => {
+					setLoading(false)
+					navigation.goBack()
+				},
+				() => setLoading(false),
+			),
+		)
 	}
 
-	const disabled = !(title||'').trim() || loading
+	const disabled = !(title || '').trim() || loading
 
 	return (
 		<ScrollForm>
@@ -35,11 +36,7 @@ function EditGroupScreen({ navigation }) {
 			</Header.Buttons>
 
 			<Header.Buttons disabled={disabled}>
-				<Header.Button
-					title={t.s('create')}
-					disabled={disabled}
-					bold
-					onPress={onSave} />
+				<Header.Button title={t.s('create')} disabled={disabled} bold onPress={onSave} />
 			</Header.Buttons>
 
 			<Form>
@@ -50,14 +47,15 @@ function EditGroupScreen({ navigation }) {
 					placeholder={t.s('enterTitle')}
 					returnKeyType='done'
 					onChangeText={setTitle}
-					onSubmitEditing={onSave} />
+					onSubmitEditing={onSave}
+				/>
 			</Form>
 		</ScrollForm>
 	)
 }
 
 EditGroupScreen.options = {
-	title: t.s('newString') + ' ' + t.s('group').toLowerCase()
+	title: t.s('newString') + ' ' + t.s('group').toLowerCase(),
 }
 
 export default EditGroupScreen

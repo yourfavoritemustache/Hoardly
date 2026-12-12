@@ -1,20 +1,14 @@
 import t from 't'
-import {
-	EmptyView,
-	EmptyTitle,
-	EmptySubTitle,
-	EmptyImage
-} from 'co/style/empty'
+import { EmptyView, EmptyTitle, EmptySubTitle, EmptyImage } from 'co/style/empty'
 
 import Button from 'co/button'
 
 const noCollectionsImage = <EmptyImage source={require('./assets/emptyCollections.png')} />
 
-export default ({ status, onRefresh, onItemPress, navigation })=>{
-	const onAdd = ()=>
-		navigation.navigate('collection/add', { onSuccess: onItemPress })
+export default ({ status, onRefresh, onItemPress, navigation }) => {
+	const onAdd = () => navigation.navigate('collection/add', { onSuccess: onItemPress })
 
-	switch(status){
+	switch (status) {
 		case 'empty':
 			return (
 				<EmptyView>
@@ -22,10 +16,7 @@ export default ({ status, onRefresh, onItemPress, navigation })=>{
 					<EmptyTitle>{t.s('noCollections')}</EmptyTitle>
 					<EmptySubTitle />
 
-					<Button
-						onPress={onAdd}
-						bold
-						title={t.s('createNewCollection')} />
+					<Button onPress={onAdd} bold title={t.s('createNewCollection')} />
 				</EmptyView>
 			)
 

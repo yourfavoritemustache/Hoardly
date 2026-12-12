@@ -6,28 +6,24 @@ import { Strip, Wrap, CollectionTap, CollectionContent, CollectionText } from '.
 import CollectionIcon from 'co/collections/item/icon'
 
 export default function Nested({ spaceId, onCollectionPress }) {
-    const getNested = useMemo(()=>makeNested(), [])
-    const collections = useSelector(state=>getNested(state, spaceId))
+	const getNested = useMemo(() => makeNested(), [])
+	const collections = useSelector((state) => getNested(state, spaceId))
 
-    if (!collections.length)
-        return null
+	if (!collections.length) return null
 
-    return (
-        <Strip>
-            <Wrap>
-                {collections.map(({ _id, cover, title })=>(
-                    <CollectionTap key={_id} onPress={()=>onCollectionPress(_id)}>
-                        <CollectionContent>
-                            <CollectionIcon 
-                                collectionId={_id} 
-                                src={cover?.[0]}
-                                size={20} />
+	return (
+		<Strip>
+			<Wrap>
+				{collections.map(({ _id, cover, title }) => (
+					<CollectionTap key={_id} onPress={() => onCollectionPress(_id)}>
+						<CollectionContent>
+							<CollectionIcon collectionId={_id} src={cover?.[0]} size={20} />
 
-                            <CollectionText>{title}</CollectionText>
-                        </CollectionContent>
-                    </CollectionTap>
-                ))}
-            </Wrap>
-        </Strip>
-    )
+							<CollectionText>{title}</CollectionText>
+						</CollectionContent>
+					</CollectionTap>
+				))}
+			</Wrap>
+		</Strip>
+	)
 }

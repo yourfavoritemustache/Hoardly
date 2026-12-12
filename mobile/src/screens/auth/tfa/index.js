@@ -8,63 +8,68 @@ import { loginWithTFA } from 'data/actions/user'
 import { ScrollForm, Form, Input } from 'co/form'
 import Button, { Buttons } from 'co/button'
 
-function AuthTFA({ route: { params: { token } } }) {
-    const dispatch = useDispatch()
+function AuthTFA({
+	route: {
+		params: { token },
+	},
+}) {
+	const dispatch = useDispatch()
 
-    const [code, setCode] = useState('')
-    const status = useSelector(state=>userStatus(state).tfa)
-    const error = useSelector(state=>errorReason(state).tfa)
+	const [code, setCode] = useState('')
+	const status = useSelector((state) => userStatus(state).tfa)
+	const error = useSelector((state) => errorReason(state).tfa)
 
-    useEffect(()=>{
-        if (status == 'error' && error)
-            Alert.alert(t.s('error'), error?.message)
-    }, [status, error])
+	useEffect(() => {
+		if (status == 'error' && error) Alert.alert(t.s('error'), error?.message)
+	}, [status, error])
 
-    const onSubmit = ()=>{
-        dispatch(loginWithTFA({ token, code }))
-    }
+	const onSubmit = () => {
+		dispatch(loginWithTFA({ token, code }))
+	}
 
-    //auto submit
-    useEffect(()=>{
-        if (code.length == 6)
-            dispatch(loginWithTFA({ token, code }))
-    }, [code, token, dispatch])
+	//auto submit
+	useEffect(() => {
+		if (code.length == 6) dispatch(loginWithTFA({ token, code }))
+	}, [code, token, dispatch])
 
-    return (
-        <ScrollForm>
-            <Form>
-                <Input last
-                    editable={status != 'loading'}
-                    value={code}
-                    autoFocus={true}
-                    blurOnSubmit={false}
-                    placeholder={t.s('enterTotp')}
-                    keyboardType='numeric'
-                    textContentType='oneTimeCode'
-                    autoComplete='one-time-code'
-                    importantForAutofill='yes'
-                    autoCapitalize='none'
-                    returnKeyType='done'
-                    onChangeText={setCode}
-                    onSubmitEditing={onSubmit} />
-            </Form>
+	return (
+		<ScrollForm>
+			<Form>
+				<Input
+					last
+					editable={status != 'loading'}
+					value={code}
+					autoFocus={true}
+					blurOnSubmit={false}
+					placeholder={t.s('enterTotp')}
+					keyboardType='numeric'
+					textContentType='oneTimeCode'
+					autoComplete='one-time-code'
+					importantForAutofill='yes'
+					autoCapitalize='none'
+					returnKeyType='done'
+					onChangeText={setCode}
+					onSubmitEditing={onSubmit}
+				/>
+			</Form>
 
-            <Buttons vertical>
-                <Button
-                    bold
-                    background='color.accent'
-                    disabled={status == 'loading'}
-                    onPress={onSubmit}
-                    title={t.s('signIn')} />
-            </Buttons>
-        </ScrollForm>
-    )
+			<Buttons vertical>
+				<Button
+					bold
+					background='color.accent'
+					disabled={status == 'loading'}
+					onPress={onSubmit}
+					title={t.s('signIn')}
+				/>
+			</Buttons>
+		</ScrollForm>
+	)
 }
 
 AuthTFA.options = {
-    title: t.s('tfa'),
-    animation: 'fade',
-    headerShadowVisible: false
+	title: t.s('tfa'),
+	animation: 'fade',
+	headerShadowVisible: false,
 }
 
 export default AuthTFA

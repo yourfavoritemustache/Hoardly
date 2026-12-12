@@ -4,14 +4,14 @@ import Collections from 'co/collections/items'
 import FiltersTags from './filters_tags'
 
 function HomeScreen({ navigation }) {
-	const onItemPress = async(item)=>{
-		navigation.navigate('space/browse', {spaceId: item._id})
+	const onItemPress = async (item) => {
+		navigation.navigate('space/browse', { spaceId: item._id })
 	}
 
 	return (
 		<>
 			<FiltersTags navigation={navigation}>
-				{(customRows, customRowRenderer, customRowKeyExtractor)=>
+				{(customRows, customRowRenderer, customRowKeyExtractor) => (
 					<Collections
 						SearchComponent={<></>}
 						searchOffset={false}
@@ -21,8 +21,9 @@ function HomeScreen({ navigation }) {
 
 						customRows={customRows}
 						customRowRenderer={customRowRenderer}
-						customRowKeyExtractor={customRowKeyExtractor} />
-				}
+						customRowKeyExtractor={customRowKeyExtractor}
+					/>
+				)}
 			</FiltersTags>
 
 			<Fab navigation={navigation} />
@@ -30,26 +31,22 @@ function HomeScreen({ navigation }) {
 	)
 }
 
-HomeScreen.options = ({ navigation })=>({
+HomeScreen.options = ({ navigation }) => ({
 	title: 'Raindrop.io',
 	headerTitleAlign: 'left',
 	headerStyle: {
 		elevation: 0,
-		shadowOpacity: 0
+		shadowOpacity: 0,
 	},
-	headerRight: ()=>(<>
-		<Header.Button
-			icon='bard'
-			onPress={()=>navigation.navigate('ask')} />
+	headerRight: () => (
+		<>
+			<Header.Button icon='bard' onPress={() => navigation.navigate('ask')} />
 
-		<Header.Button
-			icon='search'
-			onPress={()=>navigation.navigate('space/search', { spaceId: 0 })} />
+			<Header.Button icon='search' onPress={() => navigation.navigate('space/search', { spaceId: 0 })} />
 
-		<Header.Button
-			icon='settings-2'
-			onPress={()=>navigation.navigate('settings')} />
-	</>)
+			<Header.Button icon='settings-2' onPress={() => navigation.navigate('settings')} />
+		</>
+	),
 })
 
 export default HomeScreen

@@ -13,55 +13,48 @@ import Button from 'co/button'
 import { Loading } from './style'
 
 export default function BookmarksHeader({ spaceId, navigation }) {
-    const dispatch = useDispatch()
-    const getCollection = useMemo(()=>makeCollection(), [])
+	const dispatch = useDispatch()
+	const getCollection = useMemo(() => makeCollection(), [])
 
-    const main = useSelector(state=>status(state, spaceId).main)
-    const searching = useSelector(state=>!getSearchEmpty(state, spaceId))
-    const foundCount = useSelector(state=>getCount(state, spaceId))
-    const sort = useSelector(state=>query(state, spaceId).sort)
-    const { view, count } = useSelector(state=>getCollection(state, spaceId))
-    const selectMode = useSelector(state=>selectModeEnabled(state, spaceId))
+	const main = useSelector((state) => status(state, spaceId).main)
+	const searching = useSelector((state) => !getSearchEmpty(state, spaceId))
+	const foundCount = useSelector((state) => getCount(state, spaceId))
+	const sort = useSelector((state) => query(state, spaceId).sort)
+	const { view, count } = useSelector((state) => getCollection(state, spaceId))
+	const selectMode = useSelector((state) => selectModeEnabled(state, spaceId))
 
-    if (main == 'empty')
-        return null
+	if (main == 'empty') return null
 
-    let title
+	let title
 
-    if (searching){
-        if (main == 'loaded')
-            title = `${foundCount < SPACE_PER_PAGE ? foundCount : '∞'} ${t.s('bookmarks')} ${t.s('found').toLowerCase()}`
-        else
-            title = `${t.s('defaultCollection-0')} ${t.s('bookmarks')}…`
-    } else
-        title = `${count} ${t.s('bookmarks')}`
+	if (searching) {
+		if (main == 'loaded')
+			title = `${foundCount < SPACE_PER_PAGE ? foundCount : '∞'} ${t.s('bookmarks')} ${t.s('found').toLowerCase()}`
+		else title = `${t.s('defaultCollection-0')} ${t.s('bookmarks')}…`
+	} else title = `${count} ${t.s('bookmarks')}`
 
-    return (
-        <SectionView noBorder>
-            {main == 'loading' ? 
-                <Loading /> :
-                <SectionText numberOfLines={1}>{title}</SectionText>
-            }
+	return (
+		<SectionView noBorder>
+			{main == 'loading' ? <Loading /> : <SectionText numberOfLines={1}>{title}</SectionText>}
 
-            {!selectMode && (
-                <>
-                    <Button 
-                        title={sort != 'sort' ? getSortLabel(sort) : undefined}
-                        icon={sort == 'sort' ? 'arrow-up-down' : undefined}
-                        color='text.secondary'
-                        onPress={()=>navigation.navigate('collection/sort', { _id: spaceId })} />
+			{!selectMode && (
+				<>
+					<Button
+						title={sort != 'sort' ? getSortLabel(sort) : undefined}
+						icon={sort == 'sort' ? 'arrow-up-down' : undefined}
+						color='text.secondary'
+						onPress={() => navigation.navigate('collection/sort', { _id: spaceId })}
+					/>
 
-                    <Button 
-                        icon={getViewIcon(view)}
-                        color='text.secondary'
-                        onPress={()=>navigation.navigate('collection/view', { _id: spaceId })} />
+					<Button
+						icon={getViewIcon(view)}
+						color='text.secondary'
+						onPress={() => navigation.navigate('collection/view', { _id: spaceId })}
+					/>
 
-                    <Button 
-                        icon='checkbox-multiple'
-                        color='text.secondary'
-                        onPress={()=>dispatch(selectAll(spaceId))} />
-                </>
-            )}
-        </SectionView>
-    )
+					<Button icon='checkbox-multiple' color='text.secondary' onPress={() => dispatch(selectAll(spaceId))} />
+				</>
+			)}
+		</SectionView>
+	)
 }

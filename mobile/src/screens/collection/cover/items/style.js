@@ -2,17 +2,17 @@ import styled from 'styled-components/native'
 import FlatList from 'co/list/flat/basic'
 
 export const Wrap = styled.View`
-    flex: 1;
+	flex: 1;
 `
 
 const ListFooterComponent = styled.View`
-    height: 50px;
+	height: 50px;
 `
 
 export const Grid = styled(FlatList).attrs({
-    ListFooterComponent
+	ListFooterComponent,
 })`
-    flex: 1;
-    padding-top: ${({theme})=>theme.padding.small}px;
-    padding-horizontal: ${({theme})=>theme.padding.small}px;
+	flex: 1;
+	padding-top: ${({ theme }) => theme.padding.small}px;
+	padding-horizontal: ${({ theme }) => theme.padding.small}px;
 `

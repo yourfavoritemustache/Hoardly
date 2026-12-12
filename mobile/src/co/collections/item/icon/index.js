@@ -7,35 +7,32 @@ const icons = {
 	'-1': 'inbox',
 	'-99': 'delete-bin',
 	'-100': 'add',
-	'default': 'folder'
+	default: 'folder',
 }
 
 let _styles = {}
 function getStyle(size) {
 	if (!_styles[size])
-		_styles[size] = { width: (size || _size.height.icon)+4, height: (size || _size.height.icon)+4 }
+		_styles[size] = { width: (size || _size.height.icon) + 4, height: (size || _size.height.icon) + 4 }
 	return _styles[size]
 }
 
 const defaultSource = require('./defaultSource.png')
 
-export default ({collectionId, src, size, color, ...original})=>{
+export default ({ collectionId, src, size, color, ...original }) => {
 	if (src)
 		return (
-			<Image 
+			<Image
 				source={{ uri: src }}
 				resizeMethod='resize'
 				// defaultSource={defaultSource}
 				fadeDuration={0}
 				style={getStyle(size)}
-				{...original} />
+				{...original}
+			/>
 		)
 
 	return (
-		<Icon 
-			name={icons[collectionId] || icons.default}
-			variant='fill'
-			size={size || _size.height.icon}
-			color={color} />
+		<Icon name={icons[collectionId] || icons.default} variant='fill' size={size || _size.height.icon} color={color} />
 	)
 }

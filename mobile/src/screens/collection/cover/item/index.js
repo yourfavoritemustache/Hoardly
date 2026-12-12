@@ -2,19 +2,19 @@ import { Container, Press, Image } from './style'
 import CollectionIcon from 'co/collections/item/icon'
 
 export default function CollectionCoverItem({ png, onSelect }) {
-    const onPress = ()=>{
-        onSelect(png)
-    }
+	const onPress = () => {
+		onSelect(png)
+	}
 
-    return (
-        <Container>
-            <Press onPress={onPress}>
-                {png ? (
-                    <Image source={{ uri: png }} />
-                ) : (
-                    <CollectionIcon /> //default folder icon
-                )}
-            </Press>
-        </Container>
-    )
+	return (
+		<Container>
+			<Press onPress={onPress}>
+				{png ? (
+					<Image source={{ uri: png }} />
+				) : (
+					<CollectionIcon /> //default folder icon
+				)}
+			</Press>
+		</Container>
+	)
 }

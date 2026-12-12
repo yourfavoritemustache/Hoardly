@@ -1,27 +1,17 @@
 import t from 't'
-import {
-	EmptyView,
-	EmptyTitle,
-	EmptySubTitle,
-	EmptyViewSpace,
-	EmptyImage,
-	EmptyImageIcon
-} from 'co/style/empty'
+import { EmptyView, EmptyTitle, EmptySubTitle, EmptyViewSpace, EmptyImage, EmptyImageIcon } from 'co/style/empty'
 
 export default function SpaceEmpty({ status, searchEmpty, spaceId }) {
-	switch(status){
-		case 'empty':{
+	switch (status) {
+		case 'empty': {
 			let emptyStatus
 			const _id = parseInt(spaceId)
 
-			if (_id==-99)
-				emptyStatus = 'trash'
-			else if (_id<=0)
-				emptyStatus = 'noBookmarks'
-			if (!searchEmpty)
-				emptyStatus = 'search'
+			if (_id == -99) emptyStatus = 'trash'
+			else if (_id <= 0) emptyStatus = 'noBookmarks'
+			if (!searchEmpty) emptyStatus = 'search'
 
-			switch(emptyStatus){
+			switch (emptyStatus) {
 				case 'trash':
 					return (
 						<EmptyView>
@@ -53,7 +43,7 @@ export default function SpaceEmpty({ status, searchEmpty, spaceId }) {
 					<EmptyTitle>{t.s('server')}</EmptyTitle>
 					<EmptySubTitle>{t.s('noInternetError')}</EmptySubTitle>
 
-					<EmptyViewSpace/>
+					<EmptyViewSpace />
 				</EmptyView>
 			)
 

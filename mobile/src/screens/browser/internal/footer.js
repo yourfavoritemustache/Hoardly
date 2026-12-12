@@ -7,62 +7,37 @@ import Button from 'co/button'
 import { Toolbar } from './style'
 
 export default function OpenInternalFooter({ navigation, bookmark, view }) {
-    const highlights = useSelector(state=>getHighlights(state, bookmark._id))
+	const highlights = useSelector((state) => getHighlights(state, bookmark._id))
 
-    const onBack = ()=>
-        navigation.pop()
+	const onBack = () => navigation.pop()
 
-    const onFont = ()=>
-        navigation.navigate('browser/font')
+	const onFont = () => navigation.navigate('browser/font')
 
-    const onHighlights = ()=>
-        navigation.navigate('bookmark/highlights', { _id: bookmark._id })
+	const onHighlights = () => navigation.navigate('bookmark/highlights', { _id: bookmark._id })
 
-    const onShare = ()=>
-        shareBookmark(bookmark)
+	const onShare = () => shareBookmark(bookmark)
 
-    const onAsk = ()=>
-        navigation.navigate('ask', { raindropId: bookmark._id })
+	const onAsk = () => navigation.navigate('ask', { raindropId: bookmark._id })
 
-    const onOpen = ()=>
-        system({ bookmark })
+	const onOpen = () => system({ bookmark })
 
-    const onEdit = ()=>
-        navigation.navigate('bookmark/edit', { _id: bookmark._id })
+	const onEdit = () => navigation.navigate('bookmark/edit', { _id: bookmark._id })
 
-    return (
-        <Toolbar>
-            <Button
-                icon='arrow-left'
-                color='text.secondary'
-                onPress={onBack} />
+	return (
+		<Toolbar>
+			<Button icon='arrow-left' color='text.secondary' onPress={onBack} />
 
-            {view == 'article' ? (
-                <Button
-                    icon='font-size'
-                    onPress={onFont} />
-            ) : null}
+			{view == 'article' ? <Button icon='font-size' onPress={onFont} /> : null}
 
-            <Button
-                badge={highlights.length}
-                icon='markup'
-                onPress={onHighlights} />
+			<Button badge={highlights.length} icon='markup' onPress={onHighlights} />
 
-            <Button
-                icon='share'
-                onPress={onShare} />
+			<Button icon='share' onPress={onShare} />
 
-            <Button
-                icon='bard'
-                onPress={onAsk} />
+			<Button icon='bard' onPress={onAsk} />
 
-            <Button
-                icon='chrome'
-                onPress={onOpen} />
+			<Button icon='chrome' onPress={onOpen} />
 
-            <Button
-                icon='more'
-                onPress={onEdit} />
-        </Toolbar>
-    )
+			<Button icon='more' onPress={onEdit} />
+		</Toolbar>
+	)
 }

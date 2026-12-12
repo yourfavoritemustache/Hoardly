@@ -8,27 +8,24 @@ import Context from './context'
 export const width = 72
 
 const Touch = styled(Touchable).attrs({ androidRipple: {} })`
-    background: ${({ theme, background='text.secondary' })=>theme.background[background] || _.get(theme, background)};
-    width: ${width}px;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
+	background: ${({ theme, background = 'text.secondary' }) => theme.background[background] || _.get(theme, background)};
+	width: ${width}px;
+	height: 100%;
+	align-items: center;
+	justify-content: center;
 `
 
 export function Button({ icon, variant, color, onPress, ...etc }) {
-    const context = useContext(Context)
+	const context = useContext(Context)
 
-    const onButtonPress = e=>{
-        context.close && context.close()
-        onPress(e)
-    }
+	const onButtonPress = (e) => {
+		context.close && context.close()
+		onPress(e)
+	}
 
-    return (
-        <Touch {...etc} onPress={onButtonPress}>
-            <Icon 
-                name={icon}
-                color={color||'white'}
-                variant={variant} />
-        </Touch>
-    )
+	return (
+		<Touch {...etc} onPress={onButtonPress}>
+			<Icon name={icon} color={color || 'white'} variant={variant} />
+		</Touch>
+	)
 }

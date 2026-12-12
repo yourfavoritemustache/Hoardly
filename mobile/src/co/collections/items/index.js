@@ -10,20 +10,20 @@ import View from './view'
 import SearchBar, { knownHeight } from 'co/form/search'
 
 const snapToOffsets = [0, knownHeight]
-const contentOffset = {x:0, y: knownHeight}
+const contentOffset = { x: 0, y: knownHeight }
 const defaultOptions = {}
 
 export default function CollectionsItems(props) {
 	const {
-		options=defaultOptions,
-		searchAutoFocus=false,
-		searchPlaceholder=t.s('defaultCollection-0'),
+		options = defaultOptions,
+		searchAutoFocus = false,
+		searchPlaceholder = t.s('defaultCollection-0'),
 		searchOffset,
 		onSearchFocus,
 		onSearchBlur,
 		onItemPress,
 		disableVirtualization,
-		SearchComponent
+		SearchComponent,
 	} = props
 
 	const dispatch = useDispatch()
@@ -39,46 +39,48 @@ export default function CollectionsItems(props) {
 	}
 
 	//Search
-	const onSearchChange = (search)=>{
+	const onSearchChange = (search) => {
 		setTreeOptions({
 			...treeOptions,
-			search
+			search,
 		})
 	}
 
-	const onPress = item=>{
-		if (item._id == -100){
-			if (createNew.current)
-				return
+	const onPress = (item) => {
+		if (item._id == -100) {
+			if (createNew.current) return
 
 			createNew.current = true
 
-			dispatch(oneCreate(
-				{
-					title: treeOptions.search
-				},
-				(item)=>{
-					onItemPress && onItemPress(item)
-					createNew.current = false
-				},
-				()=>{
-					createNew.current = false
-				}
-			))
+			dispatch(
+				oneCreate(
+					{
+						title: treeOptions.search,
+					},
+					(item) => {
+						onItemPress && onItemPress(item)
+						createNew.current = false
+					},
+					() => {
+						createNew.current = false
+					},
+				),
+			)
 			return
 		}
 
 		onItemPress && onItemPress(item)
 	}
 
-	const renderSearch = ()=>(
+	const renderSearch = () => (
 		<SearchBar
 			value={treeOptions.search}
 			placeholder={searchPlaceholder}
 			autoFocus={searchAutoFocus}
 			onChange={onSearchChange}
 			onFocus={onSearchFocus}
-			onBlur={onSearchBlur} />
+			onBlur={onSearchBlur}
+		/>
 	)
 
 	return (
@@ -90,18 +92,19 @@ export default function CollectionsItems(props) {
 				contentOffset={searchOffset ? contentOffset : undefined}
 				onItemPress={onPress}
 				treeProps={{ options: treeOptions }}
-				SearchComponent={typeof SearchComponent == 'undefined' ? renderSearch() : SearchComponent} />
+				SearchComponent={typeof SearchComponent == 'undefined' ? renderSearch() : SearchComponent}
+			/>
 		</Wrap>
 	)
 }
 
 CollectionsItems.propTypes = {
 	//customization
-	options:			PropTypes.object,
-	searchAutoFocus:	PropTypes.bool,
-	searchPlaceholder:	PropTypes.string,
-	searchOffset:		PropTypes.bool,
-	onSearchFocus:		PropTypes.func,
-	onSearchBlur:		PropTypes.func,
+	options: PropTypes.object,
+	searchAutoFocus: PropTypes.bool,
+	searchPlaceholder: PropTypes.string,
+	searchOffset: PropTypes.bool,
+	onSearchFocus: PropTypes.func,
+	onSearchBlur: PropTypes.func,
 	//+all in ./view
 }

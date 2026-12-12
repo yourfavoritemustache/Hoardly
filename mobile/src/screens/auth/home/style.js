@@ -16,12 +16,12 @@ export const IntroTitle = styled.Text`
 	margin-top: 30px;
 	font-size: 22px;
 	text-align: center;
-	color: ${({theme})=>theme.text.regular};
+	color: ${({ theme }) => theme.text.regular};
 `
 
 export const IntroSubtitle = styled.Text`
 	margin-top: 14px;
 	font-size: 17px;
 	text-align: center;
-	color: ${({theme})=>theme.text.secondary};
+	color: ${({ theme }) => theme.text.secondary};
 `

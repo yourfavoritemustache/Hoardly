@@ -9,27 +9,22 @@ import { SectionView, SectionText } from 'co/style/section'
 import Button from 'co/button'
 
 export default function FiltersItemsHeader({ hidden: hiddenProp }) {
-    const dispatch = useDispatch()
-    const filtersHide = useSelector(state=>state.config.filters_hide)
-    const hidden = typeof hiddenProp != 'undefined' ? hiddenProp : filtersHide
+	const dispatch = useDispatch()
+	const filtersHide = useSelector((state) => state.config.filters_hide)
+	const hidden = typeof hiddenProp != 'undefined' ? hiddenProp : filtersHide
 
-    const onSectionPress = ()=>{
-        mediumFade()
-        dispatch(hideSection('filters', !hidden))
-    }
+	const onSectionPress = () => {
+		mediumFade()
+		dispatch(hideSection('filters', !hidden))
+	}
 
-    return (
-        <Touchable androidRipple={{}} onPress={onSectionPress}>
-            <SectionView>
-                <SectionText>{_.capitalize(t.s('fastFilter'))}</SectionText>
+	return (
+		<Touchable androidRipple={{}} onPress={onSectionPress}>
+			<SectionView>
+				<SectionText>{_.capitalize(t.s('fastFilter'))}</SectionText>
 
-                {!!hidden && (
-                    <Button 
-                        icon='arrow-down-s'
-                        color='text.secondary'
-                        onPress={onSectionPress} />
-                )}
-            </SectionView>
-        </Touchable>
-    )
+				{!!hidden && <Button icon='arrow-down-s' color='text.secondary' onPress={onSectionPress} />}
+			</SectionView>
+		</Touchable>
+	)
 }

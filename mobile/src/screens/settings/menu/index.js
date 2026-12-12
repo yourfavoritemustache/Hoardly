@@ -22,44 +22,50 @@ import Language from '../language/item'
 import ShareExtension from '../share_extension/item'
 
 function SettingsMenu(props) {
-    return (
-        <ScrollForm>
-            <Form>
-                <Profile {...props} />
-                <Pro last {...props} />
-            </Form>
+	return (
+		<ScrollForm>
+			<Form>
+				<Profile {...props} />
+				<Pro last {...props} />
+			</Form>
 
-            <FormSection><SectionText>{t.s('appSettings')}</SectionText></FormSection>
-            <Form>
-                <Browser {...props} />
-                <Appearance {...props} />
-                {Platform.OS == 'android' ? (<Language {...props} />) : null}
-                <ShareExtension last {...props} />
-            </Form>
+			<FormSection>
+				<SectionText>{t.s('appSettings')}</SectionText>
+			</FormSection>
+			<Form>
+				<Browser {...props} />
+				<Appearance {...props} />
+				{Platform.OS == 'android' ? <Language {...props} /> : null}
+				<ShareExtension last {...props} />
+			</Form>
 
-            <Form>
-                <Import {...props} />
-                <Backups {...props} />
-                <Files last {...props} />
-            </Form>
+			<Form>
+				<Import {...props} />
+				<Backups {...props} />
+				<Files last {...props} />
+			</Form>
 
-            <FormSection><SectionText>Raindrop.io {appVersion} ({Platform.OS})</SectionText></FormSection>
-            <Form>
-                <Desktop {...props} />
-                <Blog {...props} />
-                <Help {...props} />
-                <Support last {...props} />
-            </Form>
+			<FormSection>
+				<SectionText>
+					Raindrop.io {appVersion} ({Platform.OS})
+				</SectionText>
+			</FormSection>
+			<Form>
+				<Desktop {...props} />
+				<Blog {...props} />
+				<Help {...props} />
+				<Support last {...props} />
+			</Form>
 
-            <Form>
-                <Logout last {...props} />
-            </Form>
-        </ScrollForm>
-    )
+			<Form>
+				<Logout last {...props} />
+			</Form>
+		</ScrollForm>
+	)
 }
 
 SettingsMenu.options = {
-    title: t.s('settings')
+	title: t.s('settings'),
 }
 
 export default SettingsMenu

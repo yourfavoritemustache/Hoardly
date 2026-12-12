@@ -8,55 +8,48 @@ import { makeDraftItem, makeDraftStatus } from 'data/selectors/bookmarks'
 import TagPicker from 'co/tags/picker'
 import Header from 'co/navigation/header'
 
-function BookmarkTagsScreen({ route: { params={} }, navigation }) {
+function BookmarkTagsScreen({ route: { params = {} }, navigation }) {
 	const dispatch = useDispatch()
 
-	const getDraftItem = useMemo(()=>makeDraftItem(), [])
-	const getDraftStatus = useMemo(()=>makeDraftStatus(), [])
+	const getDraftItem = useMemo(() => makeDraftItem(), [])
+	const getDraftStatus = useMemo(() => makeDraftStatus(), [])
 
-	const status = useSelector(state=>getDraftStatus(state, params._id))
-	const item = useSelector(state=>getDraftItem(state, params._id))
+	const status = useSelector((state) => getDraftStatus(state, params._id))
+	const item = useSelector((state) => getDraftItem(state, params._id))
 
 	const initialStatus = useRef(status)
-	useEffect(()=>{
-		if (initialStatus.current!='loaded' &&
-			initialStatus.current!='new')
-			dispatch(draftLoad(params._id))
+	useEffect(() => {
+		if (initialStatus.current != 'loaded' && initialStatus.current != 'new') dispatch(draftLoad(params._id))
 	}, [dispatch, params._id])
 
-	useEffect(()=>()=>{
-		if (params.autoCommit)
-			dispatch(draftCommit(params._id))
-	}, [dispatch, params._id, params.autoCommit])
+	useEffect(
+		() => () => {
+			if (params.autoCommit) dispatch(draftCommit(params._id))
+		},
+		[dispatch, params._id, params.autoCommit],
+	)
 
-	const onChange = (tags)=>
-		dispatch(draftChange(params._id, { tags }))
+	const onChange = (tags) => dispatch(draftChange(params._id, { tags }))
 
-	const onSave = ()=>(
-		new Promise((res,rej)=>{
+	const onSave = () =>
+		new Promise((res, rej) => {
 			dispatch(draftCommit(params._id, res, rej))
 		})
-	)
 
 	const picker = useRef(null)
 
-	const onSubmit = async()=>{
+	const onSubmit = async () => {
 		picker.current?.addPending()
 		await onSave()
 		navigation.goBack()
 	}
 
-	if (status == 'loading')
-		return null
+	if (status == 'loading') return null
 
 	return (
 		<>
 			<Header.Buttons status={status}>
-				<Header.Button 
-					bold
-					disabled={status=='saving'}
-					title={t.s('save')}
-					onPress={onSubmit} />
+				<Header.Button bold disabled={status == 'saving'} title={t.s('save')} onPress={onSubmit} />
 			</Header.Buttons>
 
 			<TagPicker
@@ -64,25 +57,26 @@ function BookmarkTagsScreen({ route: { params={} }, navigation }) {
 				selected={item.tags}
 				spaceId={item.collectionId}
 				onChange={onChange}
-				onSubmit={onSubmit} />
+				onSubmit={onSubmit}
+			/>
 		</>
 	)
 }
 
 BookmarkTagsScreen.propTypes = {
-	route:  PropTypes.shape({
+	route: PropTypes.shape({
 		params: PropTypes.shape({
-			_id:		PropTypes.oneOfType([
-						PropTypes.number, //exact id
-						PropTypes.string //by link
+			_id: PropTypes.oneOfType([
+				PropTypes.number, //exact id
+				PropTypes.string, //by link
 			]),
-			autoCommit:	PropTypes.bool //true by default
-		})
-	})
+			autoCommit: PropTypes.bool, //true by default
+		}),
+	}),
 }
 
 BookmarkTagsScreen.options = {
-	title: t.s('bookmark') + ' ' + t.s('tags').toLowerCase()
+	title: t.s('bookmark') + ' ' + t.s('tags').toLowerCase(),
 }
 
 export default BookmarkTagsScreen

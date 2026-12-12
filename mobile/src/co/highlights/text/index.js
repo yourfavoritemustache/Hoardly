@@ -1,10 +1,10 @@
 import { Wrap, Tick } from './style'
 
 export default function HighlighText({ children, color, ...etc }) {
-    return (
-        <Wrap {...etc}>
-            <Tick color={color} />
-            {children}
-        </Wrap>
-    )
+	return (
+		<Wrap {...etc}>
+			<Tick color={color} />
+			{children}
+		</Wrap>
+	)
 }

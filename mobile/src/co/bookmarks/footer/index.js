@@ -8,8 +8,8 @@ export default function SpaceFooterContainer({ spaceId }) {
 	const dispatch = useDispatch()
 
 	return View({
-		status: useSelector(state=>status(state, spaceId)),
-		count: useSelector(state=>getCount(state, spaceId)),
-		onNextPage: ()=>dispatch(nextPage(spaceId))
+		status: useSelector((state) => status(state, spaceId)),
+		count: useSelector((state) => getCount(state, spaceId)),
+		onNextPage: () => dispatch(nextPage(spaceId)),
 	})
 }

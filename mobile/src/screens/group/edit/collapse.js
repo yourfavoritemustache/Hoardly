@@ -7,16 +7,10 @@ import Goto from 'co/goto'
 export default function EditGroupCollapse({ navigation }) {
 	const dispatch = useDispatch()
 
-	const onPress = ()=>{
+	const onPress = () => {
 		dispatch(toggle())
 		navigation.goBack()
 	}
 
-	return (
-		<Goto
-			last
-			icon='node-tree'
-			label={t.s('collapseAllCollections')}
-			onPress={onPress} />
-	)
+	return <Goto last icon='node-tree' label={t.s('collapseAllCollections')} onPress={onPress} />
 }

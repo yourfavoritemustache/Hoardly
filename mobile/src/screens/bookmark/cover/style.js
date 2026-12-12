@@ -12,19 +12,22 @@ export const CoverTap = styled(Touchable).attrs({ activeOpacity: 0.2 })``
 export const CoverView = styled.View`
 	width: 106px;
 	height: ${coverHeight}px;
-	margin: ${({theme})=>theme.padding.small}px;
+	margin: ${({ theme }) => theme.padding.small}px;
 	border-radius: 4px;
-	${({active, theme})=>active?`
+	${({ active, theme }) =>
+		active
+			? `
 		border-width: 2px;
 		border-color: ${theme.color.accent};
 		overflow: hidden;
-	`:''}
+	`
+			: ''}
 `
 
 export const Wrap = styled(SafeAreaView).attrs({
-    edges: ['right', 'left']
+	edges: ['right', 'left'],
 })`
-    flex: 1;
+	flex: 1;
 `
 
 export const CoversView = styled(FlatList).attrs({
@@ -36,19 +39,19 @@ export const CoversView = styled(FlatList).attrs({
 	maxToRenderPerBatch: 6,
 	windowSize: 5,
 })`
-	padding: ${({theme})=>theme.padding.small}px;
+	padding: ${({ theme }) => theme.padding.small}px;
 	flex: 1;
 `
 
 export const CoverScreenshotView = styled(CoverView)`
 	border-width: ${StyleSheet.hairlineWidth}px;
-	border-color: ${({theme})=>theme.color.border};
+	border-color: ${({ theme }) => theme.color.border};
 	align-items: center;
 	justify-content: center;
 `
 
 export const CoverScreenshotText = styled.Text`
-	font-size: ${({theme})=>theme.fontSize.secondary}px;
-	color: ${({theme})=>theme.color.accent};
+	font-size: ${({ theme }) => theme.fontSize.secondary}px;
+	color: ${({ theme }) => theme.color.accent};
 	text-align: center;
 `

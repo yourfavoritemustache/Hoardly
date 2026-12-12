@@ -4,15 +4,15 @@ import Sortable from './component'
 import { options } from '../basic'
 
 export default styled(Sortable).attrs(options)`
-	${({disableVirtualization})=>!disableVirtualization?'flex: 1;':''}
+	${({ disableVirtualization }) => (!disableVirtualization ? 'flex: 1;' : '')}
 `
 
 export const dragItemStyle = ({ theme, dragState }) => {
-    let styles = ''
+	let styles = ''
 
-    switch(dragState) {
-        case 'ghost':
-            styles+= `
+	switch (dragState) {
+		case 'ghost':
+			styles += `
                 background: ${theme.background.regular};
                 shadow-radius: 20px;
                 shadow-opacity: 0.3;
@@ -21,14 +21,13 @@ export const dragItemStyle = ({ theme, dragState }) => {
                 border-top-width: ${StyleSheet.hairlineWidth}px;
                 border-bottom-width: ${StyleSheet.hairlineWidth}px;
                 border-color: ${theme.color.border};
-            `;
-            break
+            `
+			break
 
-        case 'selected':
-            styles += 'opacity: 0';
-            break
-    }
+		case 'selected':
+			styles += 'opacity: 0'
+			break
+	}
 
-    if (styles)
-        return styles
+	if (styles) return styles
 }

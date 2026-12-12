@@ -6,6 +6,4 @@ export const Wrap = styled(SafeAreaView)`
 	justify-content: center;
 `
 
-export const Periods = styled.View`
-	
-`
+export const Periods = styled.View``

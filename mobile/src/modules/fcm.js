@@ -1,5 +1,3 @@
 import { NativeModules } from 'react-native'
 
-export const {
-	getToken
-} = NativeModules.FCM
+export const { getToken } = NativeModules.FCM

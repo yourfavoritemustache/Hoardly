@@ -4,12 +4,11 @@ import { useSelector } from 'react-redux'
 import t from './index'
 
 export default function TranslateComponent({ children }) {
-    const lang = useSelector(state=>state.config.lang)
+	const lang = useSelector((state) => state.config.lang)
 
-    useEffect(()=>{
-        if (Platform.OS == 'android')
-            t.setLocale(lang)
-    }, [lang])
+	useEffect(() => {
+		if (Platform.OS == 'android') t.setLocale(lang)
+	}, [lang])
 
-    return children
+	return children
 }

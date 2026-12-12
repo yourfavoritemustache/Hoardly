@@ -10,16 +10,16 @@ import Header from 'co/navigation/header'
 import TreeContainer from 'co/collections/items'
 
 const treeOptions = {
-	hideIds: [0]
+	hideIds: [0],
 }
 
-function BookmarksMoveSelected({ route: { params={} }, navigation }) {
+function BookmarksMoveSelected({ route: { params = {} }, navigation }) {
 	const dispatch = useDispatch()
 
-	const getSelectMode = useMemo(()=>makeSelectMode(), [])
-	const { all, ids } = useSelector(state=>getSelectMode(state, params.spaceId))
+	const getSelectMode = useMemo(() => makeSelectMode(), [])
+	const { all, ids } = useSelector((state) => getSelectMode(state, params.spaceId))
 
-	const onItemPress = ({ _id })=>{
+	const onItemPress = ({ _id }) => {
 		dispatch(moveSelected(params.spaceId, _id))
 		navigation.goBack()
 	}
@@ -34,19 +34,17 @@ function BookmarksMoveSelected({ route: { params={} }, navigation }) {
 				<Header.Cancel onPress={navigation.goBack} />
 			</Header.Buttons>
 
-			<TreeContainer
-				options={treeOptions}
-				onItemPress={onItemPress} />
+			<TreeContainer options={treeOptions} onItemPress={onItemPress} />
 		</>
 	)
 }
 
 BookmarksMoveSelected.propTypes = {
-	route:  PropTypes.shape({
+	route: PropTypes.shape({
 		params: PropTypes.shape({
-			spaceId: PropTypes.number
-		})
-	})
+			spaceId: PropTypes.number,
+		}),
+	}),
 }
 
 export default BookmarksMoveSelected

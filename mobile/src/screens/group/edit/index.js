@@ -7,7 +7,7 @@ import Collapse from './collapse'
 import Add from './add'
 import Remove from './remove'
 
-function EditGroup({ route: { params={} }, ...etc }) {
+function EditGroup({ route: { params = {} }, ...etc }) {
 	return (
 		<ScrollForm>
 			<Form>
@@ -26,7 +26,7 @@ function EditGroup({ route: { params={} }, ...etc }) {
 }
 
 EditGroup.options = {
-	title: t.s('group')
+	title: t.s('group'),
 }
 
 export default EditGroup

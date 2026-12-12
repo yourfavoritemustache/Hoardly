@@ -9,52 +9,52 @@ import Section from './section'
 import Empty from './empty'
 import { Wrap } from './style'
 
-const keyExtractor = ({ query, date })=>query+date
+const keyExtractor = ({ query, date }) => query + date
 
-const renderSectionHeader = ({ section })=>(
-    <Section {...section} />
-)
+const renderSectionHeader = ({ section }) => <Section {...section} />
 
 export default function SearchMenu({ route: { params }, navigation }) {
-    const spaceId = useSpaceId(params)
-    const { query, wait, appendQuery } = useQuery(params, navigation)
-    const { suggestions, recent } = useMenuItems(spaceId, query)
+	const spaceId = useSpaceId(params)
+	const { query, wait, appendQuery } = useQuery(params, navigation)
+	const { suggestions, recent } = useMenuItems(spaceId, query)
 
-    const sections = [
-        ...(suggestions.length ? [{
-            title: query ? t.s('narrowSearch') : t.s('suggested'),
-            data: suggestions
-        }] : []),
-        ...(recent.length ? [{
-            title: t.s('recent'),
-            data: recent
-        }] : [])
-    ]
+	const sections = [
+		...(suggestions.length
+			? [
+					{
+						title: query ? t.s('narrowSearch') : t.s('suggested'),
+						data: suggestions,
+					},
+				]
+			: []),
+		...(recent.length
+			? [
+					{
+						title: t.s('recent'),
+						data: recent,
+					},
+				]
+			: []),
+	]
 
-    const onItemPress = (_id, {query})=>{
-        if (query.startsWith('collection:'))
-            navigation.push('space/browse', { spaceId: _id })
-        else
-            appendQuery(query)
-    }
+	const onItemPress = (_id, { query }) => {
+		if (query.startsWith('collection:')) navigation.push('space/browse', { spaceId: _id })
+		else appendQuery(query)
+	}
 
-    const renderItem = ({ item })=>(
-        <Filter
-            {...item}
-            onItemPress={onItemPress} />
-    )
+	const renderItem = ({ item }) => <Filter {...item} onItemPress={onItemPress} />
 
-    if (query && !wait)
-        return null
+	if (query && !wait) return null
 
-    return (
-        <Wrap>
-            <Sections
-                keyExtractor={keyExtractor}
-                sections={sections}
-                renderItem={renderItem}
-                renderSectionHeader={renderSectionHeader}
-                ListEmptyComponent={Empty} />
-        </Wrap>
-    )
+	return (
+		<Wrap>
+			<Sections
+				keyExtractor={keyExtractor}
+				sections={sections}
+				renderItem={renderItem}
+				renderSectionHeader={renderSectionHeader}
+				ListEmptyComponent={Empty}
+			/>
+		</Wrap>
+	)
 }

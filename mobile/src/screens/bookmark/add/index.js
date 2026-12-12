@@ -8,7 +8,7 @@ import File from './file'
 import Extension from './extension'
 import Collection from './collection'
 
-function BookmarkAdd({ route: { params={} }, ...etc }) {
+function BookmarkAdd({ route: { params = {} }, ...etc }) {
 	return (
 		<ScrollForm>
 			<URL {...params} {...etc} />
@@ -31,15 +31,15 @@ function BookmarkAdd({ route: { params={} }, ...etc }) {
 }
 
 BookmarkAdd.options = {
-	title: t.s('newBookmark')
+	title: t.s('newBookmark'),
 }
 
 BookmarkAdd.propTypes = {
-	route:  PropTypes.shape({
+	route: PropTypes.shape({
 		params: PropTypes.shape({
-			collectionId:	PropTypes.number
-		})
-	})
+			collectionId: PropTypes.number,
+		}),
+	}),
 }
 
 export default BookmarkAdd

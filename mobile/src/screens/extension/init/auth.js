@@ -4,9 +4,11 @@ import { userStatus } from 'data/selectors/user'
 import { refresh } from 'data/actions/user'
 
 export default function useAuth() {
-    const dispatch = useDispatch()
+	const dispatch = useDispatch()
 
-    useEffect(()=>{ dispatch(refresh()) }, [dispatch])
+	useEffect(() => {
+		dispatch(refresh())
+	}, [dispatch])
 
-    return useSelector(state=>userStatus(state).authorized)
+	return useSelector((state) => userStatus(state).authorized)
 }

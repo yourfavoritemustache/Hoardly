@@ -6,26 +6,24 @@ import { set } from 'data/actions/config'
 
 import Segmented from 'co/segmented'
 
-export default function SearchHeaderTabs({ route: { params: { spaceId } } }) {
-    const dispatch = useDispatch()
+export default function SearchHeaderTabs({
+	route: {
+		params: { spaceId },
+	},
+}) {
+	const dispatch = useDispatch()
 
-    const incollection = useSelector(state=>state.config.raindrops_search_incollection)
-    const getCollection = useMemo(()=>makeCollection(), [])
-    const { title } = useSelector(state=>getCollection(state, spaceId))
+	const incollection = useSelector((state) => state.config.raindrops_search_incollection)
+	const getCollection = useMemo(() => makeCollection(), [])
+	const { title } = useSelector((state) => getCollection(state, spaceId))
 
-    const tabs = [ t.s('searchEverywhere'), title ]
+	const tabs = [t.s('searchEverywhere'), title]
 
-    const onChange = selectedSegmentIndex=>{
-        dispatch(set('raindrops_search_incollection', selectedSegmentIndex ? true : false))
-    }
+	const onChange = (selectedSegmentIndex) => {
+		dispatch(set('raindrops_search_incollection', selectedSegmentIndex ? true : false))
+	}
 
-    if (!spaceId)
-        return null
+	if (!spaceId) return null
 
-    return (
-        <Segmented
-            selectedIndex={incollection ? 1 : 0}
-            values={tabs}
-            onChange={onChange} />
-    )
+	return <Segmented selectedIndex={incollection ? 1 : 0} values={tabs} onChange={onChange} />
 }

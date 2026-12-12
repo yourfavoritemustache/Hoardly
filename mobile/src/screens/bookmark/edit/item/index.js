@@ -16,44 +16,43 @@ import URL from './url'
 import * as Suggestions from './suggestions'
 
 export default function BookmarkEditItem(etc) {
-    const dispatch = useDispatch()
+	const dispatch = useDispatch()
 
-    const onChange = obj=>
-        dispatch(draftChange(etc._id, obj))
+	const onChange = (obj) => dispatch(draftChange(etc._id, obj))
 
-    Suggestions.useLoadSuggestions(etc)
+	Suggestions.useLoadSuggestions(etc)
 
-    return (
-        <>
-            <Form>
-                <TitleCover>
-                    <TitleExcerpt>
-                        <Title {...etc} onChange={onChange} />
-                        <Excerpt {...etc} onChange={onChange} />
-                    </TitleExcerpt>
+	return (
+		<>
+			<Form>
+				<TitleCover>
+					<TitleExcerpt>
+						<Title {...etc} onChange={onChange} />
+						<Excerpt {...etc} onChange={onChange} />
+					</TitleExcerpt>
 
-                    <Cover {...etc} onChange={onChange} />
-                </TitleCover>
+					<Cover {...etc} onChange={onChange} />
+				</TitleCover>
 
-                <Note {...etc} onChange={onChange} />
-            </Form>
+				<Note {...etc} onChange={onChange} />
+			</Form>
 
-            <Form>
-                <Path last {...etc} onChange={onChange} />
-            </Form>
-            <Suggestions.Collections {...etc} onChange={onChange} />
+			<Form>
+				<Path last {...etc} onChange={onChange} />
+			</Form>
+			<Suggestions.Collections {...etc} onChange={onChange} />
 
-            <Form>
-                <Tags last {...etc} onChange={onChange} />
-            </Form>
-            <Suggestions.Tags {...etc} onChange={onChange} />
+			<Form>
+				<Tags last {...etc} onChange={onChange} />
+			</Form>
+			<Suggestions.Tags {...etc} onChange={onChange} />
 
-            <Form>
-                <Reminder {...etc} onChange={onChange} />
-                <Highlights {...etc} />
-                <URL {...etc} onChange={onChange} />
-                <Important {...etc} onChange={onChange} last />
-            </Form>
-        </>
-    )
+			<Form>
+				<Reminder {...etc} onChange={onChange} />
+				<Highlights {...etc} />
+				<URL {...etc} onChange={onChange} />
+				<Important {...etc} onChange={onChange} last />
+			</Form>
+		</>
+	)
 }

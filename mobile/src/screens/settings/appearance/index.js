@@ -8,25 +8,21 @@ import PickFlatList from 'co/list/flat/pick'
 
 function SettingsAppearance() {
 	const dispatch = useDispatch()
-	const appearance = useSelector(state=>state.local.appearance)
+	const appearance = useSelector((state) => state.local.appearance)
 
-	const onSelect = id=>
-		dispatch(setAppearance(id))
+	const onSelect = (id) => dispatch(setAppearance(id))
 
 	return (
 		<ScrollForm>
 			<Form>
-				<PickFlatList
-					options={themes}
-					selected={appearance}
-					onSelect={onSelect} />
+				<PickFlatList options={themes} selected={appearance} onSelect={onSelect} />
 			</Form>
 		</ScrollForm>
 	)
 }
 
 SettingsAppearance.options = {
-	title: t.s('interfaceStyle')
+	title: t.s('interfaceStyle'),
 }
 
 export default SettingsAppearance

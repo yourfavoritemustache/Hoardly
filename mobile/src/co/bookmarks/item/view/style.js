@@ -10,25 +10,25 @@ export const constants = {
 	list: {
 		coverWidth: 68,
 		coverHeight: 54,
-		height: gap+50+gap
+		height: gap + 50 + gap,
 	},
 
 	simple: {
 		coverSize: 28,
-		height: gap+28+gap
+		height: gap + 28 + gap,
 	},
 
 	grid: {
 		coverHeight: 120,
-		height: 120+96+(gap/2)
-	}
+		height: 120 + 96 + gap / 2,
+	},
 }
 
 //List
 export const ListView = styled.View`
 	flex-direction: row;
-	padding-left: ${({theme})=>theme.padding.medium}px;
-	${props=>itemSelectStyle(props)}
+	padding-left: ${({ theme }) => theme.padding.medium}px;
+	${(props) => itemSelectStyle(props)}
 `
 
 export const ListInfo = styled.View`
@@ -44,7 +44,7 @@ export const ListCover = styled.View`
 
 export const ListMoreButton = styled(Touchable).attrs({ activeOpacity: 0.2 })`
 	padding-top: ${gap}px;
-	padding-horizontal: ${({theme})=>theme.padding.medium}px;
+	padding-horizontal: ${({ theme }) => theme.padding.medium}px;
 `
 
 //Simple
@@ -52,13 +52,13 @@ export const SimpleView = ListView
 
 //Grid
 export const GridView = styled.View`
-	margin-bottom: ${gap/2}px;
-	padding-horizontal: ${({theme})=>theme.padding.small}px;
-	${props=>itemSelectStyle(props)}
+	margin-bottom: ${gap / 2}px;
+	padding-horizontal: ${({ theme }) => theme.padding.small}px;
+	${(props) => itemSelectStyle(props)}
 `
 
 export const GridCover = styled.View`
-	margin-top: ${gap/2}px;
+	margin-top: ${gap / 2}px;
 `
 
 export const GridAbout = styled.View`
@@ -67,43 +67,42 @@ export const GridAbout = styled.View`
 
 export const GridInfo = styled.View`
 	flex: 1;
-	padding-vertical: ${({theme})=>theme.padding.small}px;
+	padding-vertical: ${({ theme }) => theme.padding.small}px;
 `
 
 export const GridMoreButton = styled(Touchable).attrs({ activeOpacity: 0.2 })`
-	alignSelf: flex-end;
+	alignself: flex-end;
 	width: 36px;
 	height: 36px;
-	justifyContent: center;
-	alignItems: center;
+	justifycontent: center;
+	alignitems: center;
 `
 
 //More icon
 export const moreIcon = <Icon name='more' />
 
 //Select
-const itemSelectStyle = props=>{
-	if (props.selected)
-		return `background: ${props.theme.color.accent}25;`
+const itemSelectStyle = (props) => {
+	if (props.selected) return `background: ${props.theme.color.accent}25;`
 
 	return dragItemStyle(props)
 }
 
 export const ListSelectButton = styled.View`
-	padding-horizontal: ${({theme})=>theme.padding.medium}px;
+	padding-horizontal: ${({ theme }) => theme.padding.medium}px;
 	justify-content: center;
 `
 
 export const SimpleSelectButton = styled.View`
-	padding-horizontal: ${({theme})=>theme.padding.medium}px;
+	padding-horizontal: ${({ theme }) => theme.padding.medium}px;
 	justify-content: center;
 `
 
 export const GridSelectButton = styled.View`
-	alignSelf: flex-end;
+	alignself: flex-end;
 `
 
 export const TypeIcon = styled(Icon)`
 	margin: 0;
-	margin-right: ${({theme})=>theme.padding.small}px;
+	margin-right: ${({ theme }) => theme.padding.small}px;
 `

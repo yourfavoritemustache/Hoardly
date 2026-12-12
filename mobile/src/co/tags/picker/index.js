@@ -15,40 +15,39 @@ export default function TagsPicker({ ref, ...props }) {
 	const navigation = useNavigation()
 	const [value, setValue] = useState('')
 
-	const onAdd = (name)=>{
-		onChange(_.uniq([
-			...selected, 
-			...name.split(',').map(t=>t.trim()).filter(t=>t)
-		]))
+	const onAdd = (name) => {
+		onChange(
+			_.uniq([
+				...selected,
+				...name
+					.split(',')
+					.map((t) => t.trim())
+					.filter((t) => t),
+			]),
+		)
 		setValue('')
 	}
 
-	const onRemove = (name)=>
-		onChange(_.without(selected, name))
+	const onRemove = (name) => onChange(_.without(selected, name))
 
-	const onToggle = (name)=>
-		selected.includes(name) ? onRemove(name) : onAdd(name)
+	const onToggle = (name) => (selected.includes(name) ? onRemove(name) : onAdd(name))
 
-	const onEdit = (tagName)=>
-		navigation.navigate('tag/edit', { tagName })
+	const onEdit = (tagName) => navigation.navigate('tag/edit', { tagName })
 
-	const onFieldSubmit = ()=>{
-		if (!value)
-			onSubmit()
-		else
-			onAdd(value)
+	const onFieldSubmit = () => {
+		if (!value) onSubmit()
+		else onAdd(value)
 	}
 
 	//tag typed in search field but not yet added
-	useImperativeHandle(ref, ()=>({
-		addPending: ()=>{
-			if (value)
-				onAdd(value)
-		}
+	useImperativeHandle(ref, () => ({
+		addPending: () => {
+			if (value) onAdd(value)
+		},
 	}))
 
-	const onFieldChange = (value)=>{
-		if (value.includes(',')){
+	const onFieldChange = (value) => {
+		if (value.includes(',')) {
 			onAdd(value)
 			return
 		}
@@ -59,33 +58,35 @@ export default function TagsPicker({ ref, ...props }) {
 	return (
 		<Wrap>
 			<Header>
-				<SearchField 
+				<SearchField
 					value={value}
 					onChange={onFieldChange}
 					onSubmit={onFieldSubmit}
 					style={flexOne}
 					autoFocus
 					blurOnSubmit={false}
-					placeholder={t.s('addTags')+'...'}
+					placeholder={t.s('addTags') + '...'}
 					returnKeyType='send'
-					returnKeyLabel={t.s('add')} />
+					returnKeyLabel={t.s('add')}
+				/>
 			</Header>
 
-			<All 
+			<All
 				{...props}
 				onAdd={onAdd}
 				onRemove={onRemove}
 				onToggle={onToggle}
 				onEdit={onEdit}
 				onSubmit={onFieldSubmit}
-				value={value} />
+				value={value}
+			/>
 		</Wrap>
 	)
 }
 
 TagsPicker.propTypes = {
-	selected:	PropTypes.array,
-	spaceId:	PropTypes.any, //optional
-	onSubmit: 	PropTypes.func,
-	onChange:	PropTypes.func
+	selected: PropTypes.array,
+	spaceId: PropTypes.any, //optional
+	onSubmit: PropTypes.func,
+	onChange: PropTypes.func,
 }

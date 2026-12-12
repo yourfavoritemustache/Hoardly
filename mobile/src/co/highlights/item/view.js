@@ -11,82 +11,88 @@ import { TextWrap, Note, Buttons, Date } from './style'
 const colors = ['yellow', 'blue', 'green', 'red']
 
 export default function HighlightsItemView({ text, color, created, onChange, onRemove, ...etc }) {
-    //colors
-    const [allColors, setAllColors] = useState(false)
-    const [prevColor, setPrevColor] = useState(color)
-    if (color != prevColor) {
-        setPrevColor(color)
-        setAllColors(false)
-    }
-    const onToggleAllColors = ()=>setAllColors(!allColors)
-    
-    //note input
-    const [note, setNote] = useState(etc.note)
-    const [prevNote, setPrevNote] = useState(etc.note)
-    if (etc.note != prevNote) {
-        setPrevNote(etc.note)
-        setNote(etc.note)
-    }
-    const onChangeNote = note=>setNote(note)
+	//colors
+	const [allColors, setAllColors] = useState(false)
+	const [prevColor, setPrevColor] = useState(color)
+	if (color != prevColor) {
+		setPrevColor(color)
+		setAllColors(false)
+	}
+	const onToggleAllColors = () => setAllColors(!allColors)
 
-    //submit
-    const onSubmitNote = e=>onChange({ note: e.nativeEvent.text })
+	//note input
+	const [note, setNote] = useState(etc.note)
+	const [prevNote, setPrevNote] = useState(etc.note)
+	if (etc.note != prevNote) {
+		setPrevNote(etc.note)
+		setNote(etc.note)
+	}
+	const onChangeNote = (note) => setNote(note)
 
-    //confirm remove
-    const [confirmRemove, setConfirmRemove] = useState(false)
-    const onConfirmRemove = ()=>confirmRemove ? onRemove() : setConfirmRemove(true)
+	//submit
+	const onSubmitNote = (e) => onChange({ note: e.nativeEvent.text })
 
-    //autosave on close
-    const _note = useRef('')
-    useEffect(()=>{ _note.current=note }, [note])
-    useEffect(()=>()=>{ onChange({ note: _note.current }) }, [onChange])
+	//confirm remove
+	const [confirmRemove, setConfirmRemove] = useState(false)
+	const onConfirmRemove = () => (confirmRemove ? onRemove() : setConfirmRemove(true))
 
-    return (
-        <Form>
-            <TextWrap>
-                <HighlighText color={color}>
-                    <ItemDescription>
-                        {text}
-                    </ItemDescription>
-                </HighlighText>
-            </TextWrap>
+	//autosave on close
+	const _note = useRef('')
+	useEffect(() => {
+		_note.current = note
+	}, [note])
+	useEffect(
+		() => () => {
+			onChange({ note: _note.current })
+		},
+		[onChange],
+	)
 
-            <Note
-                value={note}
-                placeholder={`${t.s('add')} ${t.s('note').toLowerCase()}…`}
-                multiline
-                enablesReturnKeyAutomatically={false}
-                onChangeText={onChangeNote}
-                onEndEditing={onSubmitNote} />
+	return (
+		<Form>
+			<TextWrap>
+				<HighlighText color={color}>
+					<ItemDescription>{text}</ItemDescription>
+				</HighlighText>
+			</TextWrap>
 
-            <Buttons>
-                <Date>
-                    <ShortDate date={created} />
-                </Date>
+			<Note
+				value={note}
+				placeholder={`${t.s('add')} ${t.s('note').toLowerCase()}…`}
+				multiline
+				enablesReturnKeyAutomatically={false}
+				onChangeText={onChangeNote}
+				onEndEditing={onSubmitNote}
+			/>
 
-                {allColors ? colors.map(c=>
-                    c != color ? (
-                        <Button
-                            key={c}
-                            icon='checkbox-blank-circle'
-                            color={c}
-                            variant='fill'
-                            onPress={()=>onChange({ color: c })} />
-                    ) : null
-                ) : null}
+			<Buttons>
+				<Date>
+					<ShortDate date={created} />
+				</Date>
 
-                <Button
-                    icon='checkbox-blank-circle'
-                    color={color||'yellow'}
-                    variant='fill'
-                    onPress={onToggleAllColors} />
+				{allColors
+					? colors.map((c) =>
+							c != color ? (
+								<Button
+									key={c}
+									icon='checkbox-blank-circle'
+									color={c}
+									variant='fill'
+									onPress={() => onChange({ color: c })}
+								/>
+							) : null,
+						)
+					: null}
 
-                <Button 
-                    icon={confirmRemove ? 'delete-bin-2' : 'delete-bin'}
-                    color={confirmRemove ? 'danger' : 'text.secondary'}
-                    variant={confirmRemove ? 'fill' : undefined}
-                    onPress={onConfirmRemove} />
-            </Buttons>
-        </Form>
-    )
+				<Button icon='checkbox-blank-circle' color={color || 'yellow'} variant='fill' onPress={onToggleAllColors} />
+
+				<Button
+					icon={confirmRemove ? 'delete-bin-2' : 'delete-bin'}
+					color={confirmRemove ? 'danger' : 'text.secondary'}
+					variant={confirmRemove ? 'fill' : undefined}
+					onPress={onConfirmRemove}
+				/>
+			</Buttons>
+		</Form>
+	)
 }

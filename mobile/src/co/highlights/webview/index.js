@@ -13,79 +13,90 @@ import { useMessageEffect, useSendCallback } from './messaging'
 
 const injectedJavaScript = `${libJs}; true`
 const menuItems = [
-    { label: '🟡', key: 'yellow' },
-    { label: '🔴', key: 'red' },
-    { label: '🔵', key: 'blue' },
-    { label: '🟢', key: 'green' },
-    { label: '💬', key: 'note' },
-    { label: 'Copy', key: 'copy' },
-    { label: t.s('share'), key: 'share' },
+	{ label: '🟡', key: 'yellow' },
+	{ label: '🔴', key: 'red' },
+	{ label: '🔵', key: 'blue' },
+	{ label: '🟢', key: 'green' },
+	{ label: '💬', key: 'note' },
+	{ label: 'Copy', key: 'copy' },
+	{ label: t.s('share'), key: 'share' },
 ]
 
 export default function HighlightsWebView({ outerRef, enabled, bookmarkId, ...etc }) {
-    const innerRef = useRef(null)
-    const ref = outerRef || innerRef
+	const innerRef = useRef(null)
+	const ref = outerRef || innerRef
 
-    //state
-    const [ready, setReady] = useState(false)
-    const dispatch = useDispatch()
-    const pro = useSelector(state=>isPro(state))
-    const highlights = useSelector(state=>getHighlights(state, bookmarkId))
+	//state
+	const [ready, setReady] = useState(false)
+	const dispatch = useDispatch()
+	const pro = useSelector((state) => isPro(state))
+	const highlights = useSelector((state) => getHighlights(state, bookmarkId))
 
-    //loading
-    const onLoadStart = ()=>setReady(false)
+	//loading
+	const onLoadStart = () => setReady(false)
 
-    //messaging
-    const send = useSendCallback(ref)
+	//messaging
+	const send = useSendCallback(ref)
 
-    const onMessage = useMessageEffect((type, payload)=>{
-        switch(type) {
-            case 'RDH_READY':   setReady(true); break
-            case 'RDH_ADD':     dispatch(highlightAdd(bookmarkId, payload)); break
-            case 'RDH_UPDATE':  dispatch(highlightUpdate(bookmarkId, payload._id, payload)); break
-            case 'RDH_REMOVE':  dispatch(highlightRemove(bookmarkId, payload._id)); break
-        }
-    })
+	const onMessage = useMessageEffect((type, payload) => {
+		switch (type) {
+			case 'RDH_READY':
+				setReady(true)
+				break
+			case 'RDH_ADD':
+				dispatch(highlightAdd(bookmarkId, payload))
+				break
+			case 'RDH_UPDATE':
+				dispatch(highlightUpdate(bookmarkId, payload._id, payload))
+				break
+			case 'RDH_REMOVE':
+				dispatch(highlightRemove(bookmarkId, payload._id))
+				break
+		}
+	})
 
-    const onCustomMenuSelection = ({ nativeEvent: { key, selectedText } })=>{
-        switch(key) {
-            case 'yellow':
-            case 'red':
-            case 'blue':
-            case 'green':
-                send('RDH_ADD_SELECTION', { color: key })
-            break
+	const onCustomMenuSelection = ({ nativeEvent: { key, selectedText } }) => {
+		switch (key) {
+			case 'yellow':
+			case 'red':
+			case 'blue':
+			case 'green':
+				send('RDH_ADD_SELECTION', { color: key })
+				break
 
-            case 'note':
-                send('RDH_NOTE_SELECTION')
-            break
+			case 'note':
+				send('RDH_NOTE_SELECTION')
+				break
 
-            case 'copy':
-                Clipboard.setString(selectedText)
-            break
+			case 'copy':
+				Clipboard.setString(selectedText)
+				break
 
-            case 'share':
-                share.open({ message: selectedText }).catch(()=>{})
-            break
-        }
-    }
+			case 'share':
+				share.open({ message: selectedText }).catch(() => {})
+				break
+		}
+	}
 
-    //effects
-    useEffect(()=>{dispatch(oneLoad(bookmarkId))}, [dispatch, bookmarkId])
-    useEffect(()=>{
-        if (!ready) return
-        send('RDH_CONFIG', { enabled: true, pro, nav: true, hide_new_toolbar: true })
-        send('RDH_APPLY', highlights)
-    }, [ready, highlights, pro, send])
+	//effects
+	useEffect(() => {
+		dispatch(oneLoad(bookmarkId))
+	}, [dispatch, bookmarkId])
+	useEffect(() => {
+		if (!ready) return
+		send('RDH_CONFIG', { enabled: true, pro, nav: true, hide_new_toolbar: true })
+		send('RDH_APPLY', highlights)
+	}, [ready, highlights, pro, send])
 
-    return (
-        <WebView 
-            {...etc}
-            ref={ref}
-            injectedJavaScriptBeforeContentLoaded={enabled ? injectedJavaScript : undefined}
-            onLoadStart={onLoadStart}
-            onMessage={onMessage}
-            menuItems={menuItems}
-            onCustomMenuSelection={onCustomMenuSelection} />
-    )
+	return (
+		<WebView
+			{...etc}
+			ref={ref}
+			injectedJavaScriptBeforeContentLoaded={enabled ? injectedJavaScript : undefined}
+			onLoadStart={onLoadStart}
+			onMessage={onMessage}
+			menuItems={menuItems}
+			onCustomMenuSelection={onCustomMenuSelection}
+		/>
+	)
 }

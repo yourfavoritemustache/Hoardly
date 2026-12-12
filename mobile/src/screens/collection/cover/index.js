@@ -8,51 +8,47 @@ import { Wrap } from './style'
 import Field from './field'
 import Items from './items'
 
-function CollectionCovers({ route: { params={} }, navigation }) {
-    const dispatch = useDispatch()
-    const { query, items } = useSelector(state=>state.covers)
+function CollectionCovers({ route: { params = {} }, navigation }) {
+	const dispatch = useDispatch()
+	const { query, items } = useSelector((state) => state.covers)
 
-    //search
-    const onSearch = query=>{
-        dispatch(load(query))
-    }
+	//search
+	const onSearch = (query) => {
+		dispatch(load(query))
+	}
 
-    //selection
-    const onSelect = cover=>{
-        params.onChange && params.onChange({ cover: [ cover ] })
-        navigation.goBack()
-    }
+	//selection
+	const onSelect = (cover) => {
+		params.onChange && params.onChange({ cover: [cover] })
+		navigation.goBack()
+	}
 
-    //load on first open
-    const initialQuery = useRef(query)
-    useEffect(()=>{
-        dispatch(load(initialQuery.current))
-    }, [dispatch])
+	//load on first open
+	const initialQuery = useRef(query)
+	useEffect(() => {
+		dispatch(load(initialQuery.current))
+	}, [dispatch])
 
-    return (
-        <Wrap>
-            <Field
-                query={query}
-                onSearch={onSearch} />
+	return (
+		<Wrap>
+			<Field query={query} onSearch={onSearch} />
 
-            <Items
-                items={items}
-                onSelect={onSelect} />
-        </Wrap>
-    )
+			<Items items={items} onSelect={onSelect} />
+		</Wrap>
+	)
 }
 
 CollectionCovers.options = {
-    animation: 'fade',
-    title: t.s('icon')
+	animation: 'fade',
+	title: t.s('icon'),
 }
 
 CollectionCovers.propTypes = {
-    route:  PropTypes.shape({
-        params: PropTypes.shape({
-            onChange: PropTypes.func
-        })
-    })
+	route: PropTypes.shape({
+		params: PropTypes.shape({
+			onChange: PropTypes.func,
+		}),
+	}),
 }
 
 export default CollectionCovers

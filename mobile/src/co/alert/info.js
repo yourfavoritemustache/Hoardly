@@ -1,13 +1,13 @@
 import { Info, Wrap, Message } from './style'
 import Icon from 'co/icon'
 
-export default ({ message, icon='information', children })=>(
-    <Info>
-        <Wrap>
-            <Icon name={icon} variant='fill' color='info' />
-            <Message>{message}</Message>
-        </Wrap>
+export default ({ message, icon = 'information', children }) => (
+	<Info>
+		<Wrap>
+			<Icon name={icon} variant='fill' color='info' />
+			<Message>{message}</Message>
+		</Wrap>
 
-        {children}
-    </Info>
+		{children}
+	</Info>
 )

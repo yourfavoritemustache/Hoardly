@@ -10,15 +10,15 @@ import { Form, ScrollForm } from 'co/form'
 import PickFlatList from 'co/list/flat/pick'
 import { getOptions } from './options'
 
-function CollectionSort({ route: { params={} }, navigation }) {
+function CollectionSort({ route: { params = {} }, navigation }) {
 	const dispatch = useDispatch()
 
-	const getSorts = useMemo(()=>makeSorts(), [])
+	const getSorts = useMemo(() => makeSorts(), [])
 
-	const sort = useSelector(state=>query(state, params._id).sort)
-	const sorts = useSelector(state=>getSorts(state, params._id))
+	const sort = useSelector((state) => query(state, params._id).sort)
+	const sorts = useSelector((state) => getSorts(state, params._id))
 
-	const onSelect = selected=>{
+	const onSelect = (selected) => {
 		dispatch(changeSort(params._id, selected))
 		navigation.goBack()
 	}
@@ -26,16 +26,12 @@ function CollectionSort({ route: { params={} }, navigation }) {
 	return (
 		<ScrollForm>
 			<Form>
-				<PickFlatList 
-					options={getOptions(sorts)}
-					selected={sort}
-					onSelect={onSelect} />
+				<PickFlatList options={getOptions(sorts)} selected={sort} onSelect={onSelect} />
 			</Form>
 
 			{sort == 'sort' && (
 				<Form>
-					<Info
-						message={t.s('dragToReorder')} />
+					<Info message={t.s('dragToReorder')} />
 				</Form>
 			)}
 		</ScrollForm>
@@ -43,15 +39,15 @@ function CollectionSort({ route: { params={} }, navigation }) {
 }
 
 CollectionSort.propTypes = {
-	route:  PropTypes.shape({
+	route: PropTypes.shape({
 		params: PropTypes.shape({
-			_id:	PropTypes.number
-		})
-	})
+			_id: PropTypes.number,
+		}),
+	}),
 }
 
 CollectionSort.options = {
-	title: t.s('sortBy')
+	title: t.s('sortBy'),
 }
 
 export default CollectionSort

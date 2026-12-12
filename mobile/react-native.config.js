@@ -1,6 +1,6 @@
 module.exports = {
-    project: {
-        android: {},
-    },
-    assets: ['./src/assets/fonts/']
+	project: {
+		android: {},
+	},
+	assets: ['./src/assets/fonts/'],
 }

@@ -17,35 +17,29 @@ function AuthEmailRegister() {
 	const [name, setName] = useState('')
 	const [email, setEmail] = useState('')
 	const [password, setPassword] = useState('')
-	const status = useSelector(state=>userStatus(state).register)
-	const error = useSelector(state=>errorReason(state).register)
+	const status = useSelector((state) => userStatus(state).register)
+	const error = useSelector((state) => errorReason(state).register)
 
 	const emailRef = useRef(null)
 	const passwordRef = useRef(null)
 
 	const prevStatus = useRef(status)
-	useEffect(()=>{
-		if (status == 'error' && prevStatus.current != 'error')
-			Alert.alert(t.s('error'), error?.message)
+	useEffect(() => {
+		if (status == 'error' && prevStatus.current != 'error') Alert.alert(t.s('error'), error?.message)
 		prevStatus.current = status
 	}, [status, error])
 
-	const onSubmit = ()=>
-		dispatch(registerWithPassword({ name, email, password }))
+	const onSubmit = () => dispatch(registerWithPassword({ name, email, password }))
 
-	const onTerms = ()=>
-		Linking.openURL(links.help.terms)
+	const onTerms = () => Linking.openURL(links.help.terms)
 
-	const onPrivacy = ()=>
-		Linking.openURL(links.help.privacy)
+	const onPrivacy = () => Linking.openURL(links.help.privacy)
 
-	const onNextEmail = ()=>
-		emailRef.current?.focus()
+	const onNextEmail = () => emailRef.current?.focus()
 
-	const onNextPassword = ()=>
-		passwordRef.current?.focus()
+	const onNextPassword = () => passwordRef.current?.focus()
 
-	const isLoading = status=='loading'
+	const isLoading = status == 'loading'
 
 	return (
 		<ScrollForm>
@@ -60,7 +54,8 @@ function AuthEmailRegister() {
 					autoCapitalize='none'
 					returnKeyType='next'
 					onChangeText={setName}
-					onSubmitEditing={onNextEmail} />
+					onSubmitEditing={onNextEmail}
+				/>
 
 				<InputEmail
 					editable={!isLoading}
@@ -71,7 +66,8 @@ function AuthEmailRegister() {
 					textContentType='username'
 					returnKeyType='next'
 					onChangeText={setEmail}
-					onSubmitEditing={onNextPassword} />
+					onSubmitEditing={onNextPassword}
+				/>
 
 				<InputPassword
 					last
@@ -81,34 +77,33 @@ function AuthEmailRegister() {
 					placeholder={t.s('password')}
 					textContentType='newPassword'
 					onChangeText={setPassword}
-					onSubmitEditing={onSubmit} />
+					onSubmitEditing={onSubmit}
+				/>
 			</Form>
 
 			<Buttons vertical>
-				<Button
-					bold
-					background='color.accent'
-					disabled={isLoading}
-					onPress={onSubmit}
-					title={t.s('register')} />
+				<Button bold background='color.accent' disabled={isLoading} onPress={onSubmit} title={t.s('register')} />
 			</Buttons>
 
 			<SubInfo>
-				{t.s('privacyTermsFull').split(/\{0\}|\{1\}/).map((part, i) => (
-					<Fragment key={i}>
-						<SubInfoText>{part}</SubInfoText>
-						{i === 0 && (
-							<Touchable activeOpacity={0.2} onPress={onTerms}>
-								<SubInfoLink>{t.s('termsOfService')}</SubInfoLink>
-							</Touchable>
-						)}
-						{i === 1 && (
-							<Touchable activeOpacity={0.2} onPress={onPrivacy}>
-								<SubInfoLink>{t.s('privacyPolicy')}</SubInfoLink>
-							</Touchable>
-						)}
-					</Fragment>
-				))}
+				{t
+					.s('privacyTermsFull')
+					.split(/\{0\}|\{1\}/)
+					.map((part, i) => (
+						<Fragment key={i}>
+							<SubInfoText>{part}</SubInfoText>
+							{i === 0 && (
+								<Touchable activeOpacity={0.2} onPress={onTerms}>
+									<SubInfoLink>{t.s('termsOfService')}</SubInfoLink>
+								</Touchable>
+							)}
+							{i === 1 && (
+								<Touchable activeOpacity={0.2} onPress={onPrivacy}>
+									<SubInfoLink>{t.s('privacyPolicy')}</SubInfoLink>
+								</Touchable>
+							)}
+						</Fragment>
+					))}
 			</SubInfo>
 		</ScrollForm>
 	)
@@ -116,7 +111,7 @@ function AuthEmailRegister() {
 
 AuthEmailRegister.options = {
 	title: t.s('register'),
-	headerShadowVisible: false
+	headerShadowVisible: false,
 }
 
 export default AuthEmailRegister

@@ -1,6 +1,6 @@
 import { LayoutAnimation } from 'react-native'
 
-export const fastFade = async()=>{
+export const fastFade = async () => {
 	LayoutAnimation.configureNext({
 		duration: 150,
 		create: {
@@ -14,7 +14,7 @@ export const fastFade = async()=>{
 	})
 }
 
-export const mediumFade = async()=>{
+export const mediumFade = async () => {
 	LayoutAnimation.configureNext({
 		duration: 300,
 		create: {

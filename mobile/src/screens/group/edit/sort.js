@@ -7,15 +7,10 @@ import Goto from 'co/goto'
 export default function EditGroupSort({ navigation }) {
 	const dispatch = useDispatch()
 
-	const onSortPress = ()=>{
+	const onSortPress = () => {
 		dispatch(reorder('title'))
 		navigation.goBack()
 	}
 
-	return (
-		<Goto
-			label={t.s('sortAllCollectionsByName')}
-			icon='sort-desc'
-			onPress={onSortPress} />
-	)
+	return <Goto label={t.s('sortAllCollectionsByName')} icon='sort-desc' onPress={onSortPress} />
 }

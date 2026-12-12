@@ -8,17 +8,16 @@ import { Input } from 'co/form'
 
 export default function EditGroupTitle({ _id, navigation }) {
 	const dispatch = useDispatch()
-	const initialTitle = useSelector(state=>group(state, _id).title)
+	const initialTitle = useSelector((state) => group(state, _id).title)
 
 	const [title, setTitle] = useState(initialTitle)
 
 	//save on unmount
-	const save = useEffectEvent(()=>{
-		if ((title||'').trim())
-			dispatch(groupRename(_id, title))
+	const save = useEffectEvent(() => {
+		if ((title || '').trim()) dispatch(groupRename(_id, title))
 	})
 
-	useEffect(()=>()=>save(), [])
+	useEffect(() => () => save(), [])
 
 	return (
 		<Input
@@ -28,6 +27,7 @@ export default function EditGroupTitle({ _id, navigation }) {
 			placeholder={t.s('name')}
 			returnKeyType='done'
 			onChangeText={setTitle}
-			onSubmitEditing={navigation.goBack} />
+			onSubmitEditing={navigation.goBack}
+		/>
 	)
 }

@@ -5,16 +5,17 @@ import { fileSize } from 'modules/format/number'
 
 import Goto from 'co/goto'
 
-export default function FilesItem({ navigation, last }){
-    const user = useSelector(getUser)
+export default function FilesItem({ navigation, last }) {
+	const user = useSelector(getUser)
 
-    return (
-        <Goto
-            last={last}
-            label={t.s('usedSpace')}
-            subLabel={fileSize(user.files.used)}
-            icon='file-upload'
-            color='asphalt'
-            onPress={()=>navigation.navigate('settings/files')} />
-    )
+	return (
+		<Goto
+			last={last}
+			label={t.s('usedSpace')}
+			subLabel={fileSize(user.files.used)}
+			icon='file-upload'
+			color='asphalt'
+			onPress={() => navigation.navigate('settings/files')}
+		/>
+	)
 }

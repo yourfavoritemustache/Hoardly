@@ -5,20 +5,20 @@ import { scheduleOnRN } from 'react-native-worklets'
 const precise = 24
 
 export default function useHover({ selected, windowX, windowY, measure }) {
-    const [refresh,setRefresh] = useState(null)
+	const [refresh, setRefresh] = useState(null)
 
-    useAnimatedReaction(
-        ()=>!selected || parseInt((windowX.value + windowY.value)/precise),
-        (result, previous)=>{
-            if (result == previous) return
-            scheduleOnRN(setRefresh, windowX.value+windowY.value)
-            return
-        }
-    )
+	useAnimatedReaction(
+		() => !selected || parseInt((windowX.value + windowY.value) / precise),
+		(result, previous) => {
+			if (result == previous) return
+			scheduleOnRN(setRefresh, windowX.value + windowY.value)
+			return
+		},
+	)
 
-    if (!selected) return
+	if (!selected) return
 
-    const id = measure.findId({ x: windowX.value, y: windowY.value })
-    
-    return selected != id ? id : undefined
+	const id = measure.findId({ x: windowX.value, y: windowY.value })
+
+	return selected != id ? id : undefined
 }

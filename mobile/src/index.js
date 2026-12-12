@@ -24,36 +24,32 @@ enableFreeze()
 I18nManager.allowRTL(false)
 
 //common bootstrap logic
-const flexOne = {flex:1}
+const flexOne = { flex: 1 }
 function Bootstrap(Component) {
-    //init redux
-    const storage = withLocalReducer(localReducers)
+	//init redux
+	const storage = withLocalReducer(localReducers)
 
-    //do not use <StrictMode> here, otherwise whole app re-renders twice O_o
-    return ()=>(
-        <Provider store={storage.store}>
-            <PersistGate persistor={storage.persistor}>
-                <Translate>
-                    <Appearance>
-                        <SafeAreaProvider style={flexOne} initialMetrics={initialWindowMetrics}>
-                            <GestureHandlerRootView style={flexOne}>
-                                <KeyboardProvider>
-                                    <Component />
-                                </KeyboardProvider>
-                            </GestureHandlerRootView>
-                        </SafeAreaProvider>
-                    </Appearance>
-                </Translate>
-            </PersistGate>
-        </Provider>
-    )
+	//do not use <StrictMode> here, otherwise whole app re-renders twice O_o
+	return () => (
+		<Provider store={storage.store}>
+			<PersistGate persistor={storage.persistor}>
+				<Translate>
+					<Appearance>
+						<SafeAreaProvider style={flexOne} initialMetrics={initialWindowMetrics}>
+							<GestureHandlerRootView style={flexOne}>
+								<KeyboardProvider>
+									<Component />
+								</KeyboardProvider>
+							</GestureHandlerRootView>
+						</SafeAreaProvider>
+					</Appearance>
+				</Translate>
+			</PersistGate>
+		</Provider>
+	)
 }
 
 //register targets
-AppRegistry.registerComponent('app', () => 
-    Bootstrap(require('./app').default)
-)
+AppRegistry.registerComponent('app', () => Bootstrap(require('./app').default))
 
-AppRegistry.registerComponent('extension', () => 
-    Bootstrap(require('./extension').default)
-)
+AppRegistry.registerComponent('extension', () => Bootstrap(require('./extension').default))

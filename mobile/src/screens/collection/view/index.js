@@ -12,24 +12,23 @@ import PickFlatList from 'co/list/flat/pick'
 import { getOptions } from './options'
 import Show from './show'
 
-function CollectionView({ route: { params={} } }) {
+function CollectionView({ route: { params = {} } }) {
 	const dispatch = useDispatch()
 
-	const getCollection = useMemo(()=>makeCollection(), [])
-	const { _id, view } = useSelector(state=>getCollection(state, params._id))
+	const getCollection = useMemo(() => makeCollection(), [])
+	const { _id, view } = useSelector((state) => getCollection(state, params._id))
 
-	const onSelect = view=>{
+	const onSelect = (view) => {
 		dispatch(oneChangeView(_id, view))
 	}
 
 	return (
 		<ScrollForm>
-			<FormSection><SectionText>{t.s('view')}</SectionText></FormSection>
+			<FormSection>
+				<SectionText>{t.s('view')}</SectionText>
+			</FormSection>
 			<Form>
-				<PickFlatList 
-					options={getOptions()}
-					selected={view}
-					onSelect={onSelect} />
+				<PickFlatList options={getOptions()} selected={view} onSelect={onSelect} />
 			</Form>
 
 			<Show {...params} />
@@ -38,15 +37,15 @@ function CollectionView({ route: { params={} } }) {
 }
 
 CollectionView.propTypes = {
-	route:  PropTypes.shape({
+	route: PropTypes.shape({
 		params: PropTypes.shape({
-			_id:	PropTypes.any
-		})
-	})
+			_id: PropTypes.any,
+		}),
+	}),
 }
 
 CollectionView.options = {
-	title: t.s('appearance')
+	title: t.s('appearance'),
 }
 
 export default CollectionView

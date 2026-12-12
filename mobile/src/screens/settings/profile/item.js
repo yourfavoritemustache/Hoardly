@@ -5,15 +5,16 @@ import { user as getUser } from 'data/selectors/user'
 import Avatar from 'co/user/avatar'
 import Goto from 'co/goto'
 
-export default function ProfileItem({ last, navigation }){
-    const user = useSelector(getUser)
+export default function ProfileItem({ last, navigation }) {
+	const user = useSelector(getUser)
 
-    return (
-        <Goto
-            last={last}
-            label={user.name}
-            subLabel={t.s('editMin')}
-            icon={<Avatar {...user} />}
-            onPress={()=>navigation.navigate('settings/profile')} />
-    )
+	return (
+		<Goto
+			last={last}
+			label={user.name}
+			subLabel={t.s('editMin')}
+			icon={<Avatar {...user} />}
+			onPress={() => navigation.navigate('settings/profile')}
+		/>
+	)
 }

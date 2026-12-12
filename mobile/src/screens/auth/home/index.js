@@ -6,17 +6,13 @@ import Goto from 'co/goto'
 import { WelcomeView, IntroView, IntroTitle, IntroSubtitle } from './style'
 
 function AuthWelcome({ navigation }) {
-	const onLogin = ()=>
-		navigation.navigate('login')
+	const onLogin = () => navigation.navigate('login')
 
-	const onRegister = ()=>
-		navigation.navigate('register')
+	const onRegister = () => navigation.navigate('register')
 
-	const onApple = ()=>
-		navigation.navigate('native', { provider: 'apple' })
+	const onApple = () => navigation.navigate('native', { provider: 'apple' })
 
-	const onGoogle = ()=>
-		navigation.navigate('native', { provider: 'google' })
+	const onGoogle = () => navigation.navigate('native', { provider: 'google' })
 
 	return (
 		<WelcomeView>
@@ -27,36 +23,35 @@ function AuthWelcome({ navigation }) {
 			</IntroView>
 
 			<Form>
-				<Goto
-					icon='mail' variant='fill'
-					label={t.s('signIn')}
-					onPress={onLogin} />
+				<Goto icon='mail' variant='fill' label={t.s('signIn')} onPress={onLogin} />
 
-				<Goto
-					last
-					icon='mail' variant='fill'
-					label={t.s('register')}
-					onPress={onRegister} />
+				<Goto last icon='mail' variant='fill' label={t.s('register')} onPress={onRegister} />
 			</Form>
 
 			<Form>
 				<Goto
-					icon='apple' variant='fill' color='text.regular'
+					icon='apple'
+					variant='fill'
+					color='text.regular'
 					label={`${t.s('signInSocial')} Apple`}
-					onPress={onApple} />
+					onPress={onApple}
+				/>
 
 				<Goto
 					last
-					icon='google' variant='fill' color='google'
+					icon='google'
+					variant='fill'
+					color='google'
 					label={`${t.s('signInSocial')} Google`}
-					onPress={onGoogle} />
+					onPress={onGoogle}
+				/>
 			</Form>
 		</WelcomeView>
 	)
 }
 
 AuthWelcome.options = {
-	headerShown: false
+	headerShown: false,
 }
 
 export default AuthWelcome

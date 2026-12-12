@@ -8,34 +8,25 @@ import Goto from 'co/goto'
 import Swipeable, { Button } from 'co/list/swipeable'
 
 function Tag(props) {
-	const { _id, count, selected, swipeEnabled=true, onItemPress, onEdit } = props
+	const { _id, count, selected, swipeEnabled = true, onItemPress, onEdit } = props
 	const dispatch = useDispatch()
 
-	const onPress = ()=>
-		onItemPress(_id, props)
+	const onPress = () => onItemPress(_id, props)
 
-	const onRemove = ()=>{
+	const onRemove = () => {
 		dispatch(oneRemove(_id))
 	}
 
-	const rightActions = ()=>[
-		<Button 
-			key='edit'
-			icon='edit-box'
-			background='color.accent'
-			onPress={()=>onEdit && onEdit(_id)} />,
+	const rightActions = () => [
+		<Button key='edit' icon='edit-box' background='color.accent' onPress={() => onEdit && onEdit(_id)} />,
 
-		<Button 
-			key='delete'
-			icon='delete-bin'
-			background='color.danger'
-			onPress={onRemove} />
+		<Button key='delete' icon='delete-bin' background='color.danger' onPress={onRemove} />,
 	]
 
 	return (
 		<Swipeable right={swipeEnabled ? rightActions : undefined}>
 			<Bg selected={selected}>
-				<Goto 
+				<Goto
 					last
 					label={_id}
 					subLabel={count ? count : ''}
@@ -43,7 +34,8 @@ function Tag(props) {
 					variant={selected ? 'fill' : undefined}
 					color={selected ? 'accent' : 'tag'}
 					action=''
-					onPress={onPress} />
+					onPress={onPress}
+				/>
 			</Bg>
 		</Swipeable>
 	)

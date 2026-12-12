@@ -8,57 +8,55 @@ import { makeDraftItem, makeDraftStatus } from 'data/selectors/bookmarks'
 import TreeContainer from 'co/collections/items'
 
 const treeOptions = {
-	hideIds: [0]
+	hideIds: [0],
 }
 
-function BookmarkPathScreen({ route: { params={} }, navigation }) {
+function BookmarkPathScreen({ route: { params = {} }, navigation }) {
 	const dispatch = useDispatch()
 
-	const getDraftItem = useMemo(()=>makeDraftItem(), [])
-	const getDraftStatus = useMemo(()=>makeDraftStatus(), [])
+	const getDraftItem = useMemo(() => makeDraftItem(), [])
+	const getDraftStatus = useMemo(() => makeDraftStatus(), [])
 
-	const item = useSelector(state=>getDraftItem(state, params._id))
-	const status = useSelector(state=>getDraftStatus(state, params._id))
+	const item = useSelector((state) => getDraftItem(state, params._id))
+	const status = useSelector((state) => getDraftStatus(state, params._id))
 
 	const initialStatus = useRef(status)
-	useEffect(()=>{
-		if (initialStatus.current!='loaded' &&
-			initialStatus.current!='new')
-			dispatch(draftLoad(params._id))
+	useEffect(() => {
+		if (initialStatus.current != 'loaded' && initialStatus.current != 'new') dispatch(draftLoad(params._id))
 	}, [dispatch, params._id])
 
-	const onItemPress = ({ _id })=>{
+	const onItemPress = ({ _id }) => {
 		dispatch(draftChange(params._id, { collectionId: _id }))
 
-		if (params.autoCommit !== false)
-			dispatch(draftCommit(params._id))
-			
+		if (params.autoCommit !== false) dispatch(draftCommit(params._id))
+
 		navigation.goBack()
 	}
 
 	return (
-		<TreeContainer 
+		<TreeContainer
 			selectedId={item.collectionId}
 			options={treeOptions}
 			searchAutoFocus={false}
-			onItemPress={onItemPress} />
+			onItemPress={onItemPress}
+		/>
 	)
 }
 
 BookmarkPathScreen.propTypes = {
-	route:  PropTypes.shape({
+	route: PropTypes.shape({
 		params: PropTypes.shape({
-			_id:		PropTypes.oneOfType([
-						PropTypes.number, //exact id
-						PropTypes.string //by link
+			_id: PropTypes.oneOfType([
+				PropTypes.number, //exact id
+				PropTypes.string, //by link
 			]),
-			autoCommit:	PropTypes.bool //true by default
-		})
-	})
+			autoCommit: PropTypes.bool, //true by default
+		}),
+	}),
 }
 
-BookmarkPathScreen.options = ({ route: { params={} } })=>({
-	title: params.title || t.s('selectCollection')
+BookmarkPathScreen.options = ({ route: { params = {} } }) => ({
+	title: params.title || t.s('selectCollection'),
 })
 
 export default BookmarkPathScreen

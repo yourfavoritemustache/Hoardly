@@ -4,7 +4,17 @@ import _ from 'lodash-es'
 import { AppState } from 'react-native'
 import { PropTypes } from 'prop-types'
 import { useSelector, useDispatch } from 'react-redux'
-import { load, refresh, groupRemove, groupToggle, groupReorder, oneToggle, changeDefaults, oneReorder, expandTo } from 'data/actions/collections'
+import {
+	load,
+	refresh,
+	groupRemove,
+	groupToggle,
+	groupReorder,
+	oneToggle,
+	changeDefaults,
+	oneReorder,
+	expandTo,
+} from 'data/actions/collections'
 import { makeTreeFlat, makeCollectionsStatus } from 'data/selectors/collections'
 
 import ItemContainer from 'co/collections/item'
@@ -24,10 +34,10 @@ const listViewParams = getListViewParams(size.height.item)
 const getItemLayout = (data, index) => ({
 	length: size.height.item,
 	offset: size.height.item * index,
-	index
+	index,
 })
 
-const onScrollToIndexFailed = ()=>{}
+const onScrollToIndexFailed = () => {}
 
 export default function CollectionsItemsView(props) {
 	const {
@@ -44,23 +54,23 @@ export default function CollectionsItemsView(props) {
 		showEmptyState,
 		snapToOffsets,
 		contentOffset,
-		navigation
+		navigation,
 	} = props
 
 	const dispatch = useDispatch()
 
-	const getTree = useMemo(()=>makeTreeFlat(), [])
-	const getCollectionsStatus = useMemo(()=>makeCollectionsStatus(), [])
+	const getTree = useMemo(() => makeTreeFlat(), [])
+	const getCollectionsStatus = useMemo(() => makeCollectionsStatus(), [])
 
-	const data = useSelector(state=>getTree(state, treeProps))
-	const status = useSelector(state=>getCollectionsStatus(state))
+	const data = useSelector((state) => getTree(state, treeProps))
+	const status = useSelector((state) => getCollectionsStatus(state))
 
 	const sortable = useRef(null)
 	const viewableItems = useRef([])
 	const prevSelectedId = useRef(selectedId)
 
 	//scrolling
-	const scrollToSelected = useEffectEvent(()=>{
+	const scrollToSelected = useEffectEvent(() => {
 		const { current } = sortable
 
 		if (!current) return
@@ -68,143 +78,130 @@ export default function CollectionsItemsView(props) {
 		//expand to selected item
 		dispatch(expandTo(selectedId))
 
-		const index = data.findIndex(({item})=>item && item._id == selectedId)
+		const index = data.findIndex(({ item }) => item && item._id == selectedId)
 
-		if (index > 0 && index < data.length-1){
+		if (index > 0 && index < data.length - 1) {
 			//prevent scroll when item is visible
-			if (viewableItems.current.find(item=>item.index==index))
-				return
+			if (viewableItems.current.find((item) => item.index == index)) return
 
 			current.scrollToIndex({
 				index,
 				animated: true,
-				viewPosition: .5
+				viewPosition: 0.5,
 			})
 		}
 	})
 
-	useEffect(()=>{
-		dispatch(changeDefaults({
-			items: [
-				{_id: 0, title: t.s('allBookmarks')},
-				{_id: -1, title: t.s('defaultCollection--1')},
-				{_id: -99, title: t.s('defaultCollection--99')}//, color: '#8791A1'
-			],
-			groupTitle: _.capitalize(t.s('collectionsCount'))
-		}))
+	useEffect(() => {
+		dispatch(
+			changeDefaults({
+				items: [
+					{ _id: 0, title: t.s('allBookmarks') },
+					{ _id: -1, title: t.s('defaultCollection--1') },
+					{ _id: -99, title: t.s('defaultCollection--99') }, //, color: '#8791A1'
+				],
+				groupTitle: _.capitalize(t.s('collectionsCount')),
+			}),
+		)
 
 		dispatch(load())
 
-		const appStateChange = AppState.addEventListener('change', state=>{
-			if (state == 'active')
-				dispatch(load())
+		const appStateChange = AppState.addEventListener('change', (state) => {
+			if (state == 'active') dispatch(load())
 		})
 
 		scrollToSelected()
 
-		return ()=>appStateChange.remove()
+		return () => appStateChange.remove()
 	}, [dispatch])
 
-	useEffect(()=>{
+	useEffect(() => {
 		if (prevSelectedId.current == selectedId) return
 		prevSelectedId.current = selectedId
 
 		const timer = setTimeout(scrollToSelected, 100)
-		return ()=>clearTimeout(timer)
+		return () => clearTimeout(timer)
 	}, [selectedId])
 
-	const onViewableItemsChanged = ({viewableItems: items})=>
-		viewableItems.current = items
+	const onViewableItemsChanged = ({ viewableItems: items }) => (viewableItems.current = items)
 
-	const onRefresh = ()=>dispatch(refresh())
-	const onToggle = _id=>dispatch(oneToggle(_id))
-	const onGroupToggle = _id=>dispatch(groupToggle(_id))
-	const onGroupRemove = _id=>dispatch(groupRemove(_id))
+	const onRefresh = () => dispatch(refresh())
+	const onToggle = (_id) => dispatch(oneToggle(_id))
+	const onGroupToggle = (_id) => dispatch(groupToggle(_id))
+	const onGroupRemove = (_id) => dispatch(groupRemove(_id))
 
 	//dragging
-	const onDragStart = ({ item })=>{
-		if (item?.type == 'collection' && item.item.expanded)
-			dispatch(oneToggle(item.item._id))
+	const onDragStart = ({ item }) => {
+		if (item?.type == 'collection' && item.item.expanded) dispatch(oneToggle(item.item._id))
 	}
 
-	const itemIsSortable = ({ item })=>{
-		if (item.type == 'collection'){
-			if (!item.item.access || !item.item.access.draggable)
-				return false
+	const itemIsSortable = ({ item }) => {
+		if (item.type == 'collection') {
+			if (!item.item.access || !item.item.access.draggable) return false
 
 			return true
 		}
 
-		if (item.type == 'group')
-			return true
+		if (item.type == 'group') return true
 
 		return false
 	}
 
-	const onSortEnd = ({ from, to })=>{
+	const onSortEnd = ({ from, to }) => {
 		const origin = data[from]
 		const target = data[to]
 
 		if (from == to || !origin || !target) return
 
 		switch (origin.type) {
-			case 'collection':{
-				if (target.type == 'collection'){
-					if (to >= from)
-						dispatch(oneReorder(origin.item._id, { after: target.item._id }))
-					else if (to <= from)
-						dispatch(oneReorder(origin.item._id, { before: target.item._id }))
-				}
-				else {
-					//to end of previous group
-					if (to < from &&
-						data[to-1]){
-						const prev = data[to-1]
+			case 'collection':
+				{
+					if (target.type == 'collection') {
+						if (to >= from) dispatch(oneReorder(origin.item._id, { after: target.item._id }))
+						else if (to <= from) dispatch(oneReorder(origin.item._id, { before: target.item._id }))
+					} else {
+						//to end of previous group
+						if (to < from && data[to - 1]) {
+							const prev = data[to - 1]
 
-						dispatch(oneReorder(
-							origin.item._id,
-							prev.item ?
-								{ after: data[to-1].item._id } :
-								{ to: prev._id }
-						))
+							dispatch(oneReorder(origin.item._id, prev.item ? { after: data[to - 1].item._id } : { to: prev._id }))
+						}
+						//to start of current group
+						else dispatch(oneReorder(origin.item._id, { to: target.item ? target.item._id : target._id }))
 					}
-					//to start of current group
-					else
-						dispatch(oneReorder(origin.item._id, { to: target.item ? target.item._id : target._id }))
 				}
-			}break
+				break
 
-			case 'group':{
-				let after, before
+			case 'group':
+				{
+					let after, before
 
-				if (to > from) {
-					if (target.type == 'group')
-						after = target._id
-					else
-						for(let i=to-1; i>0; i--)
-							if (data[i].type=='group'){
-								after=data[i]._id
-								break
-							}
-				} else if (to < from) {
-					if (target.type == 'group')
-						before = target._id
-					else
-						for(let i=to+1; i<data.length; i++)
-							if (data[i].type=='group'){
-								before=data[i]._id
-								break
-							}
+					if (to > from) {
+						if (target.type == 'group') after = target._id
+						else
+							for (let i = to - 1; i > 0; i--)
+								if (data[i].type == 'group') {
+									after = data[i]._id
+									break
+								}
+					} else if (to < from) {
+						if (target.type == 'group') before = target._id
+						else
+							for (let i = to + 1; i < data.length; i++)
+								if (data[i].type == 'group') {
+									before = data[i]._id
+									break
+								}
+					}
+
+					if (after || before) dispatch(groupReorder(origin._id, { after, before }))
 				}
-
-				if (after || before)
-					dispatch(groupReorder(origin._id, { after, before }))
-			}break
+				break
 		}
 	}
 
 	//items itself
-	const renderItem = (params)=>{
+	const renderItem = (params) => {
 		const { item: row, dragState } = params
 
 		switch (row.type) {
@@ -216,7 +213,8 @@ export default function CollectionsItemsView(props) {
 						selected={selectedId == row.item._id}
 						onItemPress={onItemPress}
 						onToggle={onToggle}
-						navigation={navigation} />
+						navigation={navigation}
+					/>
 				)
 
 			case 'group':
@@ -226,25 +224,24 @@ export default function CollectionsItemsView(props) {
 						status={status}
 						dragState={dragState}
 						selectable={groupSelectable}
-						selected={groupSelectable && (selectedId == row._id)}
+						selected={groupSelectable && selectedId == row._id}
 						navigation={navigation}
 						onItemPress={onItemPress}
 						groupToggle={onGroupToggle}
-						groupRemove={onGroupRemove} />
+						groupRemove={onGroupRemove}
+					/>
 				)
 
 			default:
-				if (customRowRenderer)
-					return customRowRenderer(params)
-				else
-					return null
+				if (customRowRenderer) return customRowRenderer(params)
+				else return null
 		}
 	}
 
-	const keyExtractor = (row)=>{
+	const keyExtractor = (row) => {
 		if (!row) return null
 
-		switch(row.type){
+		switch (row.type) {
 			case 'collection':
 				return String(row.item._id)
 
@@ -252,14 +249,12 @@ export default function CollectionsItemsView(props) {
 				return String(row._id)
 
 			default:
-				if (customRowKeyExtractor)
-					return customRowKeyExtractor(row)
-				else
-					return null
+				if (customRowKeyExtractor) return customRowKeyExtractor(row)
+				else return null
 		}
 	}
 
-	const renderHeader = ()=>(
+	const renderHeader = () => (
 		<>
 			{header ? (typeof header == 'function' ? header() : header) : null}
 
@@ -268,13 +263,7 @@ export default function CollectionsItemsView(props) {
 		</>
 	)
 
-	if (showEmptyState && status=='empty')
-		return (
-			<Empty
-				{...props}
-				status={status}
-				onRefresh={onRefresh} />
-		)
+	if (showEmptyState && status == 'empty') return <Empty {...props} status={status} onRefresh={onRefresh} />
 
 	//sortableFlatList is bad to be embeded so this line fix this
 	const Component = disableVirtualization ? FlatList : SortableFlatList
@@ -308,24 +297,25 @@ export default function CollectionsItemsView(props) {
 			refreshing={false}
 			onRefresh={onRefresh}
 			onScrollToIndexFailed={onScrollToIndexFailed}
-			onViewableItemsChanged={onViewableItemsChanged} />
+			onViewableItemsChanged={onViewableItemsChanged}
+		/>
 	)
 }
 
 CollectionsItemsView.propTypes = {
 	//customization
-	treeProps:			PropTypes.object,
-	disableVirtualization:PropTypes.bool,
+	treeProps: PropTypes.object,
+	disableVirtualization: PropTypes.bool,
 
 	//additional items in view
-	customRows:			PropTypes.array,
-	customRowRenderer:	PropTypes.func,
-	customRowKeyExtractor:PropTypes.func,
+	customRows: PropTypes.array,
+	customRowRenderer: PropTypes.func,
+	customRowKeyExtractor: PropTypes.func,
 
 	//components
-	header:				PropTypes.any,
-	SearchComponent:	PropTypes.any,
+	header: PropTypes.any,
+	SearchComponent: PropTypes.any,
 
 	//events
-	onItemPress:		PropTypes.func,
+	onItemPress: PropTypes.func,
 }

@@ -4,29 +4,30 @@ import FlatList from 'co/list/flat/basic'
 import { getListViewParams } from 'modules/view'
 
 export const Wrap = styled.View`
-    background: ${({theme})=>theme.background.regular};
-    flex: 1;
+	background: ${({ theme }) => theme.background.regular};
+	flex: 1;
 `
 
 const ItemSeparatorComponent = styled.View`
-    height: ${StyleSheet.hairlineWidth}px;
-    background-color: ${({theme})=>theme.color.border};
-    margin-left: ${({theme})=>theme.padding.medium}px;
+	height: ${StyleSheet.hairlineWidth}px;
+	background-color: ${({ theme }) => theme.color.border};
+	margin-left: ${({ theme }) => theme.padding.medium}px;
 `
 
-export const List = styled(FlatList).attrs(({ numColumns, theme })=>({
-    ...getListViewParams(100),
+export const List = styled(FlatList).attrs(({ numColumns, theme }) => ({
+	...getListViewParams(100),
 
-    //grid/masonry specific
-    ...(numColumns > 1 ? {
-        columnWrapperStyle: {
-            paddingHorizontal: theme.padding.small
-        }
-    } : 
-    //list specific
-    {
-        ItemSeparatorComponent
-    })
+	//grid/masonry specific
+	...(numColumns > 1
+		? {
+				columnWrapperStyle: {
+					paddingHorizontal: theme.padding.small,
+				},
+			}
+		: //list specific
+			{
+				ItemSeparatorComponent,
+			}),
 }))`
-    flex: 1;
+	flex: 1;
 `

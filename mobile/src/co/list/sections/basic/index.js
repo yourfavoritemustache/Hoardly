@@ -9,10 +9,15 @@ const Base = styled.SectionList.attrs(options)`
 
 export default function List(props) {
 	const insets = useSafeAreaInsets()
-	
-	return <Base {...props} contentContainerStyle={{
-		paddingBottom: insets.bottom,
-		paddingLeft: insets.left,
-		paddingRight: insets.right
-	}} />
+
+	return (
+		<Base
+			{...props}
+			contentContainerStyle={{
+				paddingBottom: insets.bottom,
+				paddingLeft: insets.left,
+				paddingRight: insets.right,
+			}}
+		/>
+	)
 }

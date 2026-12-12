@@ -9,17 +9,17 @@ import PickFlatList from 'co/list/flat/pick'
 
 function SettingsLanguage() {
 	const dispatch = useDispatch()
-	const lang = useSelector(state=>state.config.lang)
+	const lang = useSelector((state) => state.config.lang)
 
 	const options = [
 		{ id: '', label: t.s('automatically') },
-		...Object.keys(languages).map(id=>({
+		...Object.keys(languages).map((id) => ({
 			id,
-			label: languages[id]
-		}))
+			label: languages[id],
+		})),
 	]
 
-	const onSelect = id=>{
+	const onSelect = (id) => {
 		dispatch(set('lang', id))
 		Alert.alert('Please restart the app', 'You need to restart the app to apply language change.')
 	}
@@ -27,17 +27,14 @@ function SettingsLanguage() {
 	return (
 		<ScrollForm>
 			<Form>
-				<PickFlatList
-					options={options}
-					selected={lang}
-					onSelect={onSelect} />
+				<PickFlatList options={options} selected={lang} onSelect={onSelect} />
 			</Form>
 		</ScrollForm>
 	)
 }
 
 SettingsLanguage.options = {
-	title: t.s('language')
+	title: t.s('language'),
 }
 
 export default SettingsLanguage

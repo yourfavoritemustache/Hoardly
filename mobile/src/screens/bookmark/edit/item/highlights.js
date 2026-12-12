@@ -5,18 +5,18 @@ import { highlights as getHighlights } from 'data/selectors/bookmarks'
 import Goto from 'co/goto'
 
 export default function BookmarkEditActionHighlights({ _id, item, navigation }) {
-    const highlights = useSelector(state=>getHighlights(state, item._id || _id))
+	const highlights = useSelector((state) => getHighlights(state, item._id || _id))
 
-    const onPress = ()=>
-        navigation.navigate('bookmark/highlights', { _id: item._id || _id })
+	const onPress = () => navigation.navigate('bookmark/highlights', { _id: item._id || _id })
 
-    return (
-        <Goto 
-            label={t.s('highlights')}
-            subLabel={highlights.length ? highlights.length : ''}
-            subLabelBadge={highlights.length ? true : false}
-            icon='markup'
-            variant={highlights.length ? 'fill' : undefined}
-            onPress={onPress} />
-    )
+	return (
+		<Goto
+			label={t.s('highlights')}
+			subLabel={highlights.length ? highlights.length : ''}
+			subLabelBadge={highlights.length ? true : false}
+			icon='markup'
+			variant={highlights.length ? 'fill' : undefined}
+			onPress={onPress}
+		/>
+	)
 }

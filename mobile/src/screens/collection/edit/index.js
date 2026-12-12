@@ -9,62 +9,50 @@ import { makeDraftItem, makeDraftStatus } from 'data/selectors/collections'
 import Form from './form'
 import Error from 'co/alert/error'
 
-function EditCollectionView({ route: { params={} }, navigation }) {
+function EditCollectionView({ route: { params = {} }, navigation }) {
 	const dispatch = useDispatch()
 
-	const getDraftItem = useMemo(()=>makeDraftItem(), [])
-	const getDraftStatus = useMemo(()=>makeDraftStatus(), [])
+	const getDraftItem = useMemo(() => makeDraftItem(), [])
+	const getDraftStatus = useMemo(() => makeDraftStatus(), [])
 
-	const status = useSelector(state=>getDraftStatus(state, params._id))
-	const item = useSelector(state=>getDraftItem(state, params._id))
+	const status = useSelector((state) => getDraftStatus(state, params._id))
+	const item = useSelector((state) => getDraftItem(state, params._id))
 
-	useEffect(()=>{
+	useEffect(() => {
 		dispatch(draftLoad(params._id))
-		return ()=>dispatch(draftCommit(params._id))
+		return () => dispatch(draftCommit(params._id))
 	}, [dispatch, params._id])
 
-	useEffect(()=>{
-		if (status == 'errorSaving')
-			Alert.alert(t.s('saveError'))
+	useEffect(() => {
+		if (status == 'errorSaving') Alert.alert(t.s('saveError'))
 	}, [status])
 
-	const onClose = ()=>
-		navigation.goBack()
+	const onClose = () => navigation.goBack()
 
-	const onChange = obj=>{
+	const onChange = (obj) => {
 		dispatch(draftChange(item._id, obj))
 
-		if (obj.parentId)
-			dispatch(oneReorder(item._id, { to: obj.parentId }))
-		
-		if (typeof obj.title == 'undefined')
-			dispatch(draftCommit(item._id))
+		if (obj.parentId) dispatch(oneReorder(item._id, { to: obj.parentId }))
+
+		if (typeof obj.title == 'undefined') dispatch(draftCommit(item._id))
 	}
 
-	if (status == 'error')
-		return <Error />
+	if (status == 'error') return <Error />
 
-	return (
-		<Form 
-			{...params}
-			navigation={navigation}
-			{...item}
-			onSave={onClose}
-			onChange={onChange} />
-	)
+	return <Form {...params} navigation={navigation} {...item} onSave={onClose} onChange={onChange} />
 }
 
 EditCollectionView.propTypes = {
-	route:  PropTypes.shape({
+	route: PropTypes.shape({
 		params: PropTypes.shape({
-			_id:    PropTypes.number,
-			focus:	PropTypes.string
-		})
-	})
+			_id: PropTypes.number,
+			focus: PropTypes.string,
+		}),
+	}),
 }
 
 EditCollectionView.options = {
-	title: t.s('collection')
+	title: t.s('collection'),
 }
 
 export default EditCollectionView

@@ -9,18 +9,17 @@ import { WebView } from 'co/native'
 function ProStatus({ navigation }) {
 	const pro = useSelector(isPro)
 
-	const onShouldStartLoadWithRequest = ({ url })=>{
+	const onShouldStartLoadWithRequest = ({ url }) => {
 		const { pathname } = new URL(url)
 
 		//open purchase screen
-		if (!pro && pathname.endsWith('/buy')){
+		if (!pro && pathname.endsWith('/buy')) {
 			navigation.navigate('settings/pro/purchase')
 			return false
 		}
 
 		//on android changing billing cycle works inside of an app
-		if (Platform.OS == 'android' &&
-			pathname.includes('change-billing-cycle')){
+		if (Platform.OS == 'android' && pathname.includes('change-billing-cycle')) {
 			navigation.navigate('settings/pro/purchase')
 			return false
 		}
@@ -31,14 +30,15 @@ function ProStatus({ navigation }) {
 	return (
 		<WebView
 			source={{ uri: pro ? links.app.settings.pro : links.help.pro }}
-			style={{backgroundColor: 'white'}}
+			style={{ backgroundColor: 'white' }}
 			showsHorizontalScrollIndicator={false}
-			onShouldStartLoadWithRequest={onShouldStartLoadWithRequest} />
+			onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+		/>
 	)
 }
 
 ProStatus.options = {
-    title: t.s('upgradeToPro')
+	title: t.s('upgradeToPro'),
 }
 
 export default ProStatus

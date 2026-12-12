@@ -7,24 +7,17 @@ import { Warning } from 'co/alert'
 import Button from 'co/button'
 
 export default function IndicatorRemoved({ item: { _id, collectionId } }) {
-    const dispatch = useDispatch()
+	const dispatch = useDispatch()
 
-    if (collectionId != -99)
-        return null
+	if (collectionId != -99) return null
 
-    const onPress = ()=>
-        dispatch(oneRecover(_id))
+	const onPress = () => dispatch(oneRecover(_id))
 
-    return (
-        <Form>
-            <Warning 
-                icon='delete-bin'
-                message={t.s('removeSuccess')}>
-                <Button 
-                    color='blue'
-                    title={t.s('restore')}
-                    onPress={onPress} />
-            </Warning>
-        </Form>
-    )
+	return (
+		<Form>
+			<Warning icon='delete-bin' message={t.s('removeSuccess')}>
+				<Button color='blue' title={t.s('restore')} onPress={onPress} />
+			</Warning>
+		</Form>
+	)
 }

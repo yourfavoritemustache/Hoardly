@@ -12,41 +12,31 @@ function EditTagScreen({ route: { params }, navigation }) {
 	const [tagName, setTagName] = useState(params.tagName)
 
 	//rename on unmount
-	const save = useEffectEvent(()=>{
-		if (tagName.trim())
-			dispatch(oneRename(params.tagName, tagName))
+	const save = useEffectEvent(() => {
+		if (tagName.trim()) dispatch(oneRename(params.tagName, tagName))
 	})
 
-	useEffect(()=>()=>save(), [])
+	useEffect(() => () => save(), [])
 
-	const onClose = ()=>
-		navigation.goBack()
+	const onClose = () => navigation.goBack()
 
-	const onRemove = ()=>
-		dispatch(oneRemove(params.tagName, onClose))
+	const onRemove = () => dispatch(oneRemove(params.tagName, onClose))
 
-	const onChange = ({ tagName })=>
-		setTagName(tagName)
+	const onChange = ({ tagName }) => setTagName(tagName)
 
-	return (
-		<Form
-			tagName={tagName}
-			onSave={onClose}
-			onChange={onChange}
-			onRemove={onRemove} />
-	)
+	return <Form tagName={tagName} onSave={onClose} onChange={onChange} onRemove={onRemove} />
 }
 
 EditTagScreen.propTypes = {
-	route:  PropTypes.shape({
+	route: PropTypes.shape({
 		params: PropTypes.shape({
-			tagName: PropTypes.string
-		})
-	})
+			tagName: PropTypes.string,
+		}),
+	}),
 }
 
 EditTagScreen.options = {
-	title: t.s('edit') + ' ' + t.s('tag').toLowerCase()
+	title: t.s('edit') + ' ' + t.s('tag').toLowerCase(),
 }
 
 export default EditTagScreen

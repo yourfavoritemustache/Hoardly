@@ -7,12 +7,12 @@ import { appendTagsSelected } from 'data/actions/bookmarks'
 import TagPicker from 'co/tags/picker'
 import Header from 'co/navigation/header'
 
-function BookmarksTagSelected({ route: { params={} }, navigation }) {
+function BookmarksTagSelected({ route: { params = {} }, navigation }) {
 	const dispatch = useDispatch()
 	const [selected, setSelected] = useState([])
 	const count = selected.length
 
-	const onSubmit = ()=>{
+	const onSubmit = () => {
 		dispatch(appendTagsSelected(params.spaceId, selected))
 		navigation.goBack()
 	}
@@ -24,31 +24,24 @@ function BookmarksTagSelected({ route: { params={} }, navigation }) {
 			</Header.Buttons>
 
 			<Header.Buttons count={count}>
-				<Header.Button 
-					title={t.s('add')}
-					bold
-					disabled={!count}
-					onPress={onSubmit} />
+				<Header.Button title={t.s('add')} bold disabled={!count} onPress={onSubmit} />
 			</Header.Buttons>
 
-			<TagPicker
-				selected={selected}
-				onChange={setSelected}
-				onSubmit={onSubmit} />
+			<TagPicker selected={selected} onChange={setSelected} onSubmit={onSubmit} />
 		</>
 	)
 }
 
 BookmarksTagSelected.propTypes = {
-	route:  PropTypes.shape({
+	route: PropTypes.shape({
 		params: PropTypes.shape({
-			spaceId: PropTypes.number
-		})
-	})
+			spaceId: PropTypes.number,
+		}),
+	}),
 }
 
 BookmarksTagSelected.options = {
-	title: t.s('tags')
+	title: t.s('tags'),
 }
 
 export default BookmarksTagSelected

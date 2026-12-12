@@ -8,9 +8,9 @@ import PickFlatList from 'co/list/flat/pick'
 
 function SettingsBrowser({ navigation }) {
 	const dispatch = useDispatch()
-	const browser = useSelector(state=>state.local.browser)
+	const browser = useSelector((state) => state.local.browser)
 
-	const onSelect = id=>{
+	const onSelect = (id) => {
 		dispatch(setBrowser(id))
 		navigation.goBack()
 	}
@@ -18,17 +18,14 @@ function SettingsBrowser({ navigation }) {
 	return (
 		<ScrollForm>
 			<Form>
-				<PickFlatList
-					options={browsersList}
-					selected={browser}
-					onSelect={onSelect} />
+				<PickFlatList options={browsersList} selected={browser} onSelect={onSelect} />
 			</Form>
 		</ScrollForm>
 	)
 }
 
 SettingsBrowser.options = {
-	title: t.s('openInBrowser')
+	title: t.s('openInBrowser'),
 }
 
 export default SettingsBrowser
