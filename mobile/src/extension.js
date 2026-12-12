@@ -26,11 +26,6 @@ export default function ExtensionRegistry() {
 					<Stack.Screen name='bookmark/edit' component={Bookmark.Edit} options={Bookmark.Edit.options} />
 					<Stack.Screen name='bookmark/add' component={Bookmark.Add} options={Bookmark.Add.options} />
 					<Stack.Screen name='bookmark/cover' component={Bookmark.Cover} options={Bookmark.Cover.options} />
-					<Stack.Screen
-						name='bookmark/highlights'
-						component={Bookmark.Highlights}
-						options={Bookmark.Highlights.options}
-					/>
 					<Stack.Screen name='bookmark/path' component={Bookmark.Path} options={Bookmark.Path.options} />
 					<Stack.Screen name='bookmark/tags' component={Bookmark.Tags} options={Bookmark.Tags.options} />
 
@@ -42,17 +37,6 @@ export default function ExtensionRegistry() {
 					<Stack.Screen name='collection/sort' component={Collection.Sort} options={Collection.Sort.options} />
 					<Stack.Screen name='collection/view' component={Collection.View} options={Collection.View.options} />
 					<Stack.Screen name='collection/path' component={Collection.Path} options={Collection.Path.options} />
-					<Stack.Screen name='collection/sharing' component={Collection.Sharing} options={Collection.Sharing.options} />
-					<Stack.Screen
-						name='collection/sharing/add'
-						component={Collection.SharingAdd}
-						options={Collection.SharingAdd.options}
-					/>
-					<Stack.Screen
-						name='collection/sharing/edit'
-						component={Collection.SharingEdit}
-						options={Collection.SharingEdit.options}
-					/>
 
 					{/* Create */}
 					<Stack.Screen name='create' component={Create} options={Create.options} />

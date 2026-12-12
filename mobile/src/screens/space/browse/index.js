@@ -65,8 +65,6 @@ SpaceScreen.options = ({
 	title: '',
 	headerRight: () => (
 		<Header.ButtonsWrap>
-			<Header.Button icon='bard' onPress={() => navigation.navigate('ask')} />
-
 			<Header.Button icon='search' onPress={() => navigation.navigate('space/search', { spaceId })} />
 
 			{spaceId > 0 && (

@@ -2,9 +2,9 @@ import { memo, useMemo } from 'react'
 import { Alert } from 'react-native'
 import t from 't'
 
-import { useSelector, useDispatch, shallowEqual } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import { selectOne, unselectOne, oneImportant, oneRemove } from 'data/actions/bookmarks'
-import { bookmark, makeIsSelected, selectModeEnabled, makeHighlights } from 'data/selectors/bookmarks'
+import { bookmark, makeIsSelected, selectModeEnabled } from 'data/selectors/bookmarks'
 import * as browser from 'screens/browser'
 
 import View from './view'
@@ -14,11 +14,9 @@ function BookmarkItemContainer({ bookmarkId, spaceId, navigation, ...etc }) {
 	const dispatch = useDispatch()
 
 	const getIsSelected = useMemo(() => makeIsSelected(), [])
-	const getHighlights = useMemo(() => makeHighlights(), [])
 
 	const item = useSelector((state) => bookmark(state, bookmarkId))
 	const selectMode = useSelector((state) => selectModeEnabled(state, spaceId))
-	const highlights = useSelector((state) => getHighlights(state, bookmarkId, 3), shallowEqual)
 	const selected = useSelector((state) => (selectMode ? getIsSelected(state, spaceId, bookmarkId) : false))
 
 	const onSelect = () => {
@@ -54,7 +52,6 @@ function BookmarkItemContainer({ bookmarkId, spaceId, navigation, ...etc }) {
 			spaceId={spaceId}
 			navigation={navigation}
 			item={item}
-			highlights={highlights}
 			selected={selected}
 			selectModeEnabled={selectMode}
 			onItemPress={onItemPress}

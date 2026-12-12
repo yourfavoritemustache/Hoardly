@@ -4,7 +4,7 @@ import { API_ENDPOINT_URL } from 'data/constants/app'
 import { useSelector } from 'react-redux'
 import { useTheme } from 'styled-components/native'
 
-import HighlightWebView from 'co/highlights/webview'
+import { WebView } from 'react-native-webview'
 import { HorizontalPreloader } from './style'
 import useError from './useError'
 
@@ -57,12 +57,8 @@ export default function OpenInternalWebView({ bookmark: { _id, link, type }, vie
 	const webViewStyle = progress == 1 && view == 'web' ? undefined : transparentStyle
 
 	return (
-		<HighlightWebView
-			outerRef={ref}
-
-			//highlighting
-			enabled={view == 'web'}
-			bookmarkId={_id}
+		<WebView
+			ref={ref}
 
 			//source
 			source={source}

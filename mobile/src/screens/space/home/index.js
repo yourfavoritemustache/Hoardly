@@ -41,8 +41,6 @@ HomeScreen.options = ({ navigation }) => ({
 	},
 	headerRight: () => (
 		<>
-			<Header.Button icon='bard' onPress={() => navigation.navigate('ask')} />
-
 			<Header.Button icon='search' onPress={() => navigation.navigate('space/search', { spaceId: 0 })} />
 
 			<Header.Button
