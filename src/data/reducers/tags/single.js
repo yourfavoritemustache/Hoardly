@@ -19,11 +19,14 @@ export default function (state, action) {
 			_.forEach(state.spaces, (space, spaceId) => {
 				const path = ['spaces', spaceId, 'tags']
 				const tags = state.getIn(path)
+				// As api.rename_tag matches names
+				const key = (name) => String(name).trim().toLowerCase()
+				const merged = tags.some((item) => key(item._id) == key(action.newName) && key(item._id) != key(action.tagName))
 
-				// A rename to a Tag already listed merges into it: its count stays until the next load
+				// A rename to another Tag already listed merges into it: its count stays until the next load
 				state = state.setIn(
 					path,
-					tags.some((item) => item._id == action.newName)
+					merged
 						? tags.filter((item) => item._id != action.tagName)
 						: tags.map((item) => {
 								if (item._id == action.tagName) return normalizeTag(item.set('_id', action.newName))

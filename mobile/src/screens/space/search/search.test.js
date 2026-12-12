@@ -58,9 +58,13 @@ beforeEach(async () => {
 		duplicates: 1,
 		types: [{ type: 'link', count: 3 }],
 	}
+	// As the real one: names match ignoring case and spaces, and a name another Tag has merges into it
 	data.rename_tag = ({ old, new: name }) => {
-		bookmarks.forEach((b) => (b.tags = [...new Set(b.tags.map((t) => (t == old ? name : t)))]))
-		return 1
+		const key = (n) => n.trim().toLowerCase()
+		const other = bookmarks.flatMap((b) => b.tags).find((t) => key(t) == key(name) && key(t) != key(old))
+		const target = other || name.trim()
+		bookmarks.forEach((b) => (b.tags = [...new Set(b.tags.map((t) => (key(t) == key(old) ? target : t)))]))
+		return target
 	}
 	data.delete_tags = ({ names }) => {
 		bookmarks.forEach((b) => (b.tags = b.tags.filter((t) => !names.includes(t))))
@@ -132,10 +136,18 @@ describe('Tag edit', () => {
 		expect(bookmarks[1].tags).toEqual(['cooking'])
 	})
 
+	it('keeps a Tag left unchanged', async () => {
+		fireEvent(await edit('food'), 'submitEditing')
+
+		await waitFor(() => expect(screen.queryByDisplayValue('food')).toBeNull())
+		expect(screen.getByText('food')).toBeTruthy()
+	})
+
 	it('merges a Tag into one of the same name', async () => {
 		const field = await edit('food')
-		fireEvent.changeText(field, 'dev')
-		fireEvent(await screen.findByDisplayValue('dev'), 'submitEditing')
+		// The server matches names ignoring case and spaces
+		fireEvent.changeText(field, 'Dev ')
+		fireEvent(await screen.findByDisplayValue('Dev '), 'submitEditing')
 
 		await waitFor(() => expect(screen.queryByText('food')).toBeNull())
 		expect(screen.getAllByText('dev')).toHaveLength(1)
