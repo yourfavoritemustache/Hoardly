@@ -1,0 +1,9 @@
+<resources>
+    <color name="statusBarBackground">#F7F7F7</color>
+    <bool name="statusBarLight">true</bool>
+
+    <color name="mainBackground">#F7F7F7</color>
+
+    <color name="navBarBackground">#F7F7F7</color>
+    <bool name="navBarLight">true</bool>
+</resources>

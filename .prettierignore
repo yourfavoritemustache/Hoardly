@@ -1,2 +1,5 @@
 package-lock.json
 supabase/.temp
+mobile/android/.gradle
+mobile/android/build
+mobile/android/app/build

@@ -2,17 +2,7 @@ import { describe, it, expect } from 'vitest'
 import adapter from './adapter'
 import ApiError from './error'
 import { iconUrl } from './icons'
-
-function fakeClient(response) {
-	const calls = []
-	return {
-		calls,
-		async rpc(fn, args) {
-			calls.push([fn, args])
-			return response
-		},
-	}
-}
+import { fakeClient, fakeRpc, fakeAuth } from './fakeSupabase'
 
 describe('adapter', () => {
 	it('routes a Raindrop endpoint to an api function', async () => {
@@ -46,30 +36,6 @@ describe('adapter', () => {
 		expect(error).toMatchObject({ status: 404, code: 'PGRST202', message: 'Could not find the function api.ping' })
 	})
 })
-
-// Supabase auth stand-in: each method answers from `answers`, or fails with `errors[name]`
-function fakeAuth(answers, errors = {}) {
-	const calls = []
-	const answer = (name) => async (args) => {
-		calls.push([name, args])
-		return { data: answers[name] ?? null, error: errors[name] ?? null }
-	}
-	return {
-		calls,
-		auth: {
-			signInWithPassword: answer('signInWithPassword'),
-			signOut: answer('signOut'),
-			getUser: answer('getUser'),
-			mfa: {
-				getAuthenticatorAssuranceLevel: answer('aal'),
-				listFactors: answer('listFactors'),
-				enroll: answer('enroll'),
-				unenroll: answer('unenroll'),
-				challengeAndVerify: answer('challengeAndVerify'),
-			},
-		},
-	}
-}
 
 const owner = {
 	id: 'u1',
@@ -507,18 +473,6 @@ const collection = {
 	created: '2026-12-09T10:00:00+00:00',
 	author: true,
 	access: { level: 4, draggable: true },
-}
-
-// Answers each api function from `answers`
-function fakeRpc(answers) {
-	const calls = []
-	return {
-		calls,
-		async rpc(fn, args) {
-			calls.push([fn, args])
-			return { data: answers[fn], error: null, status: 200 }
-		},
-	}
 }
 
 describe('adapter Collections', () => {
