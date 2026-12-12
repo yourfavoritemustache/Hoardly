@@ -1,0 +1,60 @@
+import t from 't'
+import Sections from 'co/list/sections/basic'
+import Filter from 'co/filters/item'
+
+import useSpaceId from '../useSpaceId'
+import useQuery from '../useQuery'
+import useMenuItems from './useMenuItems'
+import Section from './section'
+import Empty from './empty'
+import { Wrap } from './style'
+
+const keyExtractor = ({ query, date })=>query+date
+
+const renderSectionHeader = ({ section })=>(
+    <Section {...section} />
+)
+
+export default function SearchMenu({ route: { params }, navigation }) {
+    const spaceId = useSpaceId(params)
+    const { query, wait, appendQuery } = useQuery(params, navigation)
+    const { suggestions, recent } = useMenuItems(spaceId, query)
+
+    const sections = [
+        ...(suggestions.length ? [{
+            title: query ? t.s('narrowSearch') : t.s('suggested'),
+            data: suggestions
+        }] : []),
+        ...(recent.length ? [{
+            title: t.s('recent'),
+            data: recent
+        }] : [])
+    ]
+
+    const onItemPress = (_id, {query})=>{
+        if (query.startsWith('collection:'))
+            navigation.push('space/browse', { spaceId: _id })
+        else
+            appendQuery(query)
+    }
+
+    const renderItem = ({ item })=>(
+        <Filter
+            {...item}
+            onItemPress={onItemPress} />
+    )
+
+    if (query && !wait)
+        return null
+
+    return (
+        <Wrap>
+            <Sections
+                keyExtractor={keyExtractor}
+                sections={sections}
+                renderItem={renderItem}
+                renderSectionHeader={renderSectionHeader}
+                ListEmptyComponent={Empty} />
+        </Wrap>
+    )
+}

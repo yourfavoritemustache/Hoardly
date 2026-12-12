@@ -1,0 +1,23 @@
+import t from 't'
+import { Wrap, Message } from './style'
+import Button from 'co/button'
+
+function ExtensionAuth({ navigation }) {
+    return (
+        <Wrap>
+            <Message>
+                {t.s('startToSave')}
+            </Message>
+            
+            <Button 
+                onPress={navigation.goBack}
+                title={t.s('close')} />
+        </Wrap>
+    )
+}
+ExtensionAuth.options = {
+    animation: 'fade',
+    headerShown: false
+}
+
+export default ExtensionAuth

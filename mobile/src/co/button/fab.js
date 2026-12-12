@@ -1,0 +1,44 @@
+import styled from 'styled-components/native'
+import { StyleSheet } from 'react-native'
+import { Touchable } from 'react-native-gesture-handler'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
+import Icon from '../icon'
+
+const Wrap = styled.View`
+    position: absolute;
+    ${({ side }) => side === 'left' ? 'left: 24px;' : 'right: 24px;'}
+`
+
+const Button = styled(Touchable).attrs({
+    activeOpacity: 0.2,
+    hitSlop: {top: 24, bottom: 24, left: 24, right: 24}
+})`
+    width: 56px;
+    height: 56px;
+    border-radius: 28px;
+    background-color: ${({theme, color})=>color ? (theme.color[color] || color) : theme.color.accent};
+    align-items: center;
+    justify-content: center;
+    shadow-radius: 5px;
+    shadow-opacity: 0.3;
+    shadow-offset: 0 3px;
+    border-width: ${StyleSheet.hairlineWidth}px;
+    border-color: #00000030;
+    elevation: 5;
+`
+
+export function Fab({ icon, side='right', color='accent', ...props }) {
+    const insets = useSafeAreaInsets()
+    return (
+        <Wrap side={side} style={{ bottom: 24 + insets.bottom }}>
+            <Button color={color} {...props}>
+                {icon && (
+                    <Icon
+                        name={icon}
+                        color='background.regular' />
+                )}
+            </Button>
+        </Wrap>
+    )
+}

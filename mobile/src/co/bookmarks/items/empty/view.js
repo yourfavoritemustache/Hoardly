@@ -1,0 +1,72 @@
+import t from 't'
+import {
+	EmptyView,
+	EmptyTitle,
+	EmptySubTitle,
+	EmptyViewSpace,
+	EmptyImage,
+	EmptyImageIcon
+} from 'co/style/empty'
+
+export default function SpaceEmpty({ status, searchEmpty, spaceId }) {
+	switch(status){
+		case 'empty':{
+			let emptyStatus
+			const _id = parseInt(spaceId)
+
+			if (_id==-99)
+				emptyStatus = 'trash'
+			else if (_id<=0)
+				emptyStatus = 'noBookmarks'
+			if (!searchEmpty)
+				emptyStatus = 'search'
+
+			switch(emptyStatus){
+				case 'trash':
+					return (
+						<EmptyView>
+							<EmptyImageIcon name='delete-bin' variant='fill' size='48' />
+							<EmptyTitle>{t.s('trashEmpty')}</EmptyTitle>
+						</EmptyView>
+					)
+				case 'search':
+					return (
+						<EmptyView>
+							<EmptyImageIcon name='bookmark' size='48' />
+							<EmptyTitle>{t.s('noBookmarks')}</EmptyTitle>
+						</EmptyView>
+					)
+				default:
+					return (
+						<EmptyView>
+							<EmptyImage source={require('./assets/noBookmarks.png')} />
+							<EmptyTitle>{t.s('noBookmarks')}</EmptyTitle>
+						</EmptyView>
+					)
+			}
+		}
+
+		case 'error':
+			return (
+				<EmptyView>
+					<EmptyImageIcon name='error-warning' size='48' />
+					<EmptyTitle>{t.s('server')}</EmptyTitle>
+					<EmptySubTitle>{t.s('noInternetError')}</EmptySubTitle>
+
+					<EmptyViewSpace/>
+				</EmptyView>
+			)
+
+		case 'notFound':
+			return (
+				<EmptyView>
+					<EmptyImageIcon name='delete-bin' variant='fill' size='48' />
+					<EmptyTitle>{t.s('removeCollectionSuccess')}</EmptyTitle>
+					<EmptySubTitle>{t.s('orNothingFound')}</EmptySubTitle>
+				</EmptyView>
+			)
+
+		default:
+			return null
+	}
+}
