@@ -1,6 +1,6 @@
 # Hoardly's Android app is a copy of Raindrop's MIT mobile app on the root src/data
 
-Hoardly's Android app starts as a one-off copy of `raindropio/mobile` at commit `5ca8259dfa09ae889dad2a4304b7e128c5acfc56` (MIT, React Native, Android only), placed in `mobile/` in a single import commit, the same way ADR 0001 copied the web app. Raindrop's mobile app carries its own copy of the web app's `src/data`; ours leaves that folder out and uses the repo root's `src/data` directly, adapter included, so the phone, the web app and the extension make the same calls to the same `api` functions (ADR 0002) and there is no second copy to drift.
+Hoardly's Android app starts as a one-off copy of `raindropio/mobile` at commit `5ca8259dfa09ae889dad2a4304b7e128c5acfc56` (MIT, React Native, Android only), placed in `mobile/` the same way ADR 0001 copied the web app (it landed on `main` squashed with the first changes, in `e9d8bfb`). Raindrop's mobile app carries its own copy of the web app's `src/data`; ours leaves that folder out and uses the repo root's `src/data` directly, adapter included, so the phone, the web app and the extension make the same calls to the same `api` functions (ADR 0002) and there is no second copy to drift.
 
 ## Considered Options
 
