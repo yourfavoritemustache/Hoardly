@@ -1,14 +1,10 @@
 import t from 't'
-import { useSelector } from 'react-redux'
-import { isPro } from 'data/selectors/user'
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 
 import { shortDateTime } from 'modules/format/date'
 import Goto from 'co/goto'
 
 export default function BookmarkEditActionReminder({ item: { reminder }, onChange }) {
-	const pro = useSelector((state) => isPro(state))
-
 	const onSetDate = (date) => onChange({ reminder: { date } })
 
 	const onClear = () => onSetDate(undefined)
@@ -40,11 +36,6 @@ export default function BookmarkEditActionReminder({ item: { reminder }, onChang
 			},
 		})
 	}
-
-	if (!pro)
-		return (
-			<Goto label={t.s('reminders')} subLabel={t.s('onlyInPro')} icon='notification-4' action='' onPress={() => {}} />
-		)
 
 	return (
 		<Goto

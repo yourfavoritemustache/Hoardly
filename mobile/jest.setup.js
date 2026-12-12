@@ -14,7 +14,6 @@ jest.mock('react-native-inappbrowser-reborn', () => ({
 }))
 jest.mock('react-native-image-picker', () => ({ launchImageLibrary: jest.fn(), launchCamera: jest.fn() }))
 jest.mock('@react-native-documents/picker', () => ({ pick: jest.fn(), types: {} }))
-jest.mock('react-native-iap', () => ({}))
 jest.mock('@react-native-community/datetimepicker', () => () => null)
 jest.mock('@react-native-community/progress-view', () => ({ ProgressView: () => null }))
 jest.mock('react-native-config', () => ({}))

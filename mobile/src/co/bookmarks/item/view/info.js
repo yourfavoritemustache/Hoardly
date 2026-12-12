@@ -4,9 +4,8 @@ import { styles, ItemTitle, ItemTags, ItemDescription, ItemSubinfo } from 'co/st
 import { TypeIcon } from './style'
 import { ShortDate, ShortDateTime } from 'modules/format/date'
 import { getTypeIcon } from 'co/filters/item/useItemInfo'
-import HighlighText from 'co/highlights/text'
 
-const SpaceItemInfo = ({ item, highlights, spaceId, onCollectionPress, viewHide }) => {
+const SpaceItemInfo = ({ item, spaceId, onCollectionPress, viewHide }) => {
 	const { title, note, excerpt, type, tags, domain, broken, duplicate, important, collectionId, created, reminder } =
 		item
 
@@ -38,13 +37,6 @@ const SpaceItemInfo = ({ item, highlights, spaceId, onCollectionPress, viewHide 
 					</ItemSubinfo>
 				</View>
 			) : null}
-
-			{!viewHide.includes('highlights') &&
-				highlights.map((h) => (
-					<HighlighText key={h._id || 'new'} color={h.color}>
-						<ItemDescription numberOfLines={4}>{h.text}</ItemDescription>
-					</HighlighText>
-				))}
 
 			{!viewHide.includes('info') && (
 				<View style={styles.footer}>

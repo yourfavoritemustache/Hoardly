@@ -17,7 +17,6 @@ import Create from 'screens/create'
 import * as Group from 'screens/group'
 import * as Tag from 'screens/tag'
 import * as Settings from 'screens/settings'
-import Ask from 'screens/ask'
 
 //deep links
 const linking = {
@@ -49,17 +48,11 @@ function Routes({ logged }) {
 
 					{/* Browser */}
 					<Stack.Screen name='browser/internal' component={Browser.Internal} options={Browser.Internal.options} />
-					<Stack.Screen name='browser/font' component={Browser.Font} options={Browser.Font.options} />
 
 					{/* Bookmark */}
 					<Stack.Screen name='bookmark/edit' component={Bookmark.Edit} options={Bookmark.Edit.options} />
 					<Stack.Screen name='bookmark/add' component={Bookmark.Add} options={Bookmark.Add.options} />
 					<Stack.Screen name='bookmark/cover' component={Bookmark.Cover} options={Bookmark.Cover.options} />
-					<Stack.Screen
-						name='bookmark/highlights'
-						component={Bookmark.Highlights}
-						options={Bookmark.Highlights.options}
-					/>
 					<Stack.Screen name='bookmark/path' component={Bookmark.Path} options={Bookmark.Path.options} />
 					<Stack.Screen name='bookmark/tags' component={Bookmark.Tags} options={Bookmark.Tags.options} />
 
@@ -75,17 +68,6 @@ function Routes({ logged }) {
 					<Stack.Screen name='collection/sort' component={Collection.Sort} options={Collection.Sort.options} />
 					<Stack.Screen name='collection/view' component={Collection.View} options={Collection.View.options} />
 					<Stack.Screen name='collection/path' component={Collection.Path} options={Collection.Path.options} />
-					<Stack.Screen name='collection/sharing' component={Collection.Sharing} options={Collection.Sharing.options} />
-					<Stack.Screen
-						name='collection/sharing/add'
-						component={Collection.SharingAdd}
-						options={Collection.SharingAdd.options}
-					/>
-					<Stack.Screen
-						name='collection/sharing/edit'
-						component={Collection.SharingEdit}
-						options={Collection.SharingEdit.options}
-					/>
 
 					{/* Create */}
 					<Stack.Screen name='create' component={Create} options={Create.options} />
@@ -99,16 +81,7 @@ function Routes({ logged }) {
 
 					{/* Settings */}
 					<Stack.Screen name='settings' component={Settings.Menu} options={Settings.Menu.options} />
-					<Stack.Screen name='settings/backups' component={Settings.Backups} options={Settings.Backups.options} />
 					<Stack.Screen name='settings/browser' component={Settings.Browser} options={Settings.Browser.options} />
-					<Stack.Screen name='settings/files' component={Settings.Files} options={Settings.Files.options} />
-					<Stack.Screen name='settings/pro' component={Settings.ProStatus} options={Settings.ProStatus.options} />
-					<Stack.Screen
-						name='settings/pro/purchase'
-						component={Settings.ProPurchase}
-						options={Settings.ProPurchase.options}
-					/>
-					<Stack.Screen name='settings/profile' component={Settings.Profile} options={Settings.Profile.options} />
 					<Stack.Screen
 						name='settings/appearance'
 						component={Settings.Appearance}
@@ -120,9 +93,6 @@ function Routes({ logged }) {
 						component={Settings.ShareExtension}
 						options={Settings.ShareExtension.options}
 					/>
-
-					{/* Ask */}
-					<Stack.Screen name='ask' component={Ask} options={Ask.options} />
 				</Stack.Group>
 			) : (
 				<Stack.Group>

@@ -5,7 +5,6 @@ import { ScrollForm, Form, FormSection } from 'co/form'
 import URL from './url'
 import Image from './image'
 import File from './file'
-import Extension from './extension'
 import Collection from './collection'
 
 function BookmarkAdd({ route: { params = {} }, ...etc }) {
@@ -21,10 +20,6 @@ function BookmarkAdd({ route: { params = {} }, ...etc }) {
 			<Form>
 				<Image {...params} {...etc} />
 				<File {...params} {...etc} last />
-			</Form>
-
-			<Form>
-				<Extension {...params} {...etc} last />
 			</Form>
 		</ScrollForm>
 	)

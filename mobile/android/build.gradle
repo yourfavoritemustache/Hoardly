@@ -9,10 +9,6 @@ buildscript {
         ndkVersion = "27.1.12297006"
         kotlinVersion = "2.2.0"
 
-
-        //react-native-iap
-        androidXAnnotation = "1.1.0"
-        androidXBrowser = "1.0.0"
     }
     repositories {
         google()
