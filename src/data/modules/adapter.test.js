@@ -475,7 +475,6 @@ const collection = {
 	access: { level: 4, draggable: true },
 }
 
-// Answers each api function from `answers`
 describe('adapter Collections', () => {
 	it('lists Collections in Raindrop shape', async () => {
 		const client = fakeRpc({
