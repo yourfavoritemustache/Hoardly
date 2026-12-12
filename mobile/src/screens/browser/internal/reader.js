@@ -1,0 +1,30 @@
+// Reader view, run inside the page: keeps the page's main text (its <article>, or else the element holding the most
+// paragraph text) under its title, in one readable column, in the app's light or dark colours.
+// shortcut: a text-density guess, not Readability; bundle @mozilla/readability if pages come out wrong.
+export default function readerScript(dark) {
+	const colors = dark ? ['#1c1c1e', '#e5e5e7', '#6ea8fe'] : ['#ffffff', '#1c1c1e', '#0a62d6']
+
+	return `(function () {
+		var best = document.querySelector('article'), bestLength = 0
+		if (!best)
+			document.querySelectorAll('p').forEach(function (p) {
+				var parent = p.parentElement
+				var length = 0
+				parent.querySelectorAll(':scope > p').forEach(function (c) { length += c.textContent.length })
+				if (length > bestLength) { best = parent; bestLength = length }
+			})
+		if (!best) return true
+		var content = best.cloneNode(true)
+		content.querySelectorAll('script, style, iframe, form, nav, aside, button, noscript').forEach(function (e) { e.remove() })
+		var title = document.createElement('h1')
+		title.textContent = document.title
+		document.head.innerHTML = '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+			'<style>body{margin:0 auto;max-width:42em;padding:16px 20px 48px;font:18px/1.6 Georgia,serif;' +
+			'background:${colors[0]};color:${colors[1]}}a{color:${colors[2]}}img,video,figure{max-width:100%;height:auto}' +
+			'h1{font:bold 26px/1.3 sans-serif}pre{white-space:pre-wrap}</style>'
+		document.body.innerHTML = ''
+		document.body.append(title, content)
+		window.scrollTo(0, 0)
+		return true
+	})();`
+}

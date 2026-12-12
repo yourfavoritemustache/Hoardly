@@ -1,9 +1,11 @@
+import { Clipboard } from 'react-native'
+import Share from 'react-native-share'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import NavigationContainer from 'co/navigation/container'
 import Stack from 'co/navigation/stack'
 import { Bootstrap } from '../../../index'
 import { account, data } from '../../../test/supabase'
-import { Edit } from '..'
+import { Edit, Tags } from '..'
 
 jest.mock('data/modules/supabase', () => require('../../../test/supabase').client)
 
@@ -41,6 +43,8 @@ const original = { ...data }
 afterEach(() => {
 	for (const fn in data) if (!(fn in original)) delete data[fn]
 	Object.assign(data, original)
+	jest.restoreAllMocks()
+	Share.open.mockClear()
 })
 
 const renderEdit = async () => {
@@ -48,6 +52,7 @@ const renderEdit = async () => {
 		<NavigationContainer>
 			<Stack.Navigator>
 				<Stack.Screen name='bookmark/edit' component={Edit} initialParams={{ _id: 7 }} />
+				<Stack.Screen name='bookmark/tags' component={Tags} />
 			</Stack.Navigator>
 		</NavigationContainer>
 	))
@@ -63,6 +68,99 @@ it('opens a Bookmark with its reminder, without Pro, highlights or AI suggestion
 	expect(screen.queryByText('Highlights')).toBeNull()
 })
 
+it('saves an edited title and Tags through the adapter', async () => {
+	const patches = []
+	data.update_bookmark = ({ patch }) => {
+		patches.push(patch)
+		return [{ ...data.get_bookmark[0], ...patch }]
+	}
+	await renderEdit()
+
+	await fireEvent.changeText(await screen.findByDisplayValue('Example'), 'Renamed')
+	await fireEvent.press(screen.getByText('Tags'))
+	const field = await screen.findByPlaceholderText('Add tags...')
+	// A comma adds the Tag typed
+	await fireEvent.changeText(field, 'python,')
+	// Submitting the empty field saves and goes back
+	await fireEvent(field, 'submitEditing')
+
+	await waitFor(() => expect(patches).toHaveLength(1))
+	expect(patches[0]).toMatchObject({ title: 'Renamed', tags: ['python'] })
+	// Back on the edit screen, which lists the Tag
+	await waitFor(() => expect(screen.queryByPlaceholderText('Add tags...')).toBeNull())
+	expect(screen.getByText('python')).toBeTruthy()
+})
+
+it('clears a Reminder', async () => {
+	data.get_bookmark[0].remind_at = '2026-12-20T09:00:00+00:00'
+	const patches = []
+	data.update_bookmark = ({ patch }) => {
+		patches.push(patch)
+		return [{ ...data.get_bookmark[0], ...patch }]
+	}
+	await renderEdit()
+
+	await fireEvent.press(await screen.findByLabelText('Clear reminder'))
+	// The edit screen saves as it closes
+	await screen.unmount()
+
+	await waitFor(() => expect(patches).toEqual([expect.objectContaining({ remind_at: null })]))
+})
+
+it('shows the Issue log', async () => {
+	data.get_bookmark[0].issues = [
+		{
+			reason: 'Page answered 503 (server error)',
+			retry_at: '2026-12-08T10:05:00+00:00',
+			created_at: '2026-12-08T10:01:00+00:00',
+		},
+	]
+	await renderEdit()
+
+	expect(await screen.findByText(/Page answered 503 \(server error\)/)).toBeTruthy()
+	expect(screen.getByText(/retrying/)).toBeTruthy()
+})
+
+it('marks a Duplicate and opens the original', async () => {
+	const copy = data.get_bookmark[0]
+	data.get_bookmark = ({ id }) => [id == 3 ? { ...copy, id: 3, title: 'Original' } : copy]
+	data.find_bookmarks = [3, 7]
+	await renderEdit()
+
+	await fireEvent.press(await screen.findByText('Open original'))
+
+	expect(await screen.findByDisplayValue('Original')).toBeTruthy()
+})
+
+it('shows no Duplicate marker on the original', async () => {
+	data.find_bookmarks = [7, 9]
+	await renderEdit()
+
+	await screen.findByDisplayValue('Example')
+	expect(screen.queryByText('Open original')).toBeNull()
+})
+
+it('copies the link', async () => {
+	const setString = jest.spyOn(Clipboard, 'setString').mockImplementation(() => {})
+	await renderEdit()
+
+	await fireEvent.press(await screen.findByText('Copy link to clipboard'))
+
+	expect(setString).toHaveBeenCalledWith('https://example.com/a')
+})
+
+it('shares the link to another app', async () => {
+	await renderEdit()
+
+	await fireEvent.press(await screen.findByText('Share'))
+
+	await waitFor(() =>
+		expect(Share.open).toHaveBeenCalledWith(
+			expect.objectContaining({ url: 'https://example.com/a', title: 'Example' }),
+		),
+	)
+})
+
 it('restores a Bookmark from Trash', async () => {
 	const trashed = data.get_bookmark[0]
 	trashed.deleted_at = '2026-12-12T00:00:00+00:00'
@@ -71,7 +169,7 @@ it('restores a Bookmark from Trash', async () => {
 	data.update_bookmark = () => [{ ...trashed, deleted_at: null }]
 	await renderEdit()
 
-	fireEvent.press(await screen.findByText('Restore'))
+	await fireEvent.press(await screen.findByText('Restore'))
 
 	await waitFor(() => expect(screen.queryByText('Restore')).toBeNull())
 	expect(restored).toEqual([7])

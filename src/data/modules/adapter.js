@@ -237,7 +237,13 @@ const routes = {
 	'GET raindrop/:id': async ({ rpc, storage }, data, params, id) => {
 		const [row] = await rpc('get_bookmark', { id })
 		if (!row) throw new ApiError({ status: 404 })
-		return { result: true, item: toItem((await withFileCovers(storage, [row]))[0]) }
+		const item = toItem((await withFileCovers(storage, [row]))[0])
+		// A Duplicate (as api.is_duplicate): an older Bookmark outside Trash has its URL; duplicate is the oldest's id
+		if (row.url != null && !row.deleted_at) {
+			const [oldest] = await rpc('find_bookmarks', { url: row.url })
+			if (oldest != null && oldest != id) item.duplicate = oldest
+		}
+		return { result: true, item }
 	},
 
 	// { removed: false } restores from Trash to the Bookmark's own Collection; a move to a Collection restores into it

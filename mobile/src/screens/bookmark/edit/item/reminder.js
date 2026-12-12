@@ -46,6 +46,7 @@ export default function BookmarkEditActionReminder({ item: { reminder }, onChang
 			onPress={onShowPick}
 			action={reminder?.date ? 'close-circle' : undefined}
 			actionVariant={reminder?.date ? 'fill' : undefined}
+			actionLabel={t.s('clearReminder')}
 			onActionPress={reminder?.date ? onClear : undefined}
 		/>
 	)

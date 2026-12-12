@@ -8,10 +8,10 @@ jest.mock('react-native-keyboard-controller', () => require('react-native-keyboa
 
 jest.mock('react-native-webview', () => ({ WebView: () => null }))
 jest.mock('react-native-share', () => ({ __esModule: true, default: { open: jest.fn() } }))
-jest.mock('react-native-inappbrowser-reborn', () => ({
-	__esModule: true,
-	default: { isAvailable: jest.fn(), open: jest.fn() },
-}))
+jest.mock('react-native-inappbrowser-reborn', () => {
+	const InAppBrowser = { isAvailable: jest.fn(), open: jest.fn() }
+	return { __esModule: true, default: InAppBrowser, InAppBrowser }
+})
 jest.mock('react-native-image-picker', () => ({ launchImageLibrary: jest.fn(), launchCamera: jest.fn() }))
 jest.mock('@react-native-documents/picker', () => ({ pick: jest.fn(), types: {} }))
 jest.mock('@react-native-community/datetimepicker', () => () => null)

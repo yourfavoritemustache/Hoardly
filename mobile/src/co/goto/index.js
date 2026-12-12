@@ -11,6 +11,7 @@ const Goto = ({
 	action = 'arrow-right-s',
 	actionColor,
 	actionVariant,
+	actionLabel,
 	label,
 	labelFontFamily,
 	subLabel,
@@ -41,7 +42,13 @@ const Goto = ({
 					{label}
 				</GotoTitleText>
 				<GotoActionText badge={subLabelBadge}>{subLabel}</GotoActionText>
-				{onActionPress ? <ActionButton onPress={onActionPress}>{actionIcon}</ActionButton> : actionIcon}
+				{onActionPress ? (
+					<ActionButton accessibilityLabel={actionLabel} onPress={onActionPress}>
+						{actionIcon}
+					</ActionButton>
+				) : (
+					actionIcon
+				)}
 			</GotoView>
 		</Touchable>
 	)

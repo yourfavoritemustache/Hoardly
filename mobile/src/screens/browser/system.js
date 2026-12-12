@@ -1,19 +1,14 @@
 import t from 't'
-import { Platform, Linking, Alert } from 'react-native'
-
-import { openFileUrl } from 'modules/native'
-import externalUrl from 'modules/format/url/external'
+import { Linking, Alert } from 'react-native'
+import Api from 'data/modules/api'
 
 export default async function SystemBrowser({ bookmark }) {
 	try {
-		const link = await externalUrl(bookmark.link)
-		const { fileType } = bookmark
+		// An uploaded file opens through a link the session makes, valid for a minute
+		const link = bookmark.fileType ? (await Api._get(`raindrop/${bookmark._id}/file`)).url : bookmark.link
 
-		//open files on android in a specific way
-		if (Platform.OS == 'android' && fileType) return openFileUrl(link, fileType == 'auto' ? '' : fileType)
-
-		return Linking.openURL(link)
+		return await Linking.openURL(link)
 	} catch (e) {
-		Alert.alert(t.s('error'), e.toString())
+		Alert.alert(t.s('error'), e?.message || e.toString())
 	}
 }

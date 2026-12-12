@@ -2,9 +2,8 @@ import t from 't'
 import { useMemo } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import PropTypes from 'prop-types'
-import _ from 'lodash-es'
 import * as bookmarksActions from 'data/actions/bookmarks'
-import { makeDraftItem, makeHaveScreenshot } from 'data/selectors/bookmarks'
+import { makeDraftItem } from 'data/selectors/bookmarks'
 
 import { Wrap, CoversView, CoverView, CoverTap, CoverScreenshotView, CoverScreenshotText, coverHeight } from './style'
 import Cover from 'co/bookmarks/item/view/cover'
@@ -17,10 +16,8 @@ function BookmarkCoverScreen({ navigation, route }) {
 	const dispatch = useDispatch()
 
 	const getDraftItem = useMemo(() => makeDraftItem(), [])
-	const getHaveScreenshot = useMemo(() => makeHaveScreenshot(), [])
 
 	const item = useSelector((state) => getDraftItem(state, route.params?._id))
-	const haveScreenshot = useSelector((state) => getHaveScreenshot(state, route.params?._id))
 
 	const onClose = () => navigation.goBack()
 
@@ -39,20 +36,10 @@ function BookmarkCoverScreen({ navigation, route }) {
 		onClose()
 	}
 
-	const onScreenshot = () => onLink('<screenshot>')
-
 	const [openAddLink, addLinkModal] = useAddLinkPrompt(onLink)
 
 	const renderItem = ({ item: cover }) => {
 		switch (cover.type) {
-			case 'screenshot':
-				return (
-					<CoverTap onPress={onScreenshot}>
-						<CoverScreenshotView>
-							<CoverScreenshotText>{_.capitalize(t.s('screenshot'))}</CoverScreenshotText>
-						</CoverScreenshotView>
-					</CoverTap>
-				)
 			case 'add':
 				return (
 					<CoverTap onPress={openAddLink}>
@@ -72,7 +59,8 @@ function BookmarkCoverScreen({ navigation, route }) {
 		}
 	}
 
-	const items = [...(!haveScreenshot ? [{ type: 'screenshot' }] : []), ...item.media, { type: 'add' }]
+	// The page's images, then a cover by URL
+	const items = [...item.media, { type: 'add' }]
 
 	return (
 		<Wrap>

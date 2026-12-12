@@ -371,12 +371,30 @@ describe('adapter bookmarks', () => {
 	})
 
 	it('gets one Bookmark, or 404', async () => {
-		const found = fakeClient({ data: [row], error: null, status: 200 })
+		const found = fakeRpc({ get_bookmark: [row], find_bookmarks: [7, 9] })
 		expect(await adapter(found)('GET', 'raindrop/7')).toEqual({ result: true, item })
-		expect(found.calls).toEqual([['get_bookmark', { id: 7 }]])
+		expect(found.calls).toEqual([
+			['get_bookmark', { id: 7 }],
+			['find_bookmarks', { url: 'https://example.com/a' }],
+		])
 
 		const missing = fakeClient({ data: [], error: null, status: 200 })
 		await expect(adapter(missing)('GET', 'raindrop/8')).rejects.toMatchObject({ status: 404 })
+	})
+
+	it('marks a Duplicate with the oldest Bookmark of its URL', async () => {
+		const copy = fakeRpc({ get_bookmark: [row], find_bookmarks: [3, 7] })
+		expect((await adapter(copy)('GET', 'raindrop/7')).item.duplicate).toBe(3)
+
+		// In Trash or an uploaded file: never a Duplicate, nothing to look up
+		for (const other of [
+			{ ...row, deleted_at: '2026-12-12T00:00:00+00:00' },
+			{ ...row, url: null, type: 'file', file_path: 'u1/f' },
+		]) {
+			const client = fakeRpc({ get_bookmark: [other], find_bookmarks: [3, 7] })
+			expect((await adapter(client)('GET', 'raindrop/7')).item.duplicate).toBeUndefined()
+			expect(client.calls.map(([fn]) => fn)).toEqual(['get_bookmark'])
+		}
 	})
 
 	it('offers a cover set by URL among the page images', async () => {
