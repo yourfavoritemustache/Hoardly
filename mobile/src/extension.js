@@ -4,6 +4,7 @@ import Stack from 'co/navigation/stack'
 import { close } from 'modules/extension'
 
 import * as Extension from 'screens/extension'
+import * as Auth from 'screens/auth'
 import * as Bookmark from 'screens/bookmark'
 import * as Collection from 'screens/collection'
 import Create from 'screens/create'
@@ -21,6 +22,8 @@ export default function ExtensionRegistry() {
 				<Stack.Navigator>
 					<Stack.Screen name='extension/init' component={Extension.Init} options={Extension.Init.options} />
 					<Stack.Screen name='extension/auth' component={Extension.Auth} options={Extension.Auth.options} />
+					<Stack.Screen name='login' component={Auth.Login} options={Auth.Login.options} />
+					<Stack.Screen name='tfa' component={Auth.TFA} options={Auth.TFA.options} />
 
 					{/* Bookmark */}
 					<Stack.Screen name='bookmark/edit' component={Bookmark.Edit} options={Bookmark.Edit.options} />
