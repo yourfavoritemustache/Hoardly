@@ -1,4 +1,5 @@
-// Hoardly's icon set for Collections: emoji drawn as SVG images, so an icon shows wherever a cover image does.
+// Hoardly's icon set for Collections: emoji drawn as SVG images, so an icon shows wherever a cover image does
+// (Android's Image can't draw SVG, so the mobile app draws the emoji itself, found by iconOf).
 // Each entry is the emoji followed by the words it is found by.
 const sets = {
 	Work: '💼 work job briefcase|📁 folder|📂 folder open|🗂️ files index|📊 chart stats|📈 growth chart|📝 note memo write|📌 pin|📎 clip attachment|💡 idea light|🔧 tool wrench fix|🧰 toolbox tools|💻 laptop computer code|🖥️ desktop computer|📱 phone mobile|⌨️ keyboard|🔬 science research|🧪 lab test|🗓️ calendar plan|✉️ mail email',
