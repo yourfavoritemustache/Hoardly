@@ -32,6 +32,7 @@ export default function BookmarkAddURL({ navigation, collectionId }) {
 
 		navigation.replace('create', {
 			type: 'url',
+			edit: true,
 			values: [{ link: url, collectionId }],
 		})
 	}

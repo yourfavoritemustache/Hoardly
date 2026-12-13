@@ -65,4 +65,14 @@ export const data = {
 	bookmark_filters: { favorites: 0, notag: 0, note: 0, reminder: 0, duplicates: 0, types: [], months: [] },
 }
 
-export const client = { auth, rpc: fakeRpc(data).rpc, calls }
+// Files uploaded to Storage: [bucket, path, body, options]
+export const uploads = []
+const storage = {
+	from: (bucket) => ({
+		upload: async (...args) => (uploads.push([bucket, ...args]), { data: {}, error: null }),
+		createSignedUrls: async () => ({ data: [], error: null }),
+		remove: async () => ({ data: [], error: null }),
+	}),
+}
+
+export const client = { auth, rpc: fakeRpc(data).rpc, storage, calls }

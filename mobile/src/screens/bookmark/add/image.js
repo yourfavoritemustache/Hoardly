@@ -37,6 +37,7 @@ export default function AddImage({ navigation, collectionId, last }) {
 
 		navigation.replace('create', {
 			type: 'file',
+			edit: true,
 			values: images.map(({ fileName, uri, type }) => ({
 				file: {
 					uri,

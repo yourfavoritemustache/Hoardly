@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import adapter from './adapter'
 import ApiError from './error'
 import { iconUrl } from './icons'
@@ -938,7 +938,7 @@ describe('adapter file uploads', () => {
 		const { item } = await adapter({ ...client, auth, storage })('PUT', 'raindrop/file', { file, collectionId: 5 })
 
 		const [[, path, uploaded, options]] = calls
-		expect(path).toMatch(/^u1\/[0-9a-f-]{36}$/)
+		expect(path).toMatch(/^u1\/\S+$/)
 		expect([uploaded, options]).toEqual([file, { contentType: 'application/pdf' }])
 		expect(client.calls).toEqual([
 			[
@@ -949,6 +949,26 @@ describe('adapter file uploads', () => {
 			],
 		])
 		expect(item).toMatchObject({ link: '/file/7', fileType: 'file', type: 'file', reparse: false })
+	})
+
+	it("uploads the Android app's file, given by uri, as its bytes", async () => {
+		const { auth } = fakeAuth({ getUser: { user: owner } })
+		const { storage, calls } = fakeStorage({})
+		const client = fakeClient({ data: [fileRow], error: null, status: 200 })
+		const bytes = new TextEncoder().encode('png').buffer
+		vi.stubGlobal('fetch', async (uri) => (uri == 'content://photos/1' ? new Response(bytes) : Response.error()))
+		vi.stubGlobal('crypto', undefined) // Hermes has none
+		const file = { uri: 'content://photos/1', name: 'cat.png', type: 'image/png' }
+		try {
+			await adapter({ ...client, auth, storage })('PUT', 'raindrop/file', { file, collectionId: -1 })
+		} finally {
+			vi.unstubAllGlobals()
+		}
+
+		const [[, path, uploaded, options]] = calls
+		expect(path).toMatch(/^u1\/\S+$/)
+		expect([new TextDecoder().decode(uploaded), options]).toEqual(['png', { contentType: 'image/png' }])
+		expect(client.calls[0][1].items[0]).toMatchObject({ file_name: 'cat.png', file_size: 3 })
 	})
 
 	it('removes the uploaded file when saving its Bookmark fails', async () => {
