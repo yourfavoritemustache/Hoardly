@@ -59,8 +59,8 @@ function BookmarkCoverScreen({ navigation, route }) {
 		}
 	}
 
-	// The page's images, then a cover by URL
-	const items = [...item.media, { type: 'add' }]
+	// The page's images, then a cover by URL; Android's Image can't draw SVG, so those would spin forever
+	const items = [...item.media.filter(({ link }) => !/\.svg([?#]|$)/i.test(link)), { type: 'add' }]
 
 	return (
 		<Wrap>
