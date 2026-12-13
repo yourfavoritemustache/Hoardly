@@ -54,10 +54,12 @@ beforeEach(() => {
 
 // The fake's answers before any test adds its own
 const original = { ...data }
+const fetch = global.fetch
 afterEach(() => {
 	for (const fn in data) if (!(fn in original)) delete data[fn]
 	Object.assign(data, original)
 	uploads.length = 0
+	global.fetch = fetch
 	jest.restoreAllMocks()
 })
 

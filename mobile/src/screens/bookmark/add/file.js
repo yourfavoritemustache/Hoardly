@@ -17,9 +17,10 @@ export default function AddFile({ navigation, collectionId, last }) {
 		navigation.replace('create', {
 			type: 'file',
 			edit: true,
-			values: files.map(({ name, uri, type }) => ({
+			values: files.map(({ name, uri, type, size }) => ({
 				file: {
 					uri,
+					size,
 					name,
 					type,
 				},

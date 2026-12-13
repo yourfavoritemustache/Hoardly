@@ -202,9 +202,12 @@ const routes = {
 	'PUT raindrop/file': async ({ rpc, auth, storage }, { file, collectionId }) => {
 		const contentType = fileTypes[file.name.split('.').pop().toLowerCase()]
 		if (!contentType) throw new ApiError({ status: 415, errorMessage: `${file.name}: this file type is not supported` })
+		const tooBig = new ApiError({ status: 413, errorMessage: `${file.name}: files are up to 50 MB` })
+		// Checked before reading too: a big video read whole into memory can crash the app
+		if (file.size > maxFileSize) throw tooBig
 		const body = file.uri ? await (await fetch(file.uri)).arrayBuffer() : file
 		const size = body.byteLength ?? body.size
-		if (size > maxFileSize) throw new ApiError({ status: 413, errorMessage: `${file.name}: files are up to 50 MB` })
+		if (size > maxFileSize) throw tooBig
 		const { user } = await check(auth.getUser())
 		// Not crypto.randomUUID: Android's Hermes has no crypto
 		const path = `${user.id}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`

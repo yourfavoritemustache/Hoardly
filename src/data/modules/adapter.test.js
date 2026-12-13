@@ -938,7 +938,7 @@ describe('adapter file uploads', () => {
 		const { item } = await adapter({ ...client, auth, storage })('PUT', 'raindrop/file', { file, collectionId: 5 })
 
 		const [[, path, uploaded, options]] = calls
-		expect(path).toMatch(/^u1\/\S+$/)
+		expect(path).toMatch(/^u1\/[0-9a-z]+-[0-9a-z]+$/)
 		expect([uploaded, options]).toEqual([file, { contentType: 'application/pdf' }])
 		expect(client.calls).toEqual([
 			[
@@ -966,7 +966,7 @@ describe('adapter file uploads', () => {
 		}
 
 		const [[, path, uploaded, options]] = calls
-		expect(path).toMatch(/^u1\/\S+$/)
+		expect(path).toMatch(/^u1\/[0-9a-z]+-[0-9a-z]+$/)
 		expect([new TextDecoder().decode(uploaded), options]).toEqual(['png', { contentType: 'image/png' }])
 		expect(client.calls[0][1].items[0]).toMatchObject({ file_name: 'cat.png', file_size: 3 })
 	})
@@ -992,6 +992,19 @@ describe('adapter file uploads', () => {
 		const big = { name: 'big.mp4', size: 50 * 1024 * 1024 + 1 }
 		await expect(call('PUT', 'raindrop/file', { file: big })).rejects.toMatchObject({ status: 413 })
 		expect([calls, client.calls]).toEqual([[], []])
+	})
+
+	it("refuses the Android app's file over 50 MB before reading it", async () => {
+		const fetch = vi.fn()
+		vi.stubGlobal('fetch', fetch)
+		const call = adapter({ ...fakeClient({}), storage: fakeStorage({}).storage })
+		const big = { uri: 'content://videos/1', name: 'big.mp4', size: 50 * 1024 * 1024 + 1 }
+		try {
+			await expect(call('PUT', 'raindrop/file', { file: big })).rejects.toMatchObject({ status: 413 })
+		} finally {
+			vi.unstubAllGlobals()
+		}
+		expect(fetch).not.toHaveBeenCalled()
 	})
 
 	it('opens a file through a short-lived link; ?download names it', async () => {

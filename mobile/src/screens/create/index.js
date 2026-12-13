@@ -25,7 +25,8 @@ function Create({ type, values, transparent, navigation, cancel, edit }) {
 			case 'new':
 			case 'loaded':
 			case 'removed':
-				if (closing.current) return
+				//with edit, 'new' is only the moment before the draft saves
+				if (closing.current || (edit && status == 'new')) return
 				closing.current = true
 				//one Bookmark, saved or already there: its edit screen
 				if (edit && items.length == 1 && items[0]?._id) navigation.replace('bookmark/edit', { _id: items[0]._id })
