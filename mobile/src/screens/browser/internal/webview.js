@@ -1,14 +1,33 @@
 import { useRef, useState, useEffect } from 'react'
 import { useAnimatedStyle } from 'react-native-reanimated'
 
+import { useTheme } from 'styled-components/native'
 import { WebView } from 'react-native-webview'
+import readerScript from './reader'
 import { HorizontalPreloader } from './style'
 import useError from './useError'
 
 const transparentStyle = { backgroundColor: 'transparent' }
 
-export default function OpenInternalWebView({ bookmark: { link }, navigation }) {
+export default function OpenInternalWebView({ bookmark: { link }, reader, navigation }) {
 	const ref = useRef(null)
+	const { dark } = useTheme()
+
+	// Reader view rewrites the loaded page; leaving it loads the page again
+	const applyReader = () => ref.current?.injectJavaScript(readerScript(dark))
+	const onLoadEnd = () => reader && applyReader()
+	const mounted = useRef(false)
+	useEffect(() => {
+		// The first load runs onLoadEnd
+		if (!mounted.current) {
+			mounted.current = true
+			return
+		}
+		if (reader) applyReader()
+		else ref.current?.reload()
+		// Only a toggle, not a theme change, rewrites or reloads the page
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [reader])
 
 	//back gesture
 	const [canGoBack, setCanGoBack] = useState(false)
@@ -42,6 +61,7 @@ export default function OpenInternalWebView({ bookmark: { link }, navigation }) 
 
 			//loading
 			onLoadProgress={onLoadProgress}
+			onLoadEnd={onLoadEnd}
 			onError={onError}
 			startInLoadingState={true}
 			renderLoading={() => <HorizontalPreloader style={progressStyle} />}

@@ -6,18 +6,18 @@ import { Form } from 'co/form'
 import { Warning } from 'co/alert'
 import Button from 'co/button'
 
+// duplicate: the id of the oldest Bookmark with this URL
 export default function IndicatorDuplicate({ item: { duplicate }, navigation }) {
 	const { isExtension } = useContext(ThemeContext)
 
-	const onPress = () =>
-		navigation.navigate('space/search', { query: `_id:${duplicate} duplicate:${duplicate} match:OR`, autoFocus: false })
+	const onPress = () => navigation.push('bookmark/edit', { _id: duplicate })
 
 	if (!duplicate || isExtension) return null
 
 	return (
 		<Form>
-			<Warning icon='file-copy' message='This bookmark is duplicate'>
-				<Button color='blue' title={t.s('showAll')} onPress={onPress} />
+			<Warning icon='file-copy' message={t.s('duplicateBookmark')}>
+				<Button color='blue' title={t.s('openOriginal')} onPress={onPress} />
 			</Warning>
 		</Form>
 	)

@@ -1,12 +1,10 @@
 import { InAppBrowser } from 'react-native-inappbrowser-reborn'
-import externalUrl from 'modules/format/url/external'
 import system from './system'
 
+// A Chrome custom tab; without one, the system browser
 export default async function ChromeBrowser({ bookmark }) {
 	try {
-		let link = await externalUrl(bookmark.link)
-
-		return InAppBrowser.open(link, {
+		return await InAppBrowser.open(bookmark.link, {
 			enableUrlBarHiding: true,
 			showTitle: true,
 			enableDefaultShare: true,

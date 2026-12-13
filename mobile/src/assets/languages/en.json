@@ -433,5 +433,10 @@
 	"selected": "Selected",
 	"automatically": "Automatically",
 	"shareExtension": "Share extension",
-	"changeLaterInSettings": "You can change these options later in settings"
+	"changeLaterInSettings": "You can change these options later in settings",
+	"retrying": "retrying",
+	"clearReminder": "Clear reminder",
+	"duplicateBookmark": "This bookmark is a Duplicate",
+	"openOriginal": "Open original",
+	"reader": "Reader view"
 }

@@ -59,6 +59,9 @@ export const data = {
 	// Every space's count: All, Unsorted and Trash each show 7
 	list_bookmarks: [{ count: 7 }],
 	list_tags: [],
+	recent_tags: [],
+	// No Bookmark shares a URL: none is a Duplicate
+	find_bookmarks: [],
 	bookmark_filters: { favorites: 0, notag: 0, note: 0, reminder: 0, duplicates: 0, types: [], months: [] },
 }
 
