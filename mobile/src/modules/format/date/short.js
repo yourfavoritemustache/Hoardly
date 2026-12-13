@@ -1,9 +1,9 @@
 import { memo } from 'react'
 
-import isToday from 'date-fns/isToday'
-import isYesterday from 'date-fns/isYesterday'
-import format from 'date-fns/format'
-import formatRelative from 'date-fns/formatRelative'
+import { isToday } from 'date-fns/isToday'
+import { isYesterday } from 'date-fns/isYesterday'
+import { format } from 'date-fns/format'
+import { formatRelative } from 'date-fns/formatRelative'
 import { parseDate } from './parse'
 import { locale } from './locale'
 
