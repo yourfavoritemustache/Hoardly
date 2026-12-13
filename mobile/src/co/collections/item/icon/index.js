@@ -1,4 +1,5 @@
-import { Image } from 'react-native'
+import { Image, Text } from 'react-native'
+import { iconOf } from 'data/modules/icons'
 import _size from 'modules/appearance/size'
 import Icon from 'co/icon'
 
@@ -17,9 +18,25 @@ function getStyle(size) {
 	return _styles[size]
 }
 
+const emojiStyle = (size = _size.height.icon) => ({
+	fontSize: size * 0.85,
+	lineHeight: size + 4,
+	textAlign: 'center',
+	includeFontPadding: false,
+})
+
 const defaultSource = require('./defaultSource.png')
 
 export default ({ collectionId, src, size, color, ...original }) => {
+	// Hoardly's icons are emoji in SVG data URLs, which Android's Image can't draw
+	const emoji = iconOf(src)
+	if (emoji)
+		return (
+			<Text style={[getStyle(size), emojiStyle(size)]} {...original}>
+				{emoji}
+			</Text>
+		)
+
 	if (src)
 		return (
 			<Image

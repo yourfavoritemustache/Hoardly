@@ -1,0 +1,256 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react-native'
+import { account, data } from '../../test/supabase'
+import { renderApp } from '../../test/render'
+
+jest.mock('data/modules/supabase', () => require('../../test/supabase').client)
+
+const collection = (id, name, parent_id, position = 0) => ({
+	id,
+	name,
+	parent_id,
+	position,
+	icon: null,
+	expanded: true,
+	view_settings: {},
+	count: 0,
+})
+
+// A stateful backend for Collections and Groups, answering as the api functions do
+let collections, settings, nextId
+const original = { ...data }
+beforeEach(async () => {
+	account.level = 'aal1'
+	account.factors = []
+	// Work holds Projects (with Drafts inside) and Ideas; Home is empty
+	collections = [collection(1, 'Projects', null, 0), collection(2, 'Drafts', 1), collection(3, 'Ideas', null, 1)]
+	settings = {
+		...original.get_settings[0],
+		groups: [
+			{ name: 'Work', collapsed: false, position: 0, collections: [1, 3] },
+			{ name: 'Home', collapsed: false, position: 1, collections: [] },
+		],
+	}
+	nextId = 10
+	data.get_settings = () => [settings]
+	data.update_settings = () => [settings]
+	data.set_groups = ({ groups }) => {
+		settings = { ...settings, groups: groups.map((g, position) => ({ ...g, position })) }
+	}
+	data.list_collections = () => collections.map((c) => ({ ...c }))
+	// All, Unsorted and Trash keep the fake's counts; a Collection opened holds no Bookmarks
+	data.list_bookmarks = ({ space }) => (isNaN(space) ? original.list_bookmarks : [])
+	data.save_collection = ({ item }) => {
+		const row = { ...collection(nextId++, item.name, item.parent_id ?? null), ...item }
+		collections.push(row)
+		return [row]
+	}
+	data.update_collection = ({ id, patch }) => {
+		const row = collections.find((c) => c.id == id)
+		Object.assign(row, patch)
+		return [row]
+	}
+	// Nested ones go too; their Bookmarks go to Trash in SQL (pgTAP covers it)
+	data.delete_collections = ({ ids }) => {
+		const gone = (c) => ids.includes(c.id) || (c.parent_id && gone(collections.find((p) => p.id == c.parent_id)))
+		const n = collections.length
+		collections = collections.filter((c) => !gone(c))
+		return n - collections.length
+	}
+	await renderApp()
+	await screen.findByText('Projects')
+})
+afterEach(() => {
+	for (const fn in data) if (!(fn in original)) delete data[fn]
+	Object.assign(data, original)
+})
+
+const groupNames = () => settings.groups.map((g) => [g.name, g.collections])
+
+describe('Collections', () => {
+	it('creates one in a Group', async () => {
+		await fireEvent.press(screen.getByLabelText('Create collection Home'))
+		await fireEvent.changeText(await screen.findByPlaceholderText('Name'), 'Recipes')
+		await fireEvent.press(screen.getByText('Create'))
+
+		// Listed under Home, behind the new Collection the app opens
+		expect(await screen.findByText('Recipes', { includeHiddenElements: true })).toBeTruthy()
+		expect(collections.at(-1)).toMatchObject({ id: 10, name: 'Recipes', parent_id: null })
+		await waitFor(() =>
+			expect(groupNames()).toEqual([
+				['Work', [1, 3]],
+				['Home', [10]],
+			]),
+		)
+	})
+
+	it('creates one inside another', async () => {
+		await fireEvent.press(screen.getByLabelText('Create nested collection Ideas'))
+		await fireEvent.changeText(await screen.findByPlaceholderText('Name'), 'Later')
+		await fireEvent.press(screen.getByText('Create'))
+
+		expect(await screen.findByText('Later')).toBeTruthy()
+		expect(collections.at(-1)).toMatchObject({ name: 'Later', parent_id: 3 })
+	})
+
+	it('renames one', async () => {
+		await fireEvent.press(screen.getByLabelText('Edit Ideas'))
+		const input = await screen.findByDisplayValue('Ideas')
+		await fireEvent.changeText(input, 'Thoughts')
+		await fireEvent(input, 'submitEditing')
+
+		expect(await screen.findByText('Thoughts')).toBeTruthy()
+		await waitFor(() => expect(collections[2].name).toBe('Thoughts'))
+	})
+
+	it('changes its icon', async () => {
+		await fireEvent.press(screen.getByLabelText('Edit Ideas'))
+		await fireEvent.press(await screen.findByText('Icon'))
+		await fireEvent.changeText(await screen.findByPlaceholderText('Search icon...'), 'star')
+		await fireEvent.press(await screen.findByLabelText('⭐'))
+
+		await waitFor(() => expect(collections[2].icon).toBe('⭐'))
+		// Drawn as text: Android's Image can't draw the icon's SVG
+		expect(await screen.findByText('⭐')).toBeTruthy()
+	})
+
+	it('moves one into another', async () => {
+		await fireEvent.press(screen.getByLabelText('Edit Ideas'))
+		await fireEvent.press(await screen.findByText('Path'))
+		await fireEvent.press(await screen.findByText('Drafts'))
+
+		await waitFor(() => expect(collections[2].parent_id).toBe(2))
+		await waitFor(() =>
+			expect(groupNames()).toEqual([
+				['Work', [1]],
+				['Home', []],
+			]),
+		)
+	})
+
+	it('moves one to another Group', async () => {
+		await fireEvent.press(screen.getByLabelText('Edit Drafts'))
+		await fireEvent.press(await screen.findByText('Path'))
+		await fireEvent.press(await screen.findByText('Home'))
+
+		await waitFor(() => expect(collections[1].parent_id).toBeNull())
+		await waitFor(() =>
+			expect(groupNames()).toEqual([
+				['Work', [1, 3]],
+				['Home', [2]],
+			]),
+		)
+	})
+
+	it('deletes one with its nested Collections', async () => {
+		await fireEvent.press(screen.getByLabelText('Delete Projects'))
+		await fireEvent.press(await screen.findByText('Delete collection'))
+
+		await waitFor(() => expect(screen.queryByText('Projects')).toBeNull())
+		expect(screen.queryByText('Drafts')).toBeNull()
+		expect(collections.map((c) => c.id)).toEqual([3])
+		await waitFor(() =>
+			expect(groupNames()).toEqual([
+				['Work', [3]],
+				['Home', []],
+			]),
+		)
+	})
+})
+
+// Drags the row keyed `from` (a Collection's id or a Group's) onto the row keyed `to`, as the sortable list ends it
+async function drag(from, to) {
+	let list = screen.getByText('Projects')
+	while (!list.props.onSortEnd) list = list.parent
+	const index = (key) => list.props.data.findIndex((row) => String(row.item?._id ?? row._id) == key)
+	await fireEvent(list, 'sortEnd', { from: index(from), to: index(to) })
+}
+
+describe('Collections: dragging', () => {
+	it('reorders one within its Group', async () => {
+		await drag('3', '1')
+
+		await waitFor(() =>
+			expect(groupNames()).toEqual([
+				['Work', [3, 1]],
+				['Home', []],
+			]),
+		)
+	})
+
+	it('nests one by dropping it among nested Collections', async () => {
+		// Dragged up onto Drafts: before it, inside Projects
+		await drag('3', '2')
+
+		await waitFor(() => expect(collections[2]).toMatchObject({ parent_id: 1, position: 0 }))
+		await waitFor(() =>
+			expect(groupNames()).toEqual([
+				['Work', [1]],
+				['Home', []],
+			]),
+		)
+	})
+})
+
+describe('Groups', () => {
+	it('creates one', async () => {
+		await fireEvent.press(screen.getByLabelText('More Work'))
+		await fireEvent.press(await screen.findByText('Create New group'))
+		await fireEvent.changeText(await screen.findByPlaceholderText('Enter title'), 'Hobbies')
+		await fireEvent.press(screen.getByText('Create'))
+
+		expect(await screen.findByText('Hobbies')).toBeTruthy()
+		await waitFor(() =>
+			expect(groupNames()).toEqual([
+				['Work', [1, 3]],
+				['Home', []],
+				['Hobbies', []],
+			]),
+		)
+	})
+
+	it('renames one', async () => {
+		await fireEvent.press(screen.getByLabelText('More Work'))
+		const input = await screen.findByDisplayValue('Work')
+		await fireEvent.changeText(input, 'Job')
+		await fireEvent(input, 'submitEditing')
+
+		expect(await screen.findByText('Job')).toBeTruthy()
+		await waitFor(() =>
+			expect(groupNames()).toEqual([
+				['Job', [1, 3]],
+				['Home', []],
+			]),
+		)
+	})
+
+	it('reorders them by dragging', async () => {
+		// The app numbers Groups g1, g2... in their order
+		await drag('g2', 'g1')
+
+		await waitFor(() =>
+			expect(groupNames()).toEqual([
+				['Home', []],
+				['Work', [1, 3]],
+			]),
+		)
+	})
+
+	it('deletes an empty one', async () => {
+		await fireEvent.press(screen.getByLabelText('More Home'))
+		await fireEvent.press(await screen.findByText('Delete group'))
+
+		await waitFor(() => expect(screen.queryByText('Home')).toBeNull())
+		expect(groupNames()).toEqual([['Work', [1, 3]]])
+	})
+
+	it('keeps one that holds Collections', async () => {
+		await fireEvent.press(screen.getByLabelText('More Work'))
+		await fireEvent.press(await screen.findByText('Delete group'))
+
+		expect(await screen.findByText('You cannot delete a populated group!')).toBeTruthy()
+		expect(groupNames()).toEqual([
+			['Work', [1, 3]],
+			['Home', []],
+		])
+	})
+})

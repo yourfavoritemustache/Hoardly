@@ -1,3 +1,4 @@
+import t from 't'
 import { ThemeProvider } from 'styled-components/native'
 import { Touchable } from 'react-native-gesture-handler'
 
@@ -36,12 +37,18 @@ export default function GroupView({
 							<>
 								<Button
 									icon='add'
+									accessibilityLabel={t.s('createNewCollection') + ' ' + title}
 									color={status == 'empty' ? 'accent' : selected ? 'background.regular' : 'text.secondary'}
 									onPress={onAdd}
 								/>
 
 								{status != 'empty' && (
-									<Button icon='more' color={selected ? 'background.regular' : 'text.secondary'} onPress={onMore} />
+									<Button
+										icon='more'
+										accessibilityLabel={t.s('more') + ' ' + title}
+										color={selected ? 'background.regular' : 'text.secondary'}
+										onPress={onMore}
+									/>
 								)}
 							</>
 						)}
