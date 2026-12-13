@@ -8,13 +8,14 @@ import { Input } from 'co/form'
 
 export default function EditGroupTitle({ _id, navigation }) {
 	const dispatch = useDispatch()
-	const initialTitle = useSelector((state) => group(state, _id).title)
+	const storedTitle = useSelector((state) => group(state, _id).title)
 
+	const [initialTitle] = useState(storedTitle)
 	const [title, setTitle] = useState(initialTitle)
 
-	//save on unmount
+	// Save on unmount, only a changed title of this same Group: deleting a Group hands its id to the next one
 	const save = useEffectEvent(() => {
-		if ((title || '').trim()) dispatch(groupRename(_id, title))
+		if ((title || '').trim() && title != initialTitle && storedTitle == initialTitle) dispatch(groupRename(_id, title))
 	})
 
 	useEffect(() => () => save(), [])

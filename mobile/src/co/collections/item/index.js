@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import t from 't'
 import { mediumFade } from 'co/style/animation'
 import Swipeable, { Button } from 'co/list/swipeable'
 import { Touchable } from 'react-native-gesture-handler'
@@ -29,13 +30,30 @@ function CollectionItemContainer(props) {
 		return [
 			...(level >= 3
 				? [
-						<Button key='add' icon='folder-add' onPress={onAddNestedTap} />,
+						<Button
+							key='add'
+							icon='folder-add'
+							accessibilityLabel={t.s('createSubFolder') + ' ' + item.title}
+							onPress={onAddNestedTap}
+						/>,
 
-						<Button key='edit' icon='edit-box' background='color.blue' onPress={onEditTap} />,
+						<Button
+							key='edit'
+							icon='edit-box'
+							accessibilityLabel={t.s('edit') + ' ' + item.title}
+							background='color.blue'
+							onPress={onEditTap}
+						/>,
 					]
 				: []),
 
-			<Button key='remove' icon='delete-bin' background='color.danger' onPress={onRemoveCollectionTap} />,
+			<Button
+				key='remove'
+				icon='delete-bin'
+				accessibilityLabel={t.s('remove') + ' ' + item.title}
+				background='color.danger'
+				onPress={onRemoveCollectionTap}
+			/>,
 		]
 	}
 

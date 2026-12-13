@@ -29,12 +29,13 @@ function EditCollectionView({ route: { params = {} }, navigation }) {
 
 	const onClose = () => navigation.goBack()
 
-	const onChange = (obj) => {
-		dispatch(draftChange(item._id, obj))
+	// A move saves on its own and clears the draft's unsaved fields, so they (a typed title) save first
+	const onChange = ({ parentId, ...changed }) => {
+		dispatch(draftChange(item._id, changed))
 
-		if (obj.parentId) dispatch(oneReorder(item._id, { to: obj.parentId }))
+		if (parentId || typeof changed.title == 'undefined') dispatch(draftCommit(item._id))
 
-		if (typeof obj.title == 'undefined') dispatch(draftCommit(item._id))
+		if (parentId) dispatch(oneReorder(item._id, { to: parentId }))
 	}
 
 	if (status == 'error') return <Error />
