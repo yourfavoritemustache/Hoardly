@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import t from 't'
 import { parseDate } from './parse'
-import dateFnsFormat from 'date-fns/format'
+import { format as dateFnsFormat } from 'date-fns/format'
 
 let _format
 function getFormat() {

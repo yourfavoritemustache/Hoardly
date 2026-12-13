@@ -7,7 +7,7 @@ import t from 't'
 import useSave from './types'
 import Loading from './loading'
 
-function Create({ type, values, transparent, navigation, cancel }) {
+function Create({ type, values, transparent, navigation, cancel, edit }) {
 	const [status, items, error] = useSave(type, values)
 
 	//what to do on saved
@@ -25,12 +25,15 @@ function Create({ type, values, transparent, navigation, cancel }) {
 			case 'new':
 			case 'loaded':
 			case 'removed':
-				if (closing.current) return
+				//with edit, 'new' is only the moment before the draft saves
+				if (closing.current || (edit && status == 'new')) return
 				closing.current = true
-				setTimeout(navigation.goBack, 1500)
+				//one Bookmark, saved or already there: its edit screen
+				if (edit && items.length == 1 && items[0]?._id) navigation.replace('bookmark/edit', { _id: items[0]._id })
+				else setTimeout(navigation.goBack, 1500)
 				break
 		}
-	}, [status, error, navigation])
+	}, [status, error, navigation, edit, items])
 
 	//cancel
 	useEffect(() => {
@@ -60,6 +63,8 @@ Create.propTypes = {
 			//+any other item params
 		}),
 	).isRequired,
+	//open the edit screen of the one Bookmark saved, instead of closing
+	edit: PropTypes.bool,
 }
 
 function CreateScreen({ route: { params = {} }, ...etc }) {

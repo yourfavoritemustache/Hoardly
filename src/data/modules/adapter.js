@@ -198,21 +198,26 @@ const routes = {
 	},
 
 	// Upload: the file goes to the private bucket under the owner's folder, then becomes a file Bookmark. Raindrop's types
-	// only, up to 50 MB; the bucket refuses the rest too.
+	// only, up to 50 MB; the bucket refuses the rest too. The Android app gives { uri, name, type }: its bytes are read here.
 	'PUT raindrop/file': async ({ rpc, auth, storage }, { file, collectionId }) => {
 		const contentType = fileTypes[file.name.split('.').pop().toLowerCase()]
 		if (!contentType) throw new ApiError({ status: 415, errorMessage: `${file.name}: this file type is not supported` })
-		if (file.size > maxFileSize)
-			throw new ApiError({ status: 413, errorMessage: `${file.name}: files are up to 50 MB` })
+		const tooBig = new ApiError({ status: 413, errorMessage: `${file.name}: files are up to 50 MB` })
+		// Checked before reading too: a big video read whole into memory can crash the app
+		if (file.size > maxFileSize) throw tooBig
+		const body = file.uri ? await (await fetch(file.uri)).arrayBuffer() : file
+		const size = body.byteLength ?? body.size
+		if (size > maxFileSize) throw tooBig
 		const { user } = await check(auth.getUser())
-		const path = `${user.id}/${crypto.randomUUID()}`
-		await check(storage.from('files').upload(path, file, { contentType }))
+		// Not crypto.randomUUID: Android's Hermes has no crypto
+		const path = `${user.id}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+		await check(storage.from('files').upload(path, body, { contentType }))
 		const item = {
 			...toRow({ collectionId }),
 			type: 'file',
 			file_path: path,
 			file_name: file.name,
-			file_size: file.size,
+			file_size: size,
 		}
 		try {
 			const rows = await rpc('save_bookmarks', { items: [item] })

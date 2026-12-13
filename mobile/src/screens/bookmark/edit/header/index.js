@@ -1,7 +1,7 @@
 import t from 't'
 import { useEffect } from 'react'
-import isThisMinute from 'date-fns/isThisMinute'
-import parseISO from 'date-fns/parseISO'
+import { isThisMinute } from 'date-fns/isThisMinute'
+import { parseISO } from 'date-fns/parseISO'
 import Header from 'co/navigation/header'
 import { useTheme } from 'styled-components/native'
 
