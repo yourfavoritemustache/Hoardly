@@ -12,6 +12,7 @@ export default function CollectionCoverItem({ png, onSelect }) {
 	return (
 		<Container>
 			<Press accessibilityLabel={iconOf(png)} onPress={onPress}>
+				{/* The default folder icon keeps its own size */}
 				<CollectionIcon src={png} size={png ? iconHeight : undefined} />
 			</Press>
 		</Container>
