@@ -54,7 +54,7 @@ export default function (state, action) {
 					{
 						title: action.title,
 					},
-					state.groups.length - 1,
+					state.groups.length,
 				),
 			])
 		}
@@ -136,7 +136,7 @@ export default function (state, action) {
 							title: state.defaultGroupTitle,
 							_id: action._id,
 						},
-						state.groups.length - 1,
+						state.groups.length,
 					),
 				])
 

@@ -113,6 +113,17 @@ describe('Collections', () => {
 		expect(await screen.findByText('⭐')).toBeTruthy()
 	})
 
+	it('keeps a new name typed before moving it', async () => {
+		await fireEvent.press(screen.getByLabelText('Edit Ideas'))
+		await fireEvent.changeText(await screen.findByDisplayValue('Ideas'), 'Thoughts')
+		await fireEvent.press(screen.getByText('Path'))
+		await fireEvent.press(await screen.findByText('Drafts'))
+
+		await waitFor(() => expect(collections[2].parent_id).toBe(2))
+		await screen.findByDisplayValue('Thoughts')
+		expect(collections[2].name).toBe('Thoughts')
+	})
+
 	it('moves one into another', async () => {
 		await fireEvent.press(screen.getByLabelText('Edit Ideas'))
 		await fireEvent.press(await screen.findByText('Path'))
@@ -240,6 +251,18 @@ describe('Groups', () => {
 		await fireEvent.press(await screen.findByText('Delete group'))
 
 		await waitFor(() => expect(screen.queryByText('Home')).toBeNull())
+		expect(groupNames()).toEqual([['Work', [1, 3]]])
+	})
+
+	it('deletes an empty one above another, which keeps its name', async () => {
+		// Home first: deleting it hands its id (g1) to Work
+		await drag('g2', 'g1')
+		await waitFor(() => expect(groupNames()[0][0]).toBe('Home'))
+		await fireEvent.press(screen.getByLabelText('More Home'))
+		await fireEvent.press(await screen.findByText('Delete group'))
+
+		await waitFor(() => expect(screen.queryByText('Delete group')).toBeNull())
+		await waitFor(() => expect(screen.getByText('Projects')).toBeTruthy())
 		expect(groupNames()).toEqual([['Work', [1, 3]]])
 	})
 
