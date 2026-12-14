@@ -65,6 +65,51 @@ export const data = {
 	bookmark_filters: { favorites: 0, notag: 0, note: 0, reminder: 0, duplicates: 0, types: [], months: [] },
 }
 
+// A Bookmark as get_bookmark returns it
+export const bookmarkRow = (fields) => ({
+	id: 7,
+	title: 'Example',
+	description: '',
+	url: 'https://example.com/a',
+	domain: 'example.com',
+	cover_url: null,
+	favicon_url: null,
+	images: [],
+	note: '',
+	favorite: false,
+	type: 'link',
+	position: null,
+	created_at: '2026-12-08T10:00:00+00:00',
+	updated_at: '2026-12-08T10:00:00+00:00',
+	collection_id: null,
+	deleted_at: null,
+	remind_at: null,
+	needs_details: false,
+	tags: [],
+	issues: [],
+	...fields,
+})
+
+// Saving records each item in the returned list; the edit screen then reads them back as Bookmark 9.
+// get_bookmark starts as Bookmark 7, bookmarkRow's defaults.
+export function recordSaves() {
+	const saved = []
+	data.save_bookmarks = ({ items }) => {
+		saved.push(...items)
+		data.get_bookmark = items.map((item) =>
+			bookmarkRow({
+				id: 9,
+				title: item.title || item.file_name || 'New page',
+				url: item.url ?? null,
+				file_name: item.file_name,
+			}),
+		)
+		return data.get_bookmark
+	}
+	data.get_bookmark = [bookmarkRow()]
+	return saved
+}
+
 // Files uploaded to Storage: [bucket, path, body, options]
 export const uploads = []
 const storage = {

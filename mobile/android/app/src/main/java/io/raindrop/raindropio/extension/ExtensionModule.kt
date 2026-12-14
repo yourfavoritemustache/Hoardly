@@ -32,51 +32,28 @@ class ExtensionModule(reactContext: ReactApplicationContext) : ReactContextBaseJ
         }
     }
 
+    // The share intent as it came: text, subject and files. modules/extension/drafts.js turns it into Bookmarks.
     @ReactMethod
     fun data(promise: Promise) {
         try {
-            val result = Arguments.createMap()
-            val values = WritableNativeArray()
-            var type = ""
+            val activity = getCurrentActivity() ?: throw Exception("no share activity")
+            val intent = activity.intent
+            val files = WritableNativeArray()
 
-            val activity = getCurrentActivity()
-            val intent = activity?.intent
-            val intentAction = intent?.action
-            val intentType = intent?.type
-
-            if (Intent.ACTION_SEND == intentAction && intentType != null) {
-                if ("text/plain" == intentType || "text/url" == intentType) {
-                    val subject = intent.getStringExtra(Intent.EXTRA_TITLE) ?: intent.getStringExtra(Intent.EXTRA_SUBJECT) ?: ""
-                    val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: ""
-                    values.pushMap(Utils.extractUrl(subject, text))
-                    type = "url"
-
-//                    val extras = intent.extras
-//                    extras?.keySet()?.forEach { key ->
-//                        val value = extras.get(key)
-//                        println("Key: $key Value: $value")
-//                    }
-                } else {
-                    val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-                    if (uri != null) {
-                        values.pushMap(getFileFromUri(uri, activity))
-                        type = "file"
-                    }
-                }
-            } else if (Intent.ACTION_SEND_MULTIPLE == intentAction && intentType != null) {
-                val fileUris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
-                if (fileUris != null) {
-                    fileUris.forEach { uri ->
-                        values.pushMap(getFileFromUri(uri, activity))
-                    }
-                    type = "file"
-                }
+            when (intent?.action) {
+                Intent.ACTION_SEND ->
+                    intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.let { files.pushMap(getFileFromUri(it, activity)) }
+                Intent.ACTION_SEND_MULTIPLE ->
+                    intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)?.forEach { files.pushMap(getFileFromUri(it, activity)) }
             }
 
-            if (type.isEmpty()) throw Exception("couldn't find provider")
-
-            result.putString("type", type)
-            result.putArray("values", values)
+            val result = Arguments.createMap()
+            // SEND_MULTIPLE usually sends the text as a list, one per file
+            val text = intent?.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
+                ?: intent?.getCharSequenceArrayListExtra(Intent.EXTRA_TEXT)?.joinToString("\n")
+            result.putString("text", text ?: "")
+            result.putString("subject", intent?.getStringExtra(Intent.EXTRA_TITLE) ?: intent?.getStringExtra(Intent.EXTRA_SUBJECT) ?: "")
+            result.putArray("files", files)
             promise.resolve(result)
         } catch (e: Exception) {
             promise.reject("error", e)

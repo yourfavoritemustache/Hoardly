@@ -7,7 +7,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { userStatus } from 'data/selectors/user'
 import { refresh } from 'data/actions/user'
 
-import * as Auth from 'screens/auth'
+import { authScreens } from 'screens/auth'
 import * as Space from 'screens/space'
 import * as Browser from 'screens/browser'
 import * as Bookmark from 'screens/bookmark'
@@ -95,11 +95,7 @@ function Routes({ logged }) {
 					/>
 				</Stack.Group>
 			) : (
-				<Stack.Group>
-					<Stack.Screen name='home' component={Auth.Home} options={Auth.Home.options} />
-					<Stack.Screen name='login' component={Auth.Login} options={Auth.Login.options} />
-					<Stack.Screen name='tfa' component={Auth.TFA} options={Auth.TFA.options} />
-				</Stack.Group>
+				<Stack.Group>{authScreens()}</Stack.Group>
 			)}
 		</Stack.Navigator>
 	)

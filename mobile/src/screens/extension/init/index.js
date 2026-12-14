@@ -52,13 +52,15 @@ function ExtensionInit({ navigation }) {
 			return
 		}
 
-		//create or edit
+		//save, then: one file opens its edit sheet, a link already saved opens the existing Bookmark
 		navigation.replace('create', {
 			...data,
 			values: (data.values || []).map((val) => ({
 				...val,
 				collectionId,
 			})),
+			edit: data.type == 'file' && data.values.length == 1,
+			openExisting: data.type == 'url',
 		})
 	}, [data, authorized, collectionId, mobile_add_auto_save, navigation])
 

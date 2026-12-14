@@ -6,49 +6,16 @@ import NavigationContainer from 'co/navigation/container'
 import Stack from 'co/navigation/stack'
 import Create from 'screens/create'
 import { Bootstrap } from '../../../index'
-import { account, data, uploads } from '../../../test/supabase'
+import { account, data, uploads, recordSaves } from '../../../test/supabase'
 import { Add, Edit } from '..'
 
 jest.mock('data/modules/supabase', () => require('../../../test/supabase').client)
-
-const row = (fields) => ({
-	id: 7,
-	title: 'Example',
-	description: '',
-	url: 'https://example.com/a',
-	domain: 'example.com',
-	cover_url: null,
-	favicon_url: null,
-	images: [],
-	note: '',
-	favorite: false,
-	type: 'link',
-	position: null,
-	created_at: '2026-12-08T10:00:00+00:00',
-	updated_at: '2026-12-08T10:00:00+00:00',
-	collection_id: null,
-	deleted_at: null,
-	remind_at: null,
-	needs_details: false,
-	tags: [],
-	issues: [],
-	...fields,
-})
 
 let saved
 beforeEach(() => {
 	account.level = 'aal1'
 	account.factors = []
-	saved = []
-	data.save_bookmarks = ({ items }) => {
-		saved.push(...items)
-		// The edit screen then reads the new Bookmark
-		data.get_bookmark = items.map((item) =>
-			row({ id: 9, title: item.file_name || 'New page', url: item.url ?? null, file_name: item.file_name }),
-		)
-		return data.get_bookmark
-	}
-	data.get_bookmark = [row()]
+	saved = recordSaves()
 	jest.spyOn(Clipboard, 'getString').mockResolvedValue('')
 })
 

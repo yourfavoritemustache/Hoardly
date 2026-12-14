@@ -24,7 +24,7 @@ jest.mock('react-native-config', () => ({}))
 
 // The app's own Kotlin modules
 require('react-native').NativeModules.NativeBridge = { isTablet: false, appVersion: '0.0.0', openFileUrl: jest.fn() }
-require('react-native').NativeModules.ShareViewController = { close: jest.fn(), getData: jest.fn() }
+require('react-native').NativeModules.ShareViewController = { close: jest.fn(), data: jest.fn() }
 
 jest.mock('react-native-localize', () => ({
 	findBestLanguageTag: () => ({ languageTag: 'en', isRTL: false }),

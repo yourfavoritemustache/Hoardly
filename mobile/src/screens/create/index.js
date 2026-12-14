@@ -7,14 +7,18 @@ import t from 't'
 import useSave from './types'
 import Loading from './loading'
 
-function Create({ type, values, transparent, navigation, cancel, edit }) {
+function Create({ type, values, transparent, navigation, cancel, edit, openExisting }) {
 	const [status, items, error] = useSave(type, values)
 
 	//what to do on saved
 	const closing = useRef(false)
+	//a draft that was new or saving is a Bookmark just created, not one already saved
+	const created = useRef(false)
 
 	//react to status change
 	useEffect(() => {
+		if (status == 'new' || status == 'saving') created.current = true
+
 		switch (status) {
 			case 'error':
 			case 'errorSaving':
@@ -25,15 +29,16 @@ function Create({ type, values, transparent, navigation, cancel, edit }) {
 			case 'new':
 			case 'loaded':
 			case 'removed':
-				//with edit, 'new' is only the moment before the draft saves
-				if (closing.current || (edit && status == 'new')) return
+				//with edit or openExisting, 'new' is only the moment before the draft saves
+				if (closing.current || ((edit || openExisting) && status == 'new')) return
 				closing.current = true
 				//one Bookmark, saved or already there: its edit screen
-				if (edit && items.length == 1 && items[0]?._id) navigation.replace('bookmark/edit', { _id: items[0]._id })
+				if ((edit || (openExisting && !created.current)) && items.length == 1 && items[0]?._id)
+					navigation.replace('bookmark/edit', { _id: items[0]._id })
 				else setTimeout(navigation.goBack, 1500)
 				break
 		}
-	}, [status, error, navigation, edit, items])
+	}, [status, error, navigation, edit, openExisting, items])
 
 	//cancel
 	useEffect(() => {
@@ -65,6 +70,8 @@ Create.propTypes = {
 	).isRequired,
 	//open the edit screen of the one Bookmark saved, instead of closing
 	edit: PropTypes.bool,
+	//open the edit screen only when the one Bookmark was already saved; a new one closes after saving
+	openExisting: PropTypes.bool,
 }
 
 function CreateScreen({ route: { params = {} }, ...etc }) {
