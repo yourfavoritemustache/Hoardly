@@ -191,8 +191,10 @@ const routes = {
 	},
 
 	// Import's upload: the files are parsed here, in the browser. duplicates counts links a Bookmark already has.
+	// The Android app gives { uri, name, type }: its text is read here.
 	'PUT import/file': async ({ rpc }, { import: files }) => {
-		const { items, count, links } = parseImport(await Promise.all([].concat(files).map((f) => f.text())))
+		const texts = [].concat(files).map(async (f) => (f.uri ? (await fetch(f.uri)).text() : f.text()))
+		const { items, count, links } = parseImport(await Promise.all(texts))
 		count.duplicates = links.length ? (await rpc('find_urls', { urls: links })).length : 0
 		return { result: true, items, count }
 	},

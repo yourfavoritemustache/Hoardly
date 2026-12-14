@@ -370,6 +370,19 @@ describe('adapter bookmarks', () => {
 		expect(client.calls).toEqual([['find_urls', { urls: ['https://a.test/', 'https://b.test/'] }]])
 	})
 
+	it("reads the Android app's import file from its uri", async () => {
+		const client = fakeClient({ data: [], error: null, status: 200 })
+		const html = '<DL><p><DT><H3>F</H3><DL><p><DT><A HREF="https://a.test/">A</A></DL></DL>'
+		vi.stubGlobal('fetch', async (uri) => (uri == 'content://docs/1' ? new Response(html) : Response.error()))
+		try {
+			const file = { uri: 'content://docs/1', name: 'bookmarks.html', type: 'text/html' }
+			const answer = await adapter(client)('PUT', 'import/file', { import: [file] })
+			expect(answer.count).toEqual({ folders: 1, bookmarks: 1, tags: 0, duplicates: 0 })
+		} finally {
+			vi.unstubAllGlobals()
+		}
+	})
+
 	it('gets one Bookmark, or 404', async () => {
 		const found = fakeRpc({ get_bookmark: [row], find_bookmarks: [7, 9] })
 		expect(await adapter(found)('GET', 'raindrop/7')).toEqual({ result: true, item })
