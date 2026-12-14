@@ -93,6 +93,7 @@ function Routes({ logged }) {
 						component={Settings.ShareExtension}
 						options={Settings.ShareExtension.options}
 					/>
+					<Stack.Screen name='settings/import' component={Settings.Import} options={Settings.Import.options} />
 				</Stack.Group>
 			) : (
 				<Stack.Group>{authScreens()}</Stack.Group>
