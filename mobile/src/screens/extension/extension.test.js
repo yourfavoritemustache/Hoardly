@@ -2,35 +2,11 @@ import { NativeModules } from 'react-native'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { Bootstrap } from '../../index'
 import ExtensionRegistry from '../../extension'
-import { account, data } from '../../test/supabase'
+import { account, data, recordSaves } from '../../test/supabase'
 
 jest.mock('data/modules/supabase', () => require('../../test/supabase').client)
 
 const { ShareViewController } = NativeModules
-
-const row = (fields) => ({
-	id: 7,
-	title: 'Saved before',
-	description: '',
-	url: 'https://example.com/a',
-	domain: 'example.com',
-	cover_url: null,
-	favicon_url: null,
-	images: [],
-	note: '',
-	favorite: false,
-	type: 'link',
-	position: null,
-	created_at: '2026-12-08T10:00:00+00:00',
-	updated_at: '2026-12-08T10:00:00+00:00',
-	collection_id: null,
-	deleted_at: null,
-	remind_at: null,
-	needs_details: false,
-	tags: [],
-	issues: [],
-	...fields,
-})
 
 let saved
 const original = { ...data }
@@ -38,13 +14,7 @@ const fetch = global.fetch
 beforeEach(() => {
 	account.level = 'aal1'
 	account.factors = []
-	saved = []
-	data.save_bookmarks = ({ items }) => {
-		saved.push(...items)
-		data.get_bookmark = items.map((item) => row({ id: 9, title: item.title, url: item.url }))
-		return data.get_bookmark
-	}
-	data.get_bookmark = [row()]
+	saved = recordSaves()
 	// YouTube shares the link inside free text, the video's name as subject
 	ShareViewController.data.mockResolvedValue({
 		text: 'Watch "Cats" on YouTube: https://youtu.be/cats',
@@ -81,7 +51,7 @@ it('opens the existing Bookmark for a link already saved, saving no Duplicate', 
 	data.find_bookmarks = [7]
 	await renderShare()
 
-	expect(await screen.findByDisplayValue('Saved before')).toBeTruthy()
+	expect(await screen.findByDisplayValue('Example')).toBeTruthy()
 	expect(screen.queryByText('Save')).toBeNull()
 	expect(saved).toEqual([])
 })
