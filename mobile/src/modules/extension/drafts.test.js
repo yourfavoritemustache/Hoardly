@@ -14,6 +14,12 @@ it('finds the link inside free text', () => {
 	})
 })
 
+it("keeps a link's own closing bracket, not the sentence's", () => {
+	const link = (text) => toDrafts({ text }).values[0].link
+	expect(link('(see https://en.wikipedia.org/wiki/Foo_(bar))')).toBe('https://en.wikipedia.org/wiki/Foo_(bar)')
+	expect(link('(see https://example.com/a).')).toBe('https://example.com/a')
+})
+
 it('has nothing to save from text without a link', () => {
 	expect(toDrafts({ text: 'just some words, hosts.txt', subject: 'Note' })).toBeNull()
 	expect(toDrafts({})).toBeNull()
@@ -33,11 +39,15 @@ it('keeps each mime type, and names a file the provider left unnamed', () => {
 			files: [
 				{ uri: 'content://docs/report%20q4.pdf', type: 'application/pdf', name: null },
 				{ uri: 'content://media/video/3', type: null, name: 'clip.mp4' },
+				{ uri: 'content://media/external/images/3', type: 'image/jpeg', name: null },
+				{ uri: 'content://docs/4', type: 'application/vnd.ms-excel', name: null },
 			],
 		}).values,
 	).toEqual([
 		{ file: { uri: 'content://docs/report%20q4.pdf', type: 'application/pdf', name: 'report%20q4.pdf' } },
 		{ file: { uri: 'content://media/video/3', type: 'application/octet-stream', name: 'clip.mp4' } },
+		{ file: { uri: 'content://media/external/images/3', type: 'image/jpeg', name: '3.jpeg' } },
+		{ file: { uri: 'content://docs/4', type: 'application/vnd.ms-excel', name: '4' } },
 	])
 })
 

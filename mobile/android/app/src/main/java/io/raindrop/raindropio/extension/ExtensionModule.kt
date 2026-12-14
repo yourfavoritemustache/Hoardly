@@ -48,7 +48,10 @@ class ExtensionModule(reactContext: ReactApplicationContext) : ReactContextBaseJ
             }
 
             val result = Arguments.createMap()
-            result.putString("text", intent?.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() ?: "")
+            // SEND_MULTIPLE usually sends the text as a list, one per file
+            val text = intent?.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
+                ?: intent?.getCharSequenceArrayListExtra(Intent.EXTRA_TEXT)?.joinToString("\n")
+            result.putString("text", text ?: "")
             result.putString("subject", intent?.getStringExtra(Intent.EXTRA_TITLE) ?: intent?.getStringExtra(Intent.EXTRA_SUBJECT) ?: "")
             result.putArray("files", files)
             promise.resolve(result)
