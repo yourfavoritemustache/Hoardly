@@ -1,10 +1,7 @@
 name: android-release
 
 # Run by hand (Actions → android-release → Run workflow); the signed APK is the run's artifact. Setup: docs/android.md
-on:
-  workflow_dispatch:
-  push:
-    branches: [android-release-apk]
+on: workflow_dispatch
 
 jobs:
   apk:
@@ -27,8 +24,8 @@ jobs:
       # versionCode from the run number, so each APK installs over the last
       - name: .env
         env:
-          SUPABASE_URL: https://example.supabase.co
-          SUPABASE_PUBLISHABLE_KEY: sb_publishable_test
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           test -n "$SUPABASE_URL" && test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "::error::Set the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY variables"; exit 1; }
           printf 'APP_VERSION_CODE=%s\nAPP_VERSION=1.0.%s\nSUPABASE_URL=%s\nSUPABASE_PUBLISHABLE_KEY=%s\n' \
@@ -38,18 +35,15 @@ jobs:
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          keytool -genkeypair -storetype PKCS12 -keystore t.ks -alias hoardly -keyalg RSA -keysize 2048 -validity 1 -storepass testpass -keypass testpass -dname CN=t
-          KEYSTORE=$(base64 -w0 t.ks)
           test -n "$KEYSTORE" || { echo "::error::Set the ANDROID_KEYSTORE_BASE64 secret"; exit 1; }
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
       - run: npm ci
       - run: npm run build
         env:
           ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_FILE: ${{ runner.temp }}/release.keystore
-          ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_PASSWORD: testpass
-          ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_ALIAS: hoardly
-          ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_PASSWORD: testpass
-      - run: $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify --print-certs android/app/build/outputs/apk/release/app-release.apk && ls -la android/app/build/outputs/apk/release/
+          ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
           name: hoardly-${{ github.run_number }}
