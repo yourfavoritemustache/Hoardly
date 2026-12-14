@@ -1,5 +1,6 @@
 package io.raindrop.raindropio.extension
 
+import android.content.Intent
 import android.os.Bundle
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -17,6 +18,13 @@ class ExtensionActivity : ReactActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(null) // or super.onCreate(null) with react-native-screens
         overridePendingTransition(0, 0);
+    }
+
+    // singleTask hands a second share to this open sheet: take it and start the sheet over, or it keeps the old one
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        recreate()
     }
 
     override fun finish() {
