@@ -6,7 +6,7 @@
 		"start": "react-native start --client-logs",
 		"local": "react-native run-android",
 		"local:prod": "react-native run-android --mode=release",
-		"build": "cd android && ./gradlew bundleRelease",
+		"build": "cd android && ./gradlew assembleRelease",
 		"clean": "cd android && rm -rf .gradle .idea build app/.cxx app/.gradle app/build app/release app/app.iml local.properties rn3.iml && ./gradlew clean",
 		"lint": "eslint .",
 		"postinstall": "patch-package && sync-dotenv",
