@@ -47,6 +47,7 @@ ios/Podfile.lock
 # Android/IntelliJ
 #
 android/keystores/release.*
+*.jks
 android/app/bin
 android/app/release
 android/java_pid*.hprof

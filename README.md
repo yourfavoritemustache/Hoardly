@@ -27,6 +27,10 @@ Needs Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-devel
 
 Build, load and sign in: `docs/chrome-extension.md`.
 
+### Android app
+
+In `mobile/`, sideloaded rather than on Google Play. Develop, sign, build the release APK (on GitHub Actions or your computer) and install it: `docs/android.md`.
+
 ### Scripts
 
 Make a Personal token in Settings → Integrations, then call any `api` function:
