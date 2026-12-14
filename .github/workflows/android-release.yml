@@ -21,21 +21,25 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      # versionCode from the run number, so each APK installs over the last
       - name: .env
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           test -n "$SUPABASE_URL" && test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "::error::Set the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY variables"; exit 1; }
+          # versionCode from the run number, so each APK installs over the last
           printf 'APP_VERSION_CODE=%s\nAPP_VERSION=1.0.%s\nSUPABASE_URL=%s\nSUPABASE_PUBLISHABLE_KEY=%s\n' \
             "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" "$SUPABASE_URL" "$SUPABASE_PUBLISHABLE_KEY" > .env
       # Without the keystore the build would sign with the runner's throwaway debug key, which can't update an installed app
       - name: Keystore
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          test -n "$KEYSTORE" || { echo "::error::Set the ANDROID_KEYSTORE_BASE64 secret"; exit 1; }
+          test -n "$KEYSTORE" && test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD" \
+            || { echo "::error::Set the ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD secrets"; exit 1; }
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
       - run: npm ci
       - run: npm run build

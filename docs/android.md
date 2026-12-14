@@ -23,7 +23,7 @@ With `keytool` from JDK 17 (Android Studio: `<Android Studio>/jbr/bin/keytool`):
 keytool -genkeypair -v -storetype PKCS12 -keystore hoardly-release.keystore -alias hoardly -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-It asks for a password (use the same one for the key when asked). Keep the file **outside the repo** (e.g. `~/.android/hoardly-release.keystore`) and back it up with its password in your password manager. Never commit it: `*.keystore` and `*.jks` are git-ignored in `mobile/` as a safety net.
+It asks for one password, which is both the keystore's and the key's: use it for both password settings below. Keep the file **outside the repo** (e.g. `~/.android/hoardly-release.keystore`) and back it up with its password in your password manager. Never commit it: `*.keystore` and `*.jks` are git-ignored in `mobile/` as a safety net.
 
 ## 2. Build the APK
 
@@ -58,7 +58,7 @@ npm run build
 
 The APK is `mobile/android/app/build/outputs/apk/release/app-release.apk`.
 
-On Windows the release build fails with ninja's "Filename longer than 260 characters": use GitHub (above) or WSL.
+On Windows the release build fails with ninja's "Filename longer than 260 characters": use GitHub (above) or WSL. (Untested alternative: turn on Windows long paths, `LongPathsEnabled=1`, and install CMake 3.31 or newer from Android Studio's SDK Manager.)
 
 ## 3. Install
 
