@@ -77,11 +77,11 @@ const choose = (text) =>
 
 // export_bookmarks answers its file as text; the share sheet gets it as a base64 data URL
 const exported = []
-const expectShared = (type, text) =>
+const expectShared = (type, base64) =>
 	waitFor(() =>
 		expect(Share.open).toHaveBeenCalledWith(
 			expect.objectContaining({
-				url: `data:${type};base64,${Buffer.from(text).toString('base64')}`,
+				url: `data:${type};base64,${base64}`,
 				filename: 'hoardly',
 				type,
 			}),
@@ -100,7 +100,8 @@ it.each([
 
 	fireEvent.press(screen.getByLabelText('Export'))
 
-	await expectShared(type, 'Café ☕ file')
+	// UTF-8, so the accent and emoji survive
+	await expectShared(type, 'Q2Fmw6kg4piVIGZpbGU=')
 	expect(exported).toEqual([{ selection: { space: '1', search: '' }, format }])
 })
 
@@ -230,7 +231,7 @@ describe('select mode', () => {
 		fireEvent.press(screen.getByText('More'))
 		fireEvent.press(await screen.findByText('Export'))
 
-		await expectShared('text/html', '<DL>')
+		await expectShared('text/html', 'PERMPg==')
 		// The select mode keeps the last one picked first
 		expect(exported).toEqual([{ selection: { ids: [12, 11] }, format: 'html' }])
 	})
