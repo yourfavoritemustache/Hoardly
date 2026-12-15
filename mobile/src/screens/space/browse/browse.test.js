@@ -73,7 +73,7 @@ afterEach(() => {
 const choose = (text) =>
 	jest
 		.spyOn(Alert, 'alert')
-		.mockImplementation((title, message, buttons) => buttons.find((b) => b.text == text).onPress())
+		.mockImplementation((title, message, buttons) => buttons.find((b) => b.text == text).onPress?.())
 
 // export_bookmarks answers its file as text; the share sheet gets it as a base64 data URL
 const exported = []

@@ -29,6 +29,12 @@ function SettingsMenu(props) {
 				<Browser {...props} />
 				<Appearance {...props} />
 				<Language {...props} />
+				<Goto
+					icon='layout-grid'
+					color='asphalt'
+					label={t.s('viewsAndSorts')}
+					onPress={() => props.navigation.navigate('settings/defaults')}
+				/>
 				<ShareExtension {...props} />
 				<Import {...props} />
 				<Goto

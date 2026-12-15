@@ -467,5 +467,11 @@
 	"refreshAllFields": "Refresh all fields",
 	"merge": "Merge",
 	"mergeInto": "Merge into…",
+	"viewsAndSorts": "Views and sorts",
+	"defaultSort": "Default sort",
+	"defaultViewChanged": "Default view changed",
+	"defaultViewDescription": "New collections will now have a {0} view mode.\nDo you want to also apply this change to all existing collections?",
+	"remainUntouched": "Remain untouched",
+	"updateAll": "Update all",
 	"mergeInfo": "Its Bookmarks and nested Collections move there, then it is deleted."
 }

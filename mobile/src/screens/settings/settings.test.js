@@ -8,6 +8,12 @@ jest.mock('data/modules/supabase', () => require('../../test/supabase').client)
 
 const openSettings = async () => fireEvent.press(await screen.findByLabelText('Settings'))
 
+// Picks one of an Alert's buttons by its text
+const choose = (text) =>
+	jest
+		.spyOn(Alert, 'alert')
+		.mockImplementation((title, message, buttons) => buttons.find((b) => b.text == text).onPress?.())
+
 const authCalls = (name) => client.calls.filter(([n]) => n == name).map(([, args]) => args)
 
 beforeEach(async () => {
@@ -186,5 +192,67 @@ describe('Personal tokens', () => {
 		await fireEvent.press(screen.getByLabelText('Delete backup script'))
 		await waitFor(() => expect(revoked).toEqual([1]))
 		await waitFor(() => expect(screen.queryByText('backup script')).toBeNull())
+	})
+})
+
+describe('Views and sorts', () => {
+	const openDefaults = async () => fireEvent.press(await screen.findByText('Views and sorts'))
+	let patches, collectionsPatches
+	beforeEach(() => {
+		patches = []
+		collectionsPatches = []
+		data.update_settings = ({ patch }) => (patches.push(patch), [{ ...original.get_settings[0], ...patch }])
+		data.update_collections = ({ patch }) => (collectionsPatches.push(patch), 2)
+	})
+
+	it("sets the default view, and on Update all, every Collection's", async () => {
+		choose('Update all')
+		await openDefaults()
+		await fireEvent.press(await screen.findByText('Cards'))
+
+		await waitFor(() => expect(patches).toContainEqual({ view: 'grid' }))
+		await waitFor(() => expect(collectionsPatches).toEqual([{ view_settings: { view: 'grid' } }]))
+	})
+
+	it('keeps Collections untouched on Remain untouched', async () => {
+		choose('Remain untouched')
+		await openDefaults()
+		await fireEvent.press(await screen.findByText('Headlines'))
+
+		await waitFor(() => expect(patches).toContainEqual({ view: 'headlines' }))
+		expect(collectionsPatches).toEqual([])
+	})
+
+	it('sets the default sort', async () => {
+		await openDefaults()
+		await fireEvent.press(await screen.findByText('By name (A-Z)'))
+
+		await waitFor(() => expect(patches).toEqual([{ sort: 'name' }]))
+	})
+
+	it('sorts Tags by count, kept on the phone', async () => {
+		const sorts = []
+		data.list_tags = ({ sort }) => (sorts.push(sort), [])
+		await openDefaults()
+		await fireEvent.press(await screen.findByText('By number of bookmarks'))
+		await act(() => new Promise((resolve) => setTimeout(resolve, 500)))
+		await screen.unmount()
+		sorts.length = 0
+
+		await renderApp()
+		await screen.findByText('Projects')
+
+		await waitFor(() => expect(sorts).toContain('count'))
+		expect(sorts).not.toContain('name')
+	})
+
+	it('turns sorting searches by relevance off', async () => {
+		await openDefaults()
+		const toggle = await screen.findByLabelText('Sort by relevance')
+		expect(toggle.props.value).toBe(true)
+
+		await fireEvent(toggle, 'valueChange', false)
+
+		expect(screen.getByLabelText('Sort by relevance').props.value).toBe(false)
 	})
 })
