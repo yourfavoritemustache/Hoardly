@@ -14,6 +14,7 @@ import Appearance from '../appearance/item'
 import Language from '../language/item'
 import ShareExtension from '../share_extension/item'
 import Import from '../import/item'
+import Reminders from '../reminders/item'
 
 function SettingsMenu(props) {
 	// Hoardly's name for the owner is their email
@@ -31,6 +32,14 @@ function SettingsMenu(props) {
 				<ShareExtension {...props} />
 				<Import last {...props} />
 			</Form>
+
+			<FormSection>
+				<SectionText>{t.s('reminders')}</SectionText>
+			</FormSection>
+			<Form>
+				<Reminders last {...props} />
+			</Form>
+			<SectionText>{t.s('reminderEmailsInfo')}</SectionText>
 
 			<FormSection>
 				<SectionText>

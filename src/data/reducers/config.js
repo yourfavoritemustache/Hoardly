@@ -83,6 +83,9 @@ const initialState = Immutable({
 
 	browser_extension_mode: 'clipper',
 
+	// Reminders by email too (settings.reminder_email)
+	reminder_email: true,
+
 	acknowledge: [],
 })
 

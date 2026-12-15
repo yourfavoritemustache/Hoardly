@@ -695,6 +695,17 @@ describe('adapter Groups', () => {
 			['get_settings', undefined],
 		])
 	})
+
+	it('turns Reminder emails off and on', async () => {
+		const client = fakeRpc({ update_settings: ({ patch }) => [{ ...defaultSettings, groups: [], ...patch }] })
+		const call = adapter({ auth, rpc: client.rpc })
+		expect((await call('PUT', 'user', { config: { reminder_email: false } })).user.config.reminder_email).toBe(false)
+		expect((await call('PUT', 'user', { config: { reminder_email: true } })).user.config.reminder_email).toBe(true)
+		expect(client.calls).toEqual([
+			['update_settings', { patch: { reminder_email: false } }],
+			['update_settings', { patch: { reminder_email: true } }],
+		])
+	})
 })
 
 describe('adapter sidebar', () => {

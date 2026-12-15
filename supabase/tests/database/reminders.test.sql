@@ -1,10 +1,11 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(16);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
-	('00000000-0000-0000-0000-00000000000b', 'b@test.local');
+	('00000000-0000-0000-0000-00000000000b', 'b@test.local'),
+	('00000000-0000-0000-0000-00000000000c', 'c@test.local');
 
 set local role authenticated;
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"}';
@@ -19,6 +20,10 @@ select api.delete_bookmarks(jsonb_build_object('ids',
 	(select jsonb_agg(id) from public.bookmarks where title = 'Trashed')));
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000b"}';
 select api.save_bookmarks('[{"url": "https://b.test/1", "title": "Only one", "remind_at": "2020-01-01T00:00:00Z"}]');
+-- c turned Reminder emails off: the phone notifies them
+set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000c"}';
+select api.update_settings('{"reminder_email": false}');
+select api.save_bookmarks('[{"url": "https://c.test/1", "title": "Silent", "remind_at": "2020-01-01T00:00:00Z"}]');
 reset role;
 
 -- The requests to Resend, oldest first, with their JSON body
@@ -46,7 +51,12 @@ select is(
 		from pg_temp.sent(), jsonb_array_elements(body) e),
 	'[{"to": ["a@test.local"], "subject": "2 reminders", "from": "Hoardly <onboarding@resend.dev>"},
 		{"to": ["b@test.local"], "subject": "Hoardly reminder: Only one", "from": "Hoardly <onboarding@resend.dev>"}]',
-	'one email per owner holding all their due Bookmarks'
+	'one email per owner holding all their due Bookmarks, emails on by default'
+);
+select is(
+	(select count(*) from pg_temp.sent(), jsonb_array_elements(body) e where e -> 'to' ? 'c@test.local'),
+	0::bigint,
+	'an owner with Reminder emails off gets none'
 );
 select is(
 	(select body -> 1 ->> 'html' from pg_temp.sent()),
@@ -67,8 +77,13 @@ select is(
 select results_eq(
 	$$select title, remind_at from public.bookmarks order by title$$,
 	$$values ('Future', '2999-01-01T00:00:00Z'::timestamptz), ('Only one', null), ('Second', null),
-		('Tom & <Jerry>', null), ('Trashed', '2020-01-01T00:00:00Z')$$,
-	'sent Reminders are cleared; future ones and those in Trash stay'
+		('Silent', null), ('Tom & <Jerry>', null), ('Trashed', '2020-01-01T00:00:00Z')$$,
+	'due Reminders are cleared, emailed or not; future ones and those in Trash stay'
+);
+select is(
+	(select reminder_email from public.settings where owner_id = '00000000-0000-0000-0000-00000000000c'),
+	false,
+	'turning emails off is kept'
 );
 
 select public.send_reminders();

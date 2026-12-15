@@ -48,6 +48,7 @@ export const data = {
 			theme: null,
 			buttons: [],
 			spaces: {},
+			reminder_email: true,
 			groups: [{ name: 'Work', collapsed: false, position: 0, collections: [1] }],
 		},
 	],

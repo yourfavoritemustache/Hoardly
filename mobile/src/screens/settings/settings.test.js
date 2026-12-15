@@ -1,6 +1,6 @@
 import { Alert } from 'react-native'
 import { pick } from '@react-native-documents/picker'
-import { act, screen, fireEvent } from '@testing-library/react-native'
+import { act, screen, fireEvent, waitFor } from '@testing-library/react-native'
 import { account, data } from '../../test/supabase'
 import { renderApp } from '../../test/render'
 
@@ -32,6 +32,19 @@ it('lists only the entries Hoardly has', async () => {
 
 it('shows the signed-in account', async () => {
 	expect(await screen.findByText('me@test.local')).toBeTruthy()
+})
+
+it('turns Reminder emails off, on by default, saying when only email reaches the owner', async () => {
+	const patches = []
+	data.update_settings = ({ patch }) => (patches.push(patch), [{ ...original.get_settings[0], ...patch }])
+	const toggle = await screen.findByLabelText('Email me Reminders')
+	expect(toggle.props.value).toBe(true)
+	expect(screen.getByText(/only reaches you by email/)).toBeTruthy()
+
+	await fireEvent(toggle, 'valueChange', false)
+
+	await waitFor(() => expect(patches).toEqual([{ reminder_email: false }]))
+	expect(screen.getByLabelText('Email me Reminders').props.value).toBe(false)
 })
 
 it.each([

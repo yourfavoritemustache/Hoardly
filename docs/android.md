@@ -67,3 +67,9 @@ On Windows the release build fails with ninja's "Filename longer than 260 charac
 3. Open Hoardly and sign in with email and password (and the TOTP code, if it's on)
 
 To update, install the new APK the same way: it replaces the app and you stay signed in.
+
+## Reminder notifications
+
+The phone notifies you when a Bookmark's Reminder is due, even with Hoardly closed or offline; tapping the notification opens the Bookmark. Hoardly asks for notifications the first time you set a Reminder. It schedules them itself (no push server) from the Bookmarks it syncs: when it opens or comes back to the screen, after you change a Bookmark, and every 15 minutes or so in the background, when Android lets it. Some phone makers stop background work hard (battery saving); there, a Reminder set on the web or in the extension may only reach the phone once you open Hoardly.
+
+A Reminder set elsewhere that comes due before the phone has synced it reaches you only by email. Settings › Reminders › **Email me Reminders** (also in the web app's settings) turns the emails off; with them off, such a Reminder is silent everywhere.

@@ -1,4 +1,4 @@
-import { Clipboard } from 'react-native'
+import { Alert, Clipboard, NativeModules, PermissionsAndroid } from 'react-native'
 import Share from 'react-native-share'
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
@@ -187,6 +187,85 @@ it('shares the link to another app', async () => {
 			expect.objectContaining({ url: 'https://example.com/a', title: 'Example' }),
 		),
 	)
+})
+
+describe('Reminder notifications', () => {
+	const { Reminders } = NativeModules
+	// The server keeps get_bookmark's row: changed by update_bookmark, Trashed, restored; reminder:true lists it while it
+	// has a Reminder outside Trash
+	const row = () => data.get_bookmark[0]
+	beforeEach(() => {
+		data.update_bookmark = ({ patch }) => (data.get_bookmark = [{ ...row(), ...patch }])
+		data.delete_bookmarks = () => (data.get_bookmark = [{ ...row(), deleted_at: '2026-12-12T00:00:00+00:00' }])
+		data.restore_bookmarks = () => (data.get_bookmark = [{ ...row(), deleted_at: null }])
+		data.list_bookmarks = ({ search }) =>
+			search != 'reminder:true'
+				? original.list_bookmarks
+				: [row()].filter((r) => r.remind_at && !r.deleted_at).map((r) => ({ ...r, count: 1 }))
+		jest.spyOn(PermissionsAndroid, 'request').mockResolvedValue('granted')
+	})
+	afterEach(() => (Reminders.granted = { notifications: true, exactAlarms: true }))
+
+	const pickDecember20 = () =>
+		DateTimePickerAndroid.open.mockImplementation(({ mode, value, onValueChange }) => {
+			const picked = new Date(value)
+			if (mode == 'date') picked.setFullYear(2026, 11, 20)
+			else picked.setHours(9, 30, 0, 0)
+			onValueChange({ type: 'set' }, picked)
+		})
+
+	it('schedules a Reminder set here, asking for notifications', async () => {
+		pickDecember20()
+		await renderEdit()
+
+		await fireEvent.press(await screen.findByText('Reminders'))
+		await screen.unmount()
+
+		await waitFor(() => expect(Reminders.alarms.get(7)).toMatchObject({ title: 'Example' }))
+		expect(new Date(Reminders.alarms.get(7).at).getDate()).toBe(20)
+		expect(PermissionsAndroid.request).toHaveBeenCalledWith('android.permission.POST_NOTIFICATIONS')
+	})
+
+	it.each([
+		['notifications', { notifications: false, exactAlarms: true }],
+		['exactAlarms', { notifications: true, exactAlarms: false }],
+	])('says when %s are off, with a way to the setting', async (setting, granted) => {
+		Reminders.granted = granted
+		const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+		pickDecember20()
+		await renderEdit()
+
+		await fireEvent.press(await screen.findByText('Reminders'))
+
+		await waitFor(() => expect(alert).toHaveBeenCalled())
+		alert.mock.calls[0][2].find((b) => b.text == 'Open settings').onPress()
+		expect(Reminders.openSettings).toHaveBeenCalledWith(setting)
+	})
+
+	it('cancels a cleared Reminder', async () => {
+		row().remind_at = '2026-12-20T09:00:00+00:00'
+		await Reminders.schedule(7, Date.parse('2026-12-20T09:00:00Z'), 'Example', '')
+		await renderEdit()
+
+		await fireEvent.press(await screen.findByLabelText('Clear reminder'))
+		await screen.unmount()
+
+		await waitFor(() => expect(Reminders.alarms.size).toBe(0))
+	})
+
+	it('cancels a Reminder moved to Trash, and schedules it again when restored', async () => {
+		row().remind_at = '2026-12-20T09:00:00+00:00'
+		await Reminders.schedule(7, Date.parse('2026-12-20T09:00:00Z'), 'Example', '')
+		await renderEdit()
+
+		await fireEvent.press(await screen.findByText('Move to Trash'))
+		await waitFor(() => expect(Reminders.alarms.size).toBe(0))
+		await screen.unmount()
+
+		await renderEdit()
+		await fireEvent.press(await screen.findByText('Restore'))
+		await waitFor(() => expect(Reminders.alarms.has(7)).toBe(true))
+	})
 })
 
 it('restores a Bookmark from Trash', async () => {

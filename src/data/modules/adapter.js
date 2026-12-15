@@ -510,6 +510,7 @@ function toSettings(config) {
 	}
 	if ('raindrops_buttons' in config) s.buttons = config.raindrops_buttons
 	if ('theme' in config) s.theme = { day: 'light', night: 'night' }[config.theme]
+	if ('reminder_email' in config) s.reminder_email = Boolean(config.reminder_email)
 	return s
 }
 
@@ -523,6 +524,8 @@ async function userWithSettings(auth, s) {
 			raindrops_sort: appSorts[s.sort],
 			add_default_collection: s.last_collection ? 0 : (s.collection_id ?? -1),
 			raindrops_buttons: s.buttons,
+			// Hoardly's own: false once the Android app notifies of Reminders instead
+			reminder_email: s.reminder_email,
 			// No theme: the app follows the device
 			...(s.theme && { theme: s.theme == 'night' ? 'night' : 'day' }),
 		},

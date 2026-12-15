@@ -14,6 +14,8 @@ import { PersistGate } from 'redux-persist/es/integration/react'
 import { withLocalReducer } from 'data'
 import supabase from 'data/modules/supabase'
 import localReducers from 'local/reducers'
+import reminders from 'modules/reminders/saga'
+import { syncReminders } from 'modules/reminders'
 
 //styles
 import Appearance from 'modules/appearance'
@@ -33,7 +35,7 @@ I18nManager.allowRTL(false)
 const flexOne = { flex: 1 }
 export function Bootstrap(Component) {
 	//init redux
-	const storage = withLocalReducer(localReducers)
+	const storage = withLocalReducer(localReducers, reminders)
 
 	//do not use <StrictMode> here, otherwise whole app re-renders twice O_o
 	return () => (
@@ -59,3 +61,6 @@ export function Bootstrap(Component) {
 AppRegistry.registerComponent('app', () => Bootstrap(require('./app').default))
 
 AppRegistry.registerComponent('extension', () => Bootstrap(require('./extension').default))
+
+//the periodic background sync (reminders/ReminderSyncJob.kt), on the session kept in MMKV
+AppRegistry.registerHeadlessTask('ReminderSync', () => syncReminders)

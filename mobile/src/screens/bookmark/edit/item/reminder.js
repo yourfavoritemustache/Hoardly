@@ -2,12 +2,19 @@ import t from 't'
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 
 import { shortDateTime } from 'modules/format/date'
+import { askToNotify } from 'modules/reminders'
 import Goto from 'co/goto'
 
 export default function BookmarkEditActionReminder({ item: { reminder }, onChange }) {
 	const onSetDate = (date) => onChange({ reminder: { date } })
 
 	const onClear = () => onSetDate(undefined)
+
+	// The alarm itself is scheduled by the sync after the Bookmark is saved (modules/reminders/saga)
+	const onPick = (date) => {
+		onSetDate(date)
+		askToNotify()
+	}
 
 	//Android has no combined datetime dialog: pick date first, then time
 	const onShowPick = () => {
@@ -31,7 +38,7 @@ export default function BookmarkEditActionReminder({ item: { reminder }, onChang
 					mode: 'time',
 					value: withTime,
 					...buttons,
-					onValueChange: (_, time) => onSetDate(time),
+					onValueChange: (_, time) => onPick(time),
 				})
 			},
 		})
