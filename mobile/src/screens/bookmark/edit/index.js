@@ -78,7 +78,7 @@ function EditBookmarkContainer({ route: { params = {} }, ...etc }) {
 			<ScrollForm>
 				<Indicators {...props} />
 				<Item {...props} />
-				<Actions {...props} />
+				<Actions {...props} save={save} />
 				<Date {...props} />
 
 				<New {...props} save={save} />

@@ -6,6 +6,7 @@ import Copy from './copy'
 import Remove from './remove'
 import Select from './select'
 import Share from './share'
+import Refresh from './refresh'
 
 export default function BookmarkEditActions(props) {
 	const { isExtension } = useContext(ThemeContext)
@@ -22,6 +23,7 @@ export default function BookmarkEditActions(props) {
 			)}
 
 			<Copy {...props} />
+			<Refresh {...props} />
 			<Remove {...props} last />
 		</Form>
 	)

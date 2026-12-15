@@ -6,8 +6,21 @@ import { ShortDate, ShortDateTime } from 'modules/format/date'
 import { getTypeIcon } from 'co/filters/item/useItemInfo'
 
 const SpaceItemInfo = ({ item, spaceId, onCollectionPress, viewHide }) => {
-	const { title, note, excerpt, type, tags, domain, broken, duplicate, important, collectionId, created, reminder } =
-		item
+	const {
+		title,
+		note,
+		excerpt,
+		type,
+		tags,
+		domain,
+		broken,
+		duplicate,
+		important,
+		collectionId,
+		created,
+		reminder,
+		issues,
+	} = item
 
 	return (
 		<>
@@ -35,6 +48,14 @@ const SpaceItemInfo = ({ item, spaceId, onCollectionPress, viewHide }) => {
 					<ItemSubinfo numberOfLines={1}>
 						<ShortDateTime date={reminder?.date} />
 					</ItemSubinfo>
+				</View>
+			) : null}
+
+			{/* The web shows the latest Issue log reason on hover; a phone has none */}
+			{issues?.length ? (
+				<View style={styles.footer}>
+					<TypeIcon name='error-warning' color='broken' variant='fill' size={16} />
+					<ItemSubinfo numberOfLines={1}>{issues[0].reason}</ItemSubinfo>
 				</View>
 			) : null}
 

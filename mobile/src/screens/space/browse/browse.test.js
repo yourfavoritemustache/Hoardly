@@ -75,6 +75,17 @@ it('lists the Bookmarks of a Collection, without those in Trash', async () => {
 	expect(screen.queryByText('Old page')).toBeNull()
 })
 
+it('marks a Bookmark with Issue log entries with its latest reason', async () => {
+	bookmarks[0].issues = [
+		{ reason: 'Not found (404)', retry_at: null, created_at: '2026-12-09T10:00:00+00:00' },
+		{ reason: 'Timed out', retry_at: null, created_at: '2026-12-08T10:00:00+00:00' },
+	]
+	fireEvent.press(await screen.findByText('Projects'))
+
+	expect(await screen.findByText('Not found (404)')).toBeTruthy()
+	expect(screen.queryByText('Timed out')).toBeNull()
+})
+
 it('deletes a Bookmark to Trash', async () => {
 	fireEvent.press(await screen.findByText('Projects'))
 	await screen.findByText('First page')

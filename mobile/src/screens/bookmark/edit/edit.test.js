@@ -160,6 +160,43 @@ it('clears a Reminder', async () => {
 	await waitFor(() => expect(patches).toEqual([expect.objectContaining({ remind_at: null })]))
 })
 
+describe('Refresh', () => {
+	const refreshes = []
+	const patches = []
+	beforeEach(() => {
+		refreshes.length = patches.length = 0
+		data.update_bookmark = ({ patch }) => (patches.push(patch), [{ ...data.get_bookmark[0], ...patch }])
+		// Waiting for the page's details until the server has them
+		data.refresh_bookmark = (args) => (refreshes.push(args), [{ ...data.get_bookmark[0], needs_details: true }])
+	})
+
+	it.each([
+		['Refresh image', true],
+		['Refresh all fields', false],
+	])('%s saves first, then asks the server', async (choice, image_only) => {
+		const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+		await renderEdit()
+
+		await fireEvent.changeText(await screen.findByDisplayValue('Example'), 'Renamed')
+		await fireEvent.press(screen.getByText('Refresh'))
+		await alert.mock.calls[0][2].find((b) => b.text == choice).onPress()
+
+		await waitFor(() => expect(refreshes).toEqual([{ id: 7, image_only }]))
+		expect(patches[0]).toMatchObject({ title: 'Renamed' })
+		// Refresh all fields empties what the page fills again
+		if (!image_only) expect(patches[1]).toMatchObject({ title: 'https://example.com/a', description: '' })
+		expect(await screen.findByText('Refreshing…')).toBeTruthy()
+	})
+
+	it('is not offered for an uploaded file', async () => {
+		Object.assign(data.get_bookmark[0], { type: 'file', url: null, file_path: 'u1/a.pdf', file_name: 'a.pdf' })
+		await renderEdit()
+
+		expect(await screen.findByText('Copy link to clipboard')).toBeTruthy()
+		expect(screen.queryByText('Refresh')).toBeNull()
+	})
+})
+
 it('shows the Issue log', async () => {
 	data.get_bookmark[0].issues = [
 		{

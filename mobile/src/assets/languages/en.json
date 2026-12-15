@@ -460,5 +460,9 @@
 	"reminderThisWeekend": "This weekend",
 	"reminderNextWeek": "Next week",
 	"reminderInMonth": "In 1 month",
-	"reminderCustom": "Custom date"
+	"reminderCustom": "Custom date",
+	"refresh": "Refresh",
+	"refreshing": "Refreshing…",
+	"refreshImage": "Refresh image",
+	"refreshAllFields": "Refresh all fields"
 }
