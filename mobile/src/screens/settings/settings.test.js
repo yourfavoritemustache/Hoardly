@@ -1,16 +1,20 @@
-import { Alert } from 'react-native'
+import { Alert, Clipboard, Linking } from 'react-native'
 import { pick } from '@react-native-documents/picker'
 import { act, screen, fireEvent, waitFor } from '@testing-library/react-native'
-import { account, data } from '../../test/supabase'
+import { account, data, client } from '../../test/supabase'
 import { renderApp } from '../../test/render'
 
 jest.mock('data/modules/supabase', () => require('../../test/supabase').client)
 
 const openSettings = async () => fireEvent.press(await screen.findByLabelText('Settings'))
 
+const authCalls = (name) => client.calls.filter(([n]) => n == name).map(([, args]) => args)
+
 beforeEach(async () => {
 	account.level = 'aal1'
 	account.factors = []
+	account.pending = null
+	client.calls.length = 0
 	await renderApp()
 	await openSettings()
 })
@@ -107,4 +111,80 @@ it('imports a bookmarks HTML file, skipping Duplicates', async () => {
 	expect(saved.bookmarks).toMatchObject([
 		{ import_mode: true, items: [{ url: 'https://a.test/', collection_id: 5 }, { url: 'https://b.test/' }] },
 	])
+})
+
+describe('Account', () => {
+	const openAccount = async () => fireEvent.press(await screen.findByText('me@test.local'))
+
+	it('turns two-factor authentication on with the secret, copied or opened in the authenticator app', async () => {
+		jest.spyOn(Linking, 'openURL').mockResolvedValue(true)
+		jest.spyOn(Clipboard, 'setString')
+		await openAccount()
+		expect(await screen.findByText('Off')).toBeTruthy()
+
+		await fireEvent.press(screen.getByText('Turn on'))
+		expect(await screen.findByText('ABCDSECRET')).toBeTruthy()
+		await fireEvent.press(screen.getByText('Copy secret'))
+		expect(Clipboard.setString).toHaveBeenCalledWith('ABCDSECRET')
+		await fireEvent.press(screen.getByText('Open authenticator app'))
+		expect(Linking.openURL).toHaveBeenCalledWith(
+			'otpauth://totp/Hoardly:me%40test.local?secret=ABCDSECRET&issuer=Hoardly',
+		)
+
+		await fireEvent.changeText(screen.getByPlaceholderText('Enter an authenticator app code'), '123456')
+		await fireEvent.press(screen.getByText('Continue'))
+
+		expect(await screen.findByText('On')).toBeTruthy()
+		expect(authCalls('challengeAndVerify')).toEqual([{ factorId: 'f-new', code: '123456' }])
+	})
+
+	it('turns two-factor authentication off with a code', async () => {
+		account.level = 'aal2'
+		account.factors = [{ id: 'f1', factor_type: 'totp', status: 'verified' }]
+		await screen.unmount()
+		await renderApp()
+		await openSettings()
+		await openAccount()
+		expect(await screen.findByText('On')).toBeTruthy()
+
+		await fireEvent.changeText(screen.getByPlaceholderText('Enter an authenticator app code'), '654321')
+		await fireEvent.press(screen.getByText('Disable'))
+
+		expect(await screen.findByText('Off')).toBeTruthy()
+		expect(authCalls('unenroll')).toEqual([{ factorId: 'f1' }])
+	})
+
+	it('logs out of all devices', async () => {
+		await openAccount()
+		await fireEvent.press(await screen.findByText('Log out of all devices'))
+
+		expect(await screen.findByText('Sign in')).toBeTruthy()
+		expect(authCalls('signOut')).toEqual([{ scope: 'global' }])
+	})
+})
+
+describe('Personal tokens', () => {
+	const token = (id, name) => ({ id, name, created_at: '2026-12-01T10:00:00Z', last_used_at: null })
+
+	it('lists, creates (shown once) and revokes Personal tokens', async () => {
+		let tokens = [token(1, 'backup script')]
+		data.list_tokens = () => tokens
+		data.create_token = ({ name }) => ((tokens = [...tokens, token(2, name)]), [{ id: 2, name, token: 'hrd_abc' }])
+		const revoked = []
+		data.revoke_token = ({ id }) => (revoked.push(id), (tokens = tokens.filter((t) => t.id != id)), 1)
+		jest.spyOn(Alert, 'alert').mockImplementation((title, msg, buttons) => buttons.at(-1).onPress())
+
+		await fireEvent.press(await screen.findByText('Personal tokens'))
+		expect(await screen.findByText('backup script')).toBeTruthy()
+
+		await fireEvent.changeText(screen.getByPlaceholderText('Name'), 'phone')
+		await fireEvent.press(screen.getByText('Create'))
+		expect(await screen.findByText('hrd_abc')).toBeTruthy()
+		// In the list and above the new token
+		expect(await screen.findAllByText('phone')).toHaveLength(2)
+
+		await fireEvent.press(screen.getByLabelText('Delete backup script'))
+		await waitFor(() => expect(revoked).toEqual([1]))
+		await waitFor(() => expect(screen.queryByText('backup script')).toBeNull())
+	})
 })

@@ -30,7 +30,14 @@ function SettingsMenu(props) {
 				<Appearance {...props} />
 				<Language {...props} />
 				<ShareExtension {...props} />
-				<Import last {...props} />
+				<Import {...props} />
+				<Goto
+					last
+					icon='key-2'
+					color='asphalt'
+					label={t.s('personalTokens')}
+					onPress={() => props.navigation.navigate('settings/tokens')}
+				/>
 			</Form>
 
 			<FormSection>
@@ -47,7 +54,13 @@ function SettingsMenu(props) {
 				</SectionText>
 			</FormSection>
 			<Form>
-				<Goto icon='user' color='asphalt' label={email} subLabel={t.s('account')} action='' />
+				<Goto
+					icon='user'
+					color='asphalt'
+					label={email}
+					subLabel={t.s('account')}
+					onPress={() => props.navigation.navigate('settings/account')}
+				/>
 				<Logout last {...props} />
 			</Form>
 		</ScrollForm>

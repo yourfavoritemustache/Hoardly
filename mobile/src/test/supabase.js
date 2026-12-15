@@ -3,7 +3,7 @@ import { fakeAuth, fakeRpc } from 'data/modules/fakeSupabase'
 // A fake Hoardly backend for screen tests: the root adapter runs on it as on the real Supabase client.
 // Use in a test file with: jest.mock('data/modules/supabase', () => require('<relative path>/test/supabase').client)
 // Signed out until a test signs in; `account.factors` holds the owner's verified TOTP factors.
-export const account = { level: null, factors: [] }
+export const account = { level: null, factors: [], pending: null }
 export const errors = {}
 
 const owner = {
@@ -26,8 +26,25 @@ const { auth, calls } = fakeAuth(
 			account.level = 'aal1'
 			return user()
 		},
-		challengeAndVerify: () => {
+		challengeAndVerify: ({ factorId }) => {
 			account.level = 'aal2'
+			// Verifying a factor being set up turns TOTP on
+			if (account.pending?.id == factorId) {
+				account.factors = [{ ...account.pending, status: 'verified' }]
+				account.pending = null
+			}
+			return {}
+		},
+		listFactors: () => ({
+			all: [...account.factors, ...(account.pending ? [account.pending] : [])],
+			totp: account.factors,
+		}),
+		enroll: () => {
+			account.pending = { id: 'f-new', factor_type: 'totp', status: 'unverified' }
+			return { totp: { secret: 'ABCDSECRET', qr_code: 'data:image/svg+xml;...' } }
+		},
+		unenroll: ({ factorId }) => {
+			account.factors = account.factors.filter((f) => f.id != factorId)
 			return {}
 		},
 		signOut: () => {
