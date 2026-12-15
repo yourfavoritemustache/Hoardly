@@ -10,6 +10,7 @@ import { ScrollForm, Form, Input } from 'co/form'
 import Icon from 'co/collections/item/icon'
 import Goto from 'co/goto'
 import Remove from './remove'
+import Merge from './merge'
 
 function CollectionForm({
 	_id,
@@ -70,7 +71,8 @@ function CollectionForm({
 			</Form>
 
 			<Form>
-				<Goto last onPress={onMoveTap} icon='menu' label={t.s('path')} subLabel={pathText} />
+				<Goto last={!(_id > 0)} onPress={onMoveTap} icon='menu' label={t.s('path')} subLabel={pathText} />
+				{_id > 0 && <Merge _id={_id} title={title} navigation={navigation} />}
 			</Form>
 
 			{children}

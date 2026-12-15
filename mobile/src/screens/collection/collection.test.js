@@ -1,3 +1,4 @@
+import { Alert } from 'react-native'
 import { fireEvent, screen, waitFor } from '@testing-library/react-native'
 import { account, data } from '../../test/supabase'
 import { renderApp } from '../../test/render'
@@ -62,7 +63,12 @@ beforeEach(async () => {
 afterEach(() => {
 	for (const fn in data) if (!(fn in original)) delete data[fn]
 	Object.assign(data, original)
+	jest.restoreAllMocks()
 })
+
+// Confirms an Alert with its last button
+const confirm = () =>
+	jest.spyOn(Alert, 'alert').mockImplementation((title, message, buttons) => buttons?.at(-1).onPress?.())
 
 const groupNames = () => settings.groups.map((g) => [g.name, g.collections])
 
@@ -165,6 +171,38 @@ describe('Collections', () => {
 				['Home', []],
 			]),
 		)
+	})
+})
+
+describe('Collections: tidy up', () => {
+	it('merges one into another, after confirming', async () => {
+		const merges = []
+		data.merge_collections = ({ ids, to }) => {
+			merges.push([ids, to])
+			collections = collections.filter((c) => !ids.includes(c.id))
+			return ids.length
+		}
+		confirm()
+		await fireEvent.press(screen.getByLabelText('Edit Ideas'))
+		await fireEvent.press(await screen.findByText('Merge into…'))
+		await fireEvent.press(await screen.findByText('Drafts'))
+
+		await waitFor(() => expect(merges).toEqual([[[3], 2]]))
+		await waitFor(() => expect(screen.queryByText('Ideas')).toBeNull())
+		expect(screen.getByText('Projects')).toBeTruthy()
+	})
+
+	it('deletes every empty Collection, after confirming', async () => {
+		data.remove_empty_collections = () => {
+			collections = collections.filter((c) => c.id != 3)
+			return 1
+		}
+		confirm()
+		await fireEvent.press(screen.getByLabelText('More Work'))
+		await fireEvent.press(await screen.findByText('Delete all empty collections'))
+
+		await waitFor(() => expect(screen.queryByText('Ideas')).toBeNull())
+		expect(screen.getByText('Projects')).toBeTruthy()
 	})
 })
 

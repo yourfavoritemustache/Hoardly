@@ -464,5 +464,8 @@
 	"refresh": "Refresh",
 	"refreshing": "Refreshing…",
 	"refreshImage": "Refresh image",
-	"refreshAllFields": "Refresh all fields"
+	"refreshAllFields": "Refresh all fields",
+	"merge": "Merge",
+	"mergeInto": "Merge into…",
+	"mergeInfo": "Its Bookmarks and nested Collections move there, then it is deleted."
 }

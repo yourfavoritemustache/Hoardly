@@ -12,5 +12,5 @@ export default function EditGroupCollapse({ navigation }) {
 		navigation.goBack()
 	}
 
-	return <Goto last icon='node-tree' label={t.s('collapseAllCollections')} onPress={onPress} />
+	return <Goto icon='node-tree' label={t.s('collapseAllCollections')} onPress={onPress} />
 }
