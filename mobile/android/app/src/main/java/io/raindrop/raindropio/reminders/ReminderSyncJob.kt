@@ -19,7 +19,8 @@ import com.facebook.react.jstasks.HeadlessJsTaskEventListener
 // extension are scheduled while Hoardly is closed. Android runs it at most every 15 minutes, online, when it sees fit.
 class ReminderSyncJob : JobService() {
     companion object {
-        private const val JOB_ID = 107
+        // The app's only job: any id unique within it
+        private const val JOB_ID = 1
 
         // Once: Android keeps the job across restarts (setPersisted)
         fun ensureScheduled(context: Context) {

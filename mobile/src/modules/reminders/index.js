@@ -8,7 +8,7 @@ const { Reminders } = NativeModules
 const perPage = 200
 
 // shortcut: a Reminder set on the web or in the extension, due and cleared by the server before the phone next syncs,
-// never notifies here (silent everywhere with emails off); resync over FCM (#107's alternative) if that bites
+// never notifies here (silent everywhere with emails off); resync over an FCM push from the server if that bites
 async function sync() {
 	const bookmarks = []
 	for (let page = 0; ; page++) {

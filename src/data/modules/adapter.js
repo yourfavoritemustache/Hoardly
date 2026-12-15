@@ -524,7 +524,7 @@ async function userWithSettings(auth, s) {
 			raindrops_sort: appSorts[s.sort],
 			add_default_collection: s.last_collection ? 0 : (s.collection_id ?? -1),
 			raindrops_buttons: s.buttons,
-			// Hoardly's own: false once the Android app notifies of Reminders instead
+			// Hoardly's own: off, Reminders reach the owner only as Android notifications
 			reminder_email: s.reminder_email,
 			// No theme: the app follows the device
 			...(s.theme && { theme: s.theme == 'night' ? 'night' : 'day' }),

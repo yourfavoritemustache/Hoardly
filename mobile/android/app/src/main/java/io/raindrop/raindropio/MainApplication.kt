@@ -9,6 +9,7 @@ import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import io.raindrop.raindropio.extension.ExtensionPackage
 import io.raindrop.raindropio.nativebridge.NativeBridgePackage
 import io.raindrop.raindropio.reminders.ReminderSyncJob
+import io.raindrop.raindropio.reminders.Reminders
 import io.raindrop.raindropio.reminders.RemindersPackage
 
 class MainApplication : Application(), ReactApplication {
@@ -32,5 +33,7 @@ class MainApplication : Application(), ReactApplication {
         NetworkGuard.install(this)
         loadReactNative(this)
         ReminderSyncJob.ensureScheduled(this)
+        // Android drops alarms on a force stop too, and the kept copy would still match what the sync wants
+        Reminders.rescheduleAll(this)
     }
 }
