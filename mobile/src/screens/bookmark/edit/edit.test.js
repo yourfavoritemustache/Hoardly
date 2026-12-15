@@ -242,6 +242,20 @@ describe('Reminder notifications', () => {
 		expect(Reminders.openSettings).toHaveBeenCalledWith(setting)
 	})
 
+	it('says so only once, not at every Reminder', async () => {
+		Reminders.granted = { notifications: false, exactAlarms: true }
+		const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+		pickDecember20()
+		await renderEdit()
+
+		await fireEvent.press(await screen.findByText('Reminders'))
+		await waitFor(() => expect(alert).toHaveBeenCalledTimes(1))
+		await fireEvent.press(screen.getByText('Reminders'))
+		await waitFor(() => expect(PermissionsAndroid.request).toHaveBeenCalledTimes(2))
+
+		expect(alert).toHaveBeenCalledTimes(1)
+	})
+
 	it('cancels a cleared Reminder', async () => {
 		row().remind_at = '2026-12-20T09:00:00+00:00'
 		await Reminders.schedule(7, Date.parse('2026-12-20T09:00:00Z'), 'Example', '')

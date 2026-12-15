@@ -59,8 +59,9 @@ begin
 end
 $$;
 
--- As in reminders.sql, but owners with reminder_email off get no email; their due Reminders are cleared all the same.
--- An owner who never opened their settings has none: emails stay on.
+-- As in reminders.sql, but owners with reminder_email off get no email: the phone notifies them. Their due Reminders
+-- are cleared a day late, with or without the API key, so a phone that syncs late still sees them and notifies.
+-- Emailed Reminders still wait for the API key. An owner who never opened their settings has none: emails stay on.
 -- shortcut: Resend takes at most 100 emails per batch; split by owner when there are more than 100 owners
 create or replace function public.send_reminders() returns void
 language plpgsql as $$
@@ -72,14 +73,15 @@ declare
 	);
 	emails jsonb;
 begin
-	if api_key is null then
-		return;
-	end if;
 	with due as (
-		select b.id, b.owner_id, b.title, b.url, b.note, b.remind_at
+		select b.id, b.owner_id, b.title, b.url, b.note, b.remind_at, coalesce(s.reminder_email, true) as email
 		from public.bookmarks b
-		where b.remind_at <= now() and b.deleted_at is null
-		for update
+		left join public.settings s on s.owner_id = b.owner_id
+		where b.deleted_at is null and case
+			when coalesce(s.reminder_email, true) then b.remind_at <= now() and api_key is not null
+			else b.remind_at <= now() - interval '1 day'
+		end
+		for update of b
 	), cleared as (
 		update public.bookmarks b set remind_at = null from due where b.id = due.id
 	), owners as (
@@ -91,8 +93,7 @@ begin
 					|| case when length(due.note) > 200 then '…' else '' end end
 			), '' order by due.remind_at, due.id) as html
 		from due join auth.users u on u.id = due.owner_id
-		left join public.settings s on s.owner_id = due.owner_id
-		where coalesce(s.reminder_email, true)
+		where due.email
 		group by u.email
 	)
 	select jsonb_agg(jsonb_build_object(

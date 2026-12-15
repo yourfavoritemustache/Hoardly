@@ -6,6 +6,8 @@ import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactInstanceEventListener
 import com.facebook.react.bridge.Arguments
@@ -36,8 +38,22 @@ class ReminderSyncJob : JobService() {
         }
     }
 
+    // Main thread only, like every callback here
+    private var finished = false
+    private val timer = Handler(Looper.getMainLooper())
+
+    private fun finish(params: JobParameters) {
+        if (finished) return
+        finished = true
+        timer.removeCallbacksAndMessages(null)
+        jobFinished(params, false)
+    }
+
     override fun onStartJob(params: JobParameters): Boolean {
         val host = (application as ReactApplication).reactHost ?: return false
+        finished = false
+        // If React never starts (or the task never ends), the job still ends; the next period tries again
+        timer.postDelayed({ finish(params) }, 90_000)
         val context = host.currentReactContext
         if (context != null) runTask(context, params)
         else {
@@ -53,6 +69,7 @@ class ReminderSyncJob : JobService() {
     }
 
     private fun runTask(context: ReactContext, params: JobParameters) {
+        if (finished) return
         val tasks = HeadlessJsTaskContext.getInstance(context)
         var taskId = -1
         tasks.addTaskEventListener(object : HeadlessJsTaskEventListener {
@@ -60,12 +77,16 @@ class ReminderSyncJob : JobService() {
             override fun onHeadlessJsTaskFinish(id: Int) {
                 if (id != taskId) return
                 tasks.removeTaskEventListener(this)
-                jobFinished(params, false)
+                finish(params)
             }
         })
         taskId = tasks.startTask(HeadlessJsTaskConfig("ReminderSync", Arguments.createMap(), 60_000, true))
     }
 
-    // The next period tries again
-    override fun onStopJob(params: JobParameters) = false
+    // Android stopped it: the next period tries again
+    override fun onStopJob(params: JobParameters): Boolean {
+        finished = true
+        timer.removeCallbacksAndMessages(null)
+        return false
+    }
 }

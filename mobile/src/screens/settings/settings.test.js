@@ -39,7 +39,7 @@ it('turns Reminder emails off, on by default, saying when only email reaches the
 	data.update_settings = ({ patch }) => (patches.push(patch), [{ ...original.get_settings[0], ...patch }])
 	const toggle = await screen.findByLabelText('Email me Reminders')
 	expect(toggle.props.value).toBe(true)
-	expect(screen.getByText(/only reaches you by email/)).toBeTruthy()
+	expect(screen.getByText(/doesn't sync within a day/)).toBeTruthy()
 
 	await fireEvent(toggle, 'valueChange', false)
 

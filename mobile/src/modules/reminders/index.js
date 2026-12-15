@@ -1,4 +1,5 @@
 import { Alert, NativeModules, PermissionsAndroid } from 'react-native'
+import { createMMKV } from 'react-native-mmkv'
 import t from 't'
 import Api from 'data/modules/api'
 import plan from './plan'
@@ -31,13 +32,19 @@ export const syncReminders = () => enqueue(sync)
 // Signed out: no alarm and no notification is left
 export const cancelReminders = () => enqueue(() => Reminders.cancelAll())
 
+// The settings the owner was already told are off, kept on the phone
+const told = createMMKV({ id: 'reminders' })
+
 // After the owner sets a Reminder: asks for notifications (Android 13+ shows its dialog only until answered), and says
-// so when Hoardly can't notify, or only late, with a way to the system setting
+// so, once, when Hoardly can't notify, or only late, with a way to the system setting. Turned back on, it can say so
+// again the next time it is off.
 export async function askToNotify() {
 	await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS)
 	const { notifications, exactAlarms } = await Reminders.permissions()
-	if (notifications && exactAlarms) return
+	if (notifications && exactAlarms) return told.clearAll()
 	const setting = notifications ? 'exactAlarms' : 'notifications'
+	if (told.getString(setting)) return
+	told.set(setting, 'yes')
 	Alert.alert(t.s('reminders'), t.s(notifications ? 'reminderAlarmsOff' : 'reminderNotificationsOff'), [
 		{ text: t.s('cancel'), style: 'cancel' },
 		{ text: t.s('openSettings'), onPress: () => Reminders.openSettings(setting) },
