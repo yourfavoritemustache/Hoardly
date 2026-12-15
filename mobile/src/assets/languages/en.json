@@ -455,5 +455,10 @@
 	"personalTokenCopy": "Copy token",
 	"personalTokenShownOnce": "Copy it now: it is not shown again.",
 	"personalTokenDates": "Created {0} · Last change {1}",
-	"never": "never"
+	"never": "never",
+	"reminderTomorrow": "Tomorrow",
+	"reminderThisWeekend": "This weekend",
+	"reminderNextWeek": "Next week",
+	"reminderInMonth": "In 1 month",
+	"reminderCustom": "Custom date"
 }

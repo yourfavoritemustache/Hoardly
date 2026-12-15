@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import t from '~t'
-import { reminderPresets, defaultReminder } from './reminder_presets'
+import { reminderPresets, defaultReminder } from '~data/helpers/reminders'
 
 import { DateTime } from '~co/common/form'
 import { More, Menu, MenuItem } from '~co/overlay/popover'

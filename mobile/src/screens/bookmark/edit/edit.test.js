@@ -109,6 +109,7 @@ it('sets a Reminder from the date, then the time, picked', async () => {
 	await renderEdit()
 
 	await fireEvent.press(await screen.findByText('Reminders'))
+	await fireEvent.press(screen.getByText('Custom date'))
 	expect(screen.getByLabelText('Clear reminder')).toBeTruthy()
 	await screen.unmount()
 
@@ -117,6 +118,30 @@ it('sets a Reminder from the date, then the time, picked', async () => {
 	expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes()]).toEqual([
 		2026, 11, 20, 9, 30,
 	])
+})
+
+it('sets a Reminder from a preset, keeping the time of day', async () => {
+	const patches = []
+	data.update_bookmark = ({ patch }) => {
+		patches.push(patch)
+		return [{ ...data.get_bookmark[0], ...patch }]
+	}
+	await renderEdit()
+
+	const before = new Date()
+	await fireEvent.press(await screen.findByText('Reminders'))
+	for (const preset of ['Tomorrow', 'Next week', 'In 1 month', 'Custom date'])
+		expect(screen.getByText(preset)).toBeTruthy()
+	await fireEvent.press(screen.getByText('Tomorrow'))
+	expect(screen.queryByText('Next week')).toBeNull()
+	await screen.unmount()
+
+	await waitFor(() => expect(patches).toHaveLength(1))
+	// A day after the presets showed, give or take the test's own time
+	const tomorrow = new Date(before)
+	tomorrow.setDate(tomorrow.getDate() + 1)
+	expect(Date.parse(patches[0].remind_at) - tomorrow).toBeGreaterThanOrEqual(-1000)
+	expect(Date.parse(patches[0].remind_at) - tomorrow).toBeLessThan(60000)
 })
 
 it('clears a Reminder', async () => {
@@ -219,6 +244,7 @@ describe('Reminder notifications', () => {
 		await renderEdit()
 
 		await fireEvent.press(await screen.findByText('Reminders'))
+		await fireEvent.press(screen.getByText('Custom date'))
 		await screen.unmount()
 
 		await waitFor(() => expect(Reminders.alarms.get(7)).toMatchObject({ title: 'Example' }))
@@ -236,6 +262,7 @@ describe('Reminder notifications', () => {
 		await renderEdit()
 
 		await fireEvent.press(await screen.findByText('Reminders'))
+		await fireEvent.press(screen.getByText('Custom date'))
 
 		await waitFor(() => expect(alert).toHaveBeenCalled())
 		alert.mock.calls[0][2].find((b) => b.text == 'Open settings').onPress()
@@ -249,6 +276,7 @@ describe('Reminder notifications', () => {
 		await renderEdit()
 
 		await fireEvent.press(await screen.findByText('Reminders'))
+		await fireEvent.press(screen.getByText('Custom date'))
 		await waitFor(() => expect(alert).toHaveBeenCalledTimes(1))
 		await fireEvent.press(screen.getByText('Reminders'))
 		await waitFor(() => expect(PermissionsAndroid.request).toHaveBeenCalledTimes(2))
