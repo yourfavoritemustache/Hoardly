@@ -10,6 +10,7 @@ import Goto from 'co/goto'
 export default function BookmarkEditActionReminder({ item: { reminder }, onChange }) {
 	// With no Reminder set, a tap lists the web's presets (computed then, so they keep the time of day)
 	const [presets, setPresets] = useState(null)
+	const date = reminder?.date
 
 	const onSetDate = (date) => onChange({ reminder: { date } })
 
@@ -25,7 +26,7 @@ export default function BookmarkEditActionReminder({ item: { reminder }, onChang
 	//Android has no combined datetime dialog: pick date first, then time
 	const onShowPick = () => {
 		const now = new Date()
-		const current = reminder?.date ? new Date(reminder.date) : now
+		const current = date ? new Date(reminder.date) : now
 		const buttons = {
 			positiveButton: { label: t.s('save') },
 			negativeButton: { label: t.s('cancel') },
@@ -51,7 +52,7 @@ export default function BookmarkEditActionReminder({ item: { reminder }, onChang
 	}
 
 	const onPress = () => {
-		if (reminder?.date) onShowPick()
+		if (date) onShowPick()
 		else setPresets(presets ? null : reminderPresets(new Date()))
 	}
 
@@ -59,17 +60,17 @@ export default function BookmarkEditActionReminder({ item: { reminder }, onChang
 		<>
 			<Goto
 				label={t.s('reminders')}
-				subLabel={reminder?.date ? shortDateTime(reminder.date) : ''}
+				subLabel={date ? shortDateTime(reminder.date) : ''}
 				icon='notification-4'
-				variant={reminder?.date ? 'fill' : undefined}
+				variant={date ? 'fill' : undefined}
 				onPress={onPress}
-				action={reminder?.date ? 'close-circle' : presets ? 'arrow-up-s' : 'arrow-down-s'}
-				actionVariant={reminder?.date ? 'fill' : undefined}
+				action={date ? 'close-circle' : presets ? 'arrow-up-s' : 'arrow-down-s'}
+				actionVariant={date ? 'fill' : undefined}
 				actionLabel={t.s('clearReminder')}
-				onActionPress={reminder?.date ? onClear : undefined}
+				onActionPress={date ? onClear : undefined}
 			/>
 
-			{presets && !reminder?.date ? (
+			{presets && !date ? (
 				<>
 					{presets.map(([key, date]) => (
 						<Goto

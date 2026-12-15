@@ -3,6 +3,7 @@ import { Alert } from 'react-native'
 import { useDispatch, useStore } from 'react-redux'
 import Api from 'data/modules/api'
 import { refresh } from 'data/actions/collections'
+import { refresh as refreshSpace } from 'data/actions/bookmarks'
 
 import Goto from 'co/goto'
 
@@ -17,6 +18,7 @@ export default function CollectionMerge({ _id, title, navigation }) {
 	const merge = (to) =>
 		Api._put('collections/merge', { ids: [_id], to }).then(() => {
 			dispatch(refresh())
+			dispatch(refreshSpace(String(to)))
 			navigation.popToTop()
 		}, showError)
 
