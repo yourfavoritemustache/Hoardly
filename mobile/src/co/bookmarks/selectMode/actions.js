@@ -3,7 +3,7 @@ import t from 't'
 import { Alert } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { makeSelectMode } from 'data/selectors/bookmarks'
-import { importantSelected, removeSelected } from 'data/actions/bookmarks'
+import { removeSelected } from 'data/actions/bookmarks'
 
 import { Wrap } from './actions.style'
 import Action from './action'
@@ -29,22 +29,6 @@ export default function SelectModeActions({ spaceId, navigation }) {
 			},
 		])
 
-	const onMore = () =>
-		Alert.alert(
-			countLabel,
-			null,
-			[
-				{ text: t.s('addToFavorites'), onPress: () => dispatch(importantSelected(spaceId)) },
-				{
-					text: t.s('removeFromFavorites'),
-					style: 'destructive',
-					onPress: () => dispatch(importantSelected(spaceId, false)),
-				},
-				{ text: t.s('cancel'), style: 'cancel' },
-			],
-			{ cancelable: true },
-		)
-
 	const disabled = !all && !count
 
 	return (
@@ -65,7 +49,12 @@ export default function SelectModeActions({ spaceId, navigation }) {
 
 			<Action disabled={disabled} icon='delete-bin' title={t.s('remove')} onPress={onRemove} />
 
-			<Action disabled={disabled} icon='more' title={t.s('more')} onPress={onMore} />
+			<Action
+				disabled={disabled}
+				icon='more'
+				title={t.s('more')}
+				onPress={() => navigation.navigate('bookmarks/more', { spaceId })}
+			/>
 		</Wrap>
 	)
 }

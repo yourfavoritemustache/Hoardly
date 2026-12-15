@@ -1,4 +1,5 @@
 import { Alert } from 'react-native'
+import Share from 'react-native-share'
 import { fireEvent, screen, waitFor } from '@testing-library/react-native'
 import { account, data } from '../../../test/supabase'
 import { renderApp } from '../../../test/render'
@@ -65,6 +66,42 @@ afterEach(() => {
 	for (const fn in data) if (!(fn in original)) delete data[fn]
 	Object.assign(data, original)
 	jest.restoreAllMocks()
+	Share.open.mockClear()
+})
+
+// Picks one of an Alert's buttons by its text
+const choose = (text) =>
+	jest
+		.spyOn(Alert, 'alert')
+		.mockImplementation((title, message, buttons) => buttons.find((b) => b.text == text).onPress())
+
+// export_bookmarks answers its file as text; the share sheet gets it as a base64 data URL
+const exported = []
+const expectShared = (type, text) =>
+	waitFor(() =>
+		expect(Share.open).toHaveBeenCalledWith(
+			expect.objectContaining({
+				url: `data:${type};base64,${Buffer.from(text).toString('base64')}`,
+				filename: 'hoardly',
+				type,
+			}),
+		),
+	)
+
+it.each([
+	['HTML', 'html', 'text/html'],
+	['CSV', 'csv', 'text/csv'],
+])('exports a Collection as %s to the share sheet', async (choice, format, type) => {
+	exported.length = 0
+	data.export_bookmarks = (args) => (exported.push(args), 'Café ☕ file')
+	choose(choice)
+	fireEvent.press(await screen.findByText('Projects'))
+	await screen.findByText('First page')
+
+	fireEvent.press(screen.getByLabelText('Export'))
+
+	await expectShared(type, 'Café ☕ file')
+	expect(exported).toEqual([{ selection: { space: '1', search: '' }, format }])
 })
 
 it('lists the Bookmarks of a Collection, without those in Trash', async () => {
@@ -184,6 +221,37 @@ describe('select mode', () => {
 		fireEvent.press(screen.getByText('Add'))
 
 		await waitFor(() => expect(tagged).toEqual([[[11, 12], ['read']]]))
+	})
+
+	it('exports the selected Bookmarks', async () => {
+		exported.length = 0
+		data.export_bookmarks = (args) => (exported.push(args), '<DL>')
+		choose('HTML')
+		fireEvent.press(screen.getByText('More'))
+		fireEvent.press(await screen.findByText('Export'))
+
+		await expectShared('text/html', '<DL>')
+		// The select mode keeps the last one picked first
+		expect(exported).toEqual([{ selection: { ids: [12, 11] }, format: 'html' }])
+	})
+
+	it('deletes all Tags of the selected Bookmarks, after confirming', async () => {
+		const cleared = []
+		data.clear_tags = ({ selection }) => (cleared.push(selection), 2)
+		choose('Delete all tags')
+		fireEvent.press(screen.getByText('More'))
+		fireEvent.press(await screen.findByText('Delete all tags'))
+
+		await waitFor(() => expect(cleared).toEqual([{ ids: [11, 12] }]))
+	})
+
+	it('adds the selected Bookmarks to Favorites', async () => {
+		const patches = []
+		data.update_bookmarks = ({ selection, patch }) => (patches.push([selection, patch]), 2)
+		fireEvent.press(screen.getByText('More'))
+		fireEvent.press(await screen.findByText('Add to favorites'))
+
+		await waitFor(() => expect(patches).toEqual([[{ ids: [11, 12] }, { favorite: true }]]))
 	})
 
 	it('deletes the selected Bookmarks to Trash', async () => {

@@ -10,6 +10,7 @@ import { getLabel as getSortLabel } from 'screens/collection/sort/options'
 import { getIcon as getViewIcon } from 'screens/collection/view/options'
 import { SectionView, SectionText } from 'co/style/section'
 import Button from 'co/button'
+import { askExport } from '../export'
 import { Loading } from './style'
 
 export default function BookmarksHeader({ spaceId, navigation }) {
@@ -19,7 +20,8 @@ export default function BookmarksHeader({ spaceId, navigation }) {
 	const main = useSelector((state) => status(state, spaceId).main)
 	const searching = useSelector((state) => !getSearchEmpty(state, spaceId))
 	const foundCount = useSelector((state) => getCount(state, spaceId))
-	const sort = useSelector((state) => query(state, spaceId).sort)
+	const spaceQuery = useSelector((state) => query(state, spaceId))
+	const { sort } = spaceQuery
 	const { view, count } = useSelector((state) => getCollection(state, spaceId))
 	const selectMode = useSelector((state) => selectModeEnabled(state, spaceId))
 
@@ -52,6 +54,13 @@ export default function BookmarksHeader({ spaceId, navigation }) {
 						color='text.secondary'
 						accessibilityLabel={t.s('view')}
 						onPress={() => navigation.navigate('collection/view', { _id: spaceId })}
+					/>
+
+					<Button
+						icon='download-2'
+						color='text.secondary'
+						accessibilityLabel={t.s('export')}
+						onPress={() => askExport(spaceId, spaceQuery)}
 					/>
 
 					<Button
