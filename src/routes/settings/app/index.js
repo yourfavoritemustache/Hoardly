@@ -16,6 +16,7 @@ import RaindropsButtons from './raindrops_buttons'
 import RaindropsSearchByScore from './raindrops_search_by_score'
 import TagsSort from './tags_sort'
 import NestedViewLegacy from './nested_view_legacy'
+import ReminderEmail from './reminder_email'
 
 export default () => {
 	return (
@@ -42,6 +43,9 @@ export default () => {
 
 				<TagsSort />
 				<NestedViewLegacy />
+				<Separator />
+
+				<ReminderEmail />
 			</Layout>
 		</>
 	)

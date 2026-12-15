@@ -15,7 +15,8 @@ const composeEnhancers =
 
 //Configure store
 var store, persistor, sagaMiddleware
-const withLocalReducer = (additional) => {
+// localSaga: a target's own saga, run beside the shared ones
+const withLocalReducer = (additional, localSaga) => {
 	sagaMiddleware = createSagaMiddleware()
 
 	store = createStore(
@@ -30,6 +31,7 @@ const withLocalReducer = (additional) => {
 	//Configure middlewares
 	persistor = persistStore(store)
 	sagaMiddleware.run(getRootSaga())
+	if (localSaga) sagaMiddleware.run(localSaga)
 
 	return { store, persistor }
 }

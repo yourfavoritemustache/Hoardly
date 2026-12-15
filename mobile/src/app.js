@@ -24,6 +24,8 @@ const linking = {
 	config: {
 		screens: {
 			settings: 'settings',
+			// A Reminder's notification opens its Bookmark (reminders/Reminders.kt)
+			'bookmark/edit': { path: 'bookmark/:_id', parse: { _id: Number } },
 		},
 	},
 }

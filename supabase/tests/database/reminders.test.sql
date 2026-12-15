@@ -1,10 +1,11 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(18);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
-	('00000000-0000-0000-0000-00000000000b', 'b@test.local');
+	('00000000-0000-0000-0000-00000000000b', 'b@test.local'),
+	('00000000-0000-0000-0000-00000000000c', 'c@test.local');
 
 set local role authenticated;
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"}';
@@ -19,6 +20,13 @@ select api.delete_bookmarks(jsonb_build_object('ids',
 	(select jsonb_agg(id) from public.bookmarks where title = 'Trashed')));
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000b"}';
 select api.save_bookmarks('[{"url": "https://b.test/1", "title": "Only one", "remind_at": "2020-01-01T00:00:00Z"}]');
+-- c turned Reminder emails off: the phone notifies them
+set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000c"}';
+select api.update_settings('{"reminder_email": false}');
+select api.save_bookmarks(jsonb_build_array(
+	jsonb_build_object('url', 'https://c.test/1', 'title', 'Silent', 'remind_at', '2020-01-01T00:00:00Z'),
+	jsonb_build_object('url', 'https://c.test/2', 'title', 'Grace', 'remind_at', now() - interval '1 hour')
+));
 reset role;
 
 -- The requests to Resend, oldest first, with their JSON body
@@ -30,10 +38,11 @@ $$;
 create function pg_temp.remind_at(t text) returns timestamptz
 language sql as $$ select b.remind_at from public.bookmarks b where b.title = t $$;
 
--- Without the API key nothing is sent or cleared
+-- Without the API key nothing is sent, and emailed Reminders wait for it
 select public.send_reminders();
 select is((select count(*) from pg_temp.sent()), 0::bigint, 'without the API key nothing is sent');
-select isnt(pg_temp.remind_at('Second'), null, 'without the API key nothing is cleared');
+select isnt(pg_temp.remind_at('Second'), null, 'without the API key emailed Reminders are not cleared');
+select is(pg_temp.remind_at('Silent'), null, 'with emails off, a Reminder due over a day ago is cleared without the key');
 
 select vault.create_secret('re_test', 'resend_api_key');
 select public.send_reminders();
@@ -46,7 +55,12 @@ select is(
 		from pg_temp.sent(), jsonb_array_elements(body) e),
 	'[{"to": ["a@test.local"], "subject": "2 reminders", "from": "Hoardly <onboarding@resend.dev>"},
 		{"to": ["b@test.local"], "subject": "Hoardly reminder: Only one", "from": "Hoardly <onboarding@resend.dev>"}]',
-	'one email per owner holding all their due Bookmarks'
+	'one email per owner holding all their due Bookmarks, emails on by default'
+);
+select is(
+	(select count(*) from pg_temp.sent(), jsonb_array_elements(body) e where e -> 'to' ? 'c@test.local'),
+	0::bigint,
+	'an owner with Reminder emails off gets none'
 );
 select is(
 	(select body -> 1 ->> 'html' from pg_temp.sent()),
@@ -65,10 +79,19 @@ select is(
 	'items come in Reminder order, escaped, with the first 200 characters of the Note'
 );
 select results_eq(
-	$$select title, remind_at from public.bookmarks order by title$$,
+	$$select title, remind_at from public.bookmarks where title <> 'Grace' order by title$$,
 	$$values ('Future', '2999-01-01T00:00:00Z'::timestamptz), ('Only one', null), ('Second', null),
-		('Tom & <Jerry>', null), ('Trashed', '2020-01-01T00:00:00Z')$$,
-	'sent Reminders are cleared; future ones and those in Trash stay'
+		('Silent', null), ('Tom & <Jerry>', null), ('Trashed', '2020-01-01T00:00:00Z')$$,
+	'due Reminders are cleared, emailed or not; future ones and those in Trash stay'
+);
+select isnt(
+	pg_temp.remind_at('Grace'), null,
+	'with emails off, a Reminder due under a day ago waits, so a phone that syncs late still notifies'
+);
+select is(
+	(select reminder_email from public.settings where owner_id = '00000000-0000-0000-0000-00000000000c'),
+	false,
+	'turning emails off is kept'
 );
 
 select public.send_reminders();

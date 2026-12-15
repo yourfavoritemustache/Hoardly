@@ -11,8 +11,8 @@ set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"
 
 -- Settings
 select results_eq(
-	$$select view, sort, last_collection, collection_id, theme, buttons, spaces from api.get_settings()$$,
-	$$values ('list', 'newest', true, null::bigint, null::text, '{preview,edit,remove}'::text[], '{}'::jsonb)$$,
+	$$select view, sort, last_collection, collection_id, theme, buttons, spaces, reminder_email from api.get_settings()$$,
+	$$values ('list', 'newest', true, null::bigint, null::text, '{preview,edit,remove}'::text[], '{}'::jsonb, true)$$,
 	'get_settings makes the settings with their defaults'
 );
 select is((select count(*) from public.settings), 1::bigint, 'once');
@@ -20,18 +20,18 @@ select is((select count(*) from public.settings), 1::bigint, 'once');
 create temp table c as select id from api.save_collection('{"name": "Work"}');
 select results_eq(
 	format(
-		'select view, sort, last_collection, collection_id, theme, buttons from api.update_settings(%L)',
+		'select view, sort, last_collection, collection_id, theme, buttons, reminder_email from api.update_settings(%L)',
 		jsonb_build_object(
 			'view', 'grid', 'sort', 'manual', 'last_collection', false, 'collection_id', (select id from c),
-			'theme', 'night', 'buttons', '{edit,important}'::text[]
+			'theme', 'night', 'buttons', '{edit,important}'::text[], 'reminder_email', false
 		)
 	),
-	$$select 'grid', 'manual', false, id, 'night', '{edit,important}'::text[] from c$$,
-	'update_settings changes view, sort, default Collection, theme and buttons'
+	$$select 'grid', 'manual', false, id, 'night', '{edit,important}'::text[], false from c$$,
+	'update_settings changes view, sort, default Collection, theme, buttons and Reminder emails'
 );
 select results_eq(
-	$$select view, theme from api.update_settings('{"sort": "name"}')$$,
-	$$values ('grid', 'night')$$,
+	$$select view, theme, reminder_email from api.update_settings('{"sort": "name"}')$$,
+	$$values ('grid', 'night', false)$$,
 	'and keeps the settings it is not given'
 );
 select is(

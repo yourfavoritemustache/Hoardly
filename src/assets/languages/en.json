@@ -449,5 +449,7 @@
 	"selected": "Selected",
 	"automatically": "Automatically",
 	"shareExtension": "Share extension",
-	"changeLaterInSettings": "You can change these options later in settings"
+	"changeLaterInSettings": "You can change these options later in settings",
+	"reminderEmails": "Email me Reminders",
+	"reminderEmailsInfo": "The Android app notifies you of every Reminder it has synced, late if it syncs after the Reminder's time. With emails off, a Reminder the phone doesn't sync within a day of its time (Hoardly not opened, phone off or asleep) reaches you nowhere."
 }

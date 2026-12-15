@@ -25,6 +25,21 @@ jest.mock('react-native-config', () => ({}))
 // The app's own Kotlin modules
 require('react-native').NativeModules.NativeBridge = { isTablet: false, appVersion: '0.0.0', openFileUrl: jest.fn() }
 require('react-native').NativeModules.ShareViewController = { close: jest.fn(), data: jest.fn() }
+// The phone's Reminder alarms, by Bookmark id; `granted` is what Android reports
+const alarms = new Map()
+require('react-native').NativeModules.Reminders = {
+	alarms,
+	granted: { notifications: true, exactAlarms: true },
+	schedule: async (id, at, title, text) => void alarms.set(id, { id, at, title, text }),
+	cancel: async (id) => void alarms.delete(id),
+	cancelAll: async () => alarms.clear(),
+	list: async () => [...alarms.values()],
+	async permissions() {
+		return this.granted
+	},
+	openSettings: jest.fn(),
+}
+beforeEach(() => alarms.clear())
 
 jest.mock('react-native-localize', () => ({
 	findBestLanguageTag: () => ({ languageTag: 'en', isRTL: false }),

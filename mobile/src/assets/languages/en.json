@@ -438,5 +438,10 @@
 	"clearReminder": "Clear reminder",
 	"duplicateBookmark": "This bookmark is a Duplicate",
 	"openOriginal": "Open original",
-	"reader": "Reader view"
+	"reader": "Reader view",
+	"openSettings": "Open settings",
+	"reminderNotificationsOff": "Notifications are off for Hoardly, so it can't tell you when a Reminder is due.",
+	"reminderAlarmsOff": "Alarms are off for Hoardly, so Reminders may notify a few minutes late.",
+	"reminderEmails": "Email me Reminders",
+	"reminderEmailsInfo": "This phone notifies you of every Reminder it has synced, late if it syncs after the Reminder's time. With emails off, a Reminder the phone doesn't sync within a day of its time (Hoardly not opened, phone off or asleep) reaches you nowhere."
 }

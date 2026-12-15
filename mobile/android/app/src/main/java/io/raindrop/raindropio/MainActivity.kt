@@ -5,6 +5,7 @@ import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 
+import android.content.Intent
 import android.os.Bundle
 
 class MainActivity : ReactActivity() {
@@ -17,6 +18,13 @@ class MainActivity : ReactActivity() {
     // react-native-screens
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(null) // or super.onCreate(null) with react-native-screens
+    }
+
+    // A link (a Reminder's notification) reaching a task whose process was killed comes here before React is ready,
+    // so React never sees it: kept as the intent, Linking.getInitialURL returns it once the app starts
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
     }
 
     /**

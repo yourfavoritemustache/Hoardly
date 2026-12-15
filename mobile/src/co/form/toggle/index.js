@@ -22,7 +22,7 @@ export default ({ value, onChange, last, icon, color, variant, label, subLabel, 
 
 			{children}
 
-			<Switch value={value} disabled={disabled} onValueChange={onChange} />
+			<Switch value={value} disabled={disabled} onValueChange={onChange} accessibilityLabel={label} />
 		</GotoView>
 	)
 }
