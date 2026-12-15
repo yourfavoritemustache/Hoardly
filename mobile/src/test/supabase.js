@@ -128,12 +128,17 @@ export function recordSaves() {
 	return saved
 }
 
-// Files uploaded to Storage: [bucket, path, body, options]
+// Files uploaded to Storage: [bucket, path, body, options]; links made to a file: [path, options]
 export const uploads = []
+export const signed = []
 const storage = {
 	from: (bucket) => ({
 		upload: async (...args) => (uploads.push([bucket, ...args]), { data: {}, error: null }),
 		createSignedUrls: async () => ({ data: [], error: null }),
+		createSignedUrl: async (path, expires, options) => (
+			signed.push([path, options]),
+			{ data: { signedUrl: 'https://files.test/signed' }, error: null }
+		),
 		remove: async () => ({ data: [], error: null }),
 	}),
 }

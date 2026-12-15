@@ -1,11 +1,11 @@
-import { Alert, Clipboard, NativeModules, PermissionsAndroid } from 'react-native'
+import { Alert, Clipboard, Linking, NativeModules, PermissionsAndroid } from 'react-native'
 import Share from 'react-native-share'
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import NavigationContainer from 'co/navigation/container'
 import Stack from 'co/navigation/stack'
 import { Bootstrap } from '../../../index'
-import { account, data } from '../../../test/supabase'
+import { account, data, signed } from '../../../test/supabase'
 import { Edit, Tags } from '..'
 
 jest.mock('data/modules/supabase', () => require('../../../test/supabase').client)
@@ -186,6 +186,19 @@ describe('Refresh', () => {
 		// Refresh all fields empties what the page fills again
 		if (!image_only) expect(patches[1]).toMatchObject({ title: 'https://example.com/a', description: '' })
 		expect(await screen.findByText('Refreshing…')).toBeTruthy()
+	})
+
+	it('downloads an uploaded file instead', async () => {
+		jest.spyOn(Linking, 'openURL').mockResolvedValue(true)
+		signed.length = 0
+		Object.assign(data.get_bookmark[0], { type: 'file', url: null, file_path: 'u1/a.pdf', file_name: 'a.pdf' })
+		await renderEdit()
+
+		await fireEvent.press(await screen.findByText('Download'))
+
+		// A link named after the file, so the browser saves it
+		await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('https://files.test/signed'))
+		expect(signed).toEqual([['u1/a.pdf', { download: 'a.pdf' }]])
 	})
 
 	it('is not offered for an uploaded file', async () => {
