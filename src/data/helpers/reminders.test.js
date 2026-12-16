@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { reminderPresets, defaultReminder } from './reminder_presets'
+import { reminderPresets, defaultReminder } from './reminders'
 
 const at = (now) => Object.fromEntries(reminderPresets(now))
 

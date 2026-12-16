@@ -61,6 +61,7 @@ function Routes({ logged }) {
 					{/* Bookmarks */}
 					<Stack.Screen name='bookmarks/move' component={Bookmarks.Move} options={Bookmarks.Move.options} />
 					<Stack.Screen name='bookmarks/tag' component={Bookmarks.Tag} options={Bookmarks.Tag.options} />
+					<Stack.Screen name='bookmarks/more' component={Bookmarks.More} options={Bookmarks.More.options} />
 
 					{/* Collection */}
 					<Stack.Screen name='collection/edit' component={Collection.Edit} options={Collection.Edit.options} />
@@ -96,6 +97,9 @@ function Routes({ logged }) {
 						options={Settings.ShareExtension.options}
 					/>
 					<Stack.Screen name='settings/import' component={Settings.Import} options={Settings.Import.options} />
+					<Stack.Screen name='settings/account' component={Settings.Account} options={Settings.Account.options} />
+					<Stack.Screen name='settings/tokens' component={Settings.Tokens} options={Settings.Tokens.options} />
+					<Stack.Screen name='settings/defaults' component={Settings.Defaults} options={Settings.Defaults.options} />
 				</Stack.Group>
 			) : (
 				<Stack.Group>{authScreens()}</Stack.Group>

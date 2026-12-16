@@ -1,16 +1,26 @@
-import { Alert } from 'react-native'
+import { Alert, Clipboard, Linking } from 'react-native'
 import { pick } from '@react-native-documents/picker'
 import { act, screen, fireEvent, waitFor } from '@testing-library/react-native'
-import { account, data } from '../../test/supabase'
+import { account, data, client } from '../../test/supabase'
 import { renderApp } from '../../test/render'
 
 jest.mock('data/modules/supabase', () => require('../../test/supabase').client)
 
 const openSettings = async () => fireEvent.press(await screen.findByLabelText('Settings'))
 
+// Picks one of an Alert's buttons by its text
+const choose = (text) =>
+	jest
+		.spyOn(Alert, 'alert')
+		.mockImplementation((title, message, buttons) => buttons.find((b) => b.text == text).onPress?.())
+
+const authCalls = (name) => client.calls.filter(([n]) => n == name).map(([, args]) => args)
+
 beforeEach(async () => {
 	account.level = 'aal1'
 	account.factors = []
+	account.pending = null
+	client.calls.length = 0
 	await renderApp()
 	await openSettings()
 })
@@ -107,4 +117,142 @@ it('imports a bookmarks HTML file, skipping Duplicates', async () => {
 	expect(saved.bookmarks).toMatchObject([
 		{ import_mode: true, items: [{ url: 'https://a.test/', collection_id: 5 }, { url: 'https://b.test/' }] },
 	])
+})
+
+describe('Account', () => {
+	const openAccount = async () => fireEvent.press(await screen.findByText('me@test.local'))
+
+	it('turns two-factor authentication on with the secret, copied or opened in the authenticator app', async () => {
+		jest.spyOn(Linking, 'openURL').mockResolvedValue(true)
+		jest.spyOn(Clipboard, 'setString')
+		await openAccount()
+		expect(await screen.findByText('Off')).toBeTruthy()
+
+		await fireEvent.press(screen.getByText('Turn on'))
+		expect(await screen.findByText('ABCDSECRET')).toBeTruthy()
+		await fireEvent.press(screen.getByText('Copy secret'))
+		expect(Clipboard.setString).toHaveBeenCalledWith('ABCDSECRET')
+		await fireEvent.press(screen.getByText('Open authenticator app'))
+		expect(Linking.openURL).toHaveBeenCalledWith(
+			'otpauth://totp/Hoardly:me%40test.local?secret=ABCDSECRET&issuer=Hoardly',
+		)
+
+		await fireEvent.changeText(screen.getByPlaceholderText('Enter an authenticator app code'), '123456')
+		await fireEvent.press(screen.getByText('Continue'))
+
+		expect(await screen.findByText('On')).toBeTruthy()
+		expect(authCalls('challengeAndVerify')).toEqual([{ factorId: 'f-new', code: '123456' }])
+	})
+
+	it('turns two-factor authentication off with a code', async () => {
+		account.level = 'aal2'
+		account.factors = [{ id: 'f1', factor_type: 'totp', status: 'verified' }]
+		await screen.unmount()
+		await renderApp()
+		await openSettings()
+		await openAccount()
+		expect(await screen.findByText('On')).toBeTruthy()
+
+		await fireEvent.changeText(screen.getByPlaceholderText('Enter an authenticator app code'), '654321')
+		await fireEvent.press(screen.getByText('Disable'))
+
+		expect(await screen.findByText('Off')).toBeTruthy()
+		expect(authCalls('unenroll')).toEqual([{ factorId: 'f1' }])
+	})
+
+	it('logs out of all devices', async () => {
+		await openAccount()
+		await fireEvent.press(await screen.findByText('Log out of all devices'))
+
+		expect(await screen.findByText('Sign in')).toBeTruthy()
+		expect(authCalls('signOut')).toEqual([{ scope: 'global' }])
+	})
+})
+
+describe('Personal tokens', () => {
+	const token = (id, name) => ({ id, name, created_at: '2026-12-01T10:00:00Z', last_used_at: null })
+
+	it('lists, creates (shown once) and revokes Personal tokens', async () => {
+		let tokens = [token(1, 'backup script')]
+		data.list_tokens = () => tokens
+		data.create_token = ({ name }) => ((tokens = [...tokens, token(2, name)]), [{ id: 2, name, token: 'hrd_abc' }])
+		const revoked = []
+		data.revoke_token = ({ id }) => (revoked.push(id), (tokens = tokens.filter((t) => t.id != id)), 1)
+		jest.spyOn(Alert, 'alert').mockImplementation((title, msg, buttons) => buttons.at(-1).onPress())
+
+		await fireEvent.press(await screen.findByText('Personal tokens'))
+		expect(await screen.findByText('backup script')).toBeTruthy()
+
+		await fireEvent.changeText(screen.getByPlaceholderText('Name'), 'phone')
+		await fireEvent.press(screen.getByText('Create'))
+		expect(await screen.findByText('hrd_abc')).toBeTruthy()
+		// In the list and above the new token
+		expect(await screen.findAllByText('phone')).toHaveLength(2)
+
+		await fireEvent.press(screen.getByLabelText('Delete backup script'))
+		await waitFor(() => expect(revoked).toEqual([1]))
+		await waitFor(() => expect(screen.queryByText('backup script')).toBeNull())
+	})
+})
+
+describe('Views and sorts', () => {
+	const openDefaults = async () => fireEvent.press(await screen.findByText('Views and sorts'))
+	let patches, collectionsPatches
+	beforeEach(() => {
+		patches = []
+		collectionsPatches = []
+		data.update_settings = ({ patch }) => (patches.push(patch), [{ ...original.get_settings[0], ...patch }])
+		data.update_collections = ({ patch }) => (collectionsPatches.push(patch), 2)
+	})
+
+	it("sets the default view, and on Update all, every Collection's", async () => {
+		choose('Update all')
+		await openDefaults()
+		await fireEvent.press(await screen.findByText('Cards'))
+
+		await waitFor(() => expect(patches).toContainEqual({ view: 'grid' }))
+		await waitFor(() => expect(collectionsPatches).toEqual([{ view_settings: { view: 'grid' } }]))
+	})
+
+	it('keeps Collections untouched on Remain untouched', async () => {
+		choose('Remain untouched')
+		await openDefaults()
+		await fireEvent.press(await screen.findByText('Headlines'))
+
+		await waitFor(() => expect(patches).toContainEqual({ view: 'headlines' }))
+		expect(collectionsPatches).toEqual([])
+	})
+
+	it('sets the default sort', async () => {
+		await openDefaults()
+		await fireEvent.press(await screen.findByText('By name (A-Z)'))
+
+		await waitFor(() => expect(patches).toEqual([{ sort: 'name' }]))
+	})
+
+	it('sorts Tags by count, kept on the phone', async () => {
+		const sorts = []
+		data.list_tags = ({ sort }) => (sorts.push(sort), [])
+		await openDefaults()
+		await fireEvent.press(await screen.findByText('By number of bookmarks'))
+		await act(() => new Promise((resolve) => setTimeout(resolve, 500)))
+		await screen.unmount()
+		sorts.length = 0
+
+		await renderApp()
+		await screen.findByText('Projects')
+
+		await waitFor(() => expect(sorts).toContain('count'))
+		expect(sorts).not.toContain('name')
+	})
+
+	it('turns sorting searches by relevance off', async () => {
+		await openDefaults()
+		const toggle = await screen.findByLabelText('Sort by relevance')
+		expect(toggle.props.value).toBe(true)
+
+		await fireEvent(toggle, 'valueChange', false)
+
+		expect(screen.getByLabelText('Sort by relevance').props.value).toBe(false)
+	})
 })

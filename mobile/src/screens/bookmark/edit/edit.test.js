@@ -1,11 +1,11 @@
-import { Alert, Clipboard, NativeModules, PermissionsAndroid } from 'react-native'
+import { Alert, Clipboard, Linking, NativeModules, PermissionsAndroid } from 'react-native'
 import Share from 'react-native-share'
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import NavigationContainer from 'co/navigation/container'
 import Stack from 'co/navigation/stack'
 import { Bootstrap } from '../../../index'
-import { account, data } from '../../../test/supabase'
+import { account, data, signed } from '../../../test/supabase'
 import { Edit, Tags } from '..'
 
 jest.mock('data/modules/supabase', () => require('../../../test/supabase').client)
@@ -109,6 +109,7 @@ it('sets a Reminder from the date, then the time, picked', async () => {
 	await renderEdit()
 
 	await fireEvent.press(await screen.findByText('Reminders'))
+	await fireEvent.press(screen.getByText('Custom date'))
 	expect(screen.getByLabelText('Clear reminder')).toBeTruthy()
 	await screen.unmount()
 
@@ -117,6 +118,30 @@ it('sets a Reminder from the date, then the time, picked', async () => {
 	expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes()]).toEqual([
 		2026, 11, 20, 9, 30,
 	])
+})
+
+it('sets a Reminder from a preset, keeping the time of day', async () => {
+	const patches = []
+	data.update_bookmark = ({ patch }) => {
+		patches.push(patch)
+		return [{ ...data.get_bookmark[0], ...patch }]
+	}
+	await renderEdit()
+
+	const before = new Date()
+	await fireEvent.press(await screen.findByText('Reminders'))
+	for (const preset of ['Tomorrow', 'Next week', 'In 1 month', 'Custom date'])
+		expect(screen.getByText(preset)).toBeTruthy()
+	await fireEvent.press(screen.getByText('Tomorrow'))
+	expect(screen.queryByText('Next week')).toBeNull()
+	await screen.unmount()
+
+	await waitFor(() => expect(patches).toHaveLength(1))
+	// A day after the presets showed, give or take the test's own time
+	const tomorrow = new Date(before)
+	tomorrow.setDate(tomorrow.getDate() + 1)
+	expect(Date.parse(patches[0].remind_at) - tomorrow).toBeGreaterThanOrEqual(-1000)
+	expect(Date.parse(patches[0].remind_at) - tomorrow).toBeLessThan(60000)
 })
 
 it('clears a Reminder', async () => {
@@ -133,6 +158,56 @@ it('clears a Reminder', async () => {
 	await screen.unmount()
 
 	await waitFor(() => expect(patches).toEqual([expect.objectContaining({ remind_at: null })]))
+})
+
+describe('Refresh', () => {
+	const refreshes = []
+	const patches = []
+	beforeEach(() => {
+		refreshes.length = patches.length = 0
+		data.update_bookmark = ({ patch }) => (patches.push(patch), [{ ...data.get_bookmark[0], ...patch }])
+		// Waiting for the page's details until the server has them
+		data.refresh_bookmark = (args) => (refreshes.push(args), [{ ...data.get_bookmark[0], needs_details: true }])
+	})
+
+	it.each([
+		['Refresh image', true],
+		['Refresh all fields', false],
+	])('%s saves first, then asks the server', async (choice, image_only) => {
+		const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+		await renderEdit()
+
+		await fireEvent.changeText(await screen.findByDisplayValue('Example'), 'Renamed')
+		await fireEvent.press(screen.getByText('Refresh'))
+		await alert.mock.calls[0][2].find((b) => b.text == choice).onPress()
+
+		await waitFor(() => expect(refreshes).toEqual([{ id: 7, image_only }]))
+		expect(patches[0]).toMatchObject({ title: 'Renamed' })
+		// Refresh all fields empties what the page fills again
+		if (!image_only) expect(patches[1]).toMatchObject({ title: 'https://example.com/a', description: '' })
+		expect(await screen.findByText('Refreshing…')).toBeTruthy()
+	})
+
+	it('downloads an uploaded file instead', async () => {
+		jest.spyOn(Linking, 'openURL').mockResolvedValue(true)
+		signed.length = 0
+		Object.assign(data.get_bookmark[0], { type: 'file', url: null, file_path: 'u1/a.pdf', file_name: 'a.pdf' })
+		await renderEdit()
+
+		await fireEvent.press(await screen.findByText('Download'))
+
+		// A link named after the file, so the browser saves it
+		await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('https://files.test/signed'))
+		expect(signed).toEqual([['u1/a.pdf', { download: 'a.pdf' }]])
+	})
+
+	it('is not offered for an uploaded file', async () => {
+		Object.assign(data.get_bookmark[0], { type: 'file', url: null, file_path: 'u1/a.pdf', file_name: 'a.pdf' })
+		await renderEdit()
+
+		expect(await screen.findByText('Copy link to clipboard')).toBeTruthy()
+		expect(screen.queryByText('Refresh')).toBeNull()
+	})
 })
 
 it('shows the Issue log', async () => {
@@ -219,6 +294,7 @@ describe('Reminder notifications', () => {
 		await renderEdit()
 
 		await fireEvent.press(await screen.findByText('Reminders'))
+		await fireEvent.press(screen.getByText('Custom date'))
 		await screen.unmount()
 
 		await waitFor(() => expect(Reminders.alarms.get(7)).toMatchObject({ title: 'Example' }))
@@ -236,6 +312,7 @@ describe('Reminder notifications', () => {
 		await renderEdit()
 
 		await fireEvent.press(await screen.findByText('Reminders'))
+		await fireEvent.press(screen.getByText('Custom date'))
 
 		await waitFor(() => expect(alert).toHaveBeenCalled())
 		alert.mock.calls[0][2].find((b) => b.text == 'Open settings').onPress()
@@ -249,6 +326,7 @@ describe('Reminder notifications', () => {
 		await renderEdit()
 
 		await fireEvent.press(await screen.findByText('Reminders'))
+		await fireEvent.press(screen.getByText('Custom date'))
 		await waitFor(() => expect(alert).toHaveBeenCalledTimes(1))
 		await fireEvent.press(screen.getByText('Reminders'))
 		await waitFor(() => expect(PermissionsAndroid.request).toHaveBeenCalledTimes(2))
