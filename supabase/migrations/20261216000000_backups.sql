@@ -147,7 +147,7 @@ create function api.set_backup_frequency(frequency text) returns jsonb
 language plpgsql as $$
 begin
 	perform api.get_settings();
-	update public.settings set backup_frequency = frequency;
+	update public.settings set backup_frequency = frequency where owner_id = (select auth.uid());
 	return api.get_backups();
 end
 $$;
