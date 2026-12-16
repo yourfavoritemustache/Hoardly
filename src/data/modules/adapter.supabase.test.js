@@ -474,7 +474,7 @@ describe.skipIf(!url || !key || !serviceKey)('backups against local Supabase', (
 		expect((await owner.call('PUT', 'backups', { frequency: 'monthly' })).frequency).toBe('monthly')
 		const { items } = await owner.call('POST', 'backups')
 		expect(items).toMatchObject([{ status: 'running', path: `${owner.id}/${items[0].id}` }])
-		await expect(owner.call('POST', 'backups')).rejects.toMatchObject({ errorMessage: 'a backup is already running' })
+		await expect(owner.call('POST', 'backups')).rejects.toMatchObject({ error: '55000' })
 
 		// The database writes the files with the secret key; here the service key stands in
 		const path = `${owner.id}/${items[0].id}.html`
