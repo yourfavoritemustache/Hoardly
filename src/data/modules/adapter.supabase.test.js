@@ -456,3 +456,35 @@ describe.skipIf(!url || !key || !serviceKey)('personal tokens against local Supa
 		expect((await script(item.token)).status).toBe(401)
 	})
 })
+
+describe.skipIf(!url || !key || !serviceKey)('backups against local Supabase', () => {
+	const signIn = async (name) => {
+		const email = `${name}-${Date.now()}@test.local`
+		const password = 'secret-password'
+		const { data } = await createClient(url, serviceKey).auth.admin.createUser({ email, password, email_confirm: true })
+		const client = createClient(url, key, { db: { schema: 'api' }, auth: { persistSession: false } })
+		const call = adapter(client)
+		await call('POST', 'auth/email/login', { email, password })
+		return { client, call, id: data.user.id }
+	}
+
+	it('sets the frequency and backs up now, once at a time; only the owner reads the files', async () => {
+		const owner = await signIn('backups')
+		expect(await owner.call('GET', 'backups')).toEqual({ result: true, frequency: 'weekly', items: [] })
+		expect((await owner.call('PUT', 'backups', { frequency: 'monthly' })).frequency).toBe('monthly')
+		const { items } = await owner.call('POST', 'backups')
+		expect(items).toMatchObject([{ status: 'running', path: `${owner.id}/${items[0].id}` }])
+		await expect(owner.call('POST', 'backups')).rejects.toMatchObject({ errorMessage: 'a backup is already running' })
+
+		// The database writes the files with the secret key; here the service key stands in
+		const path = `${owner.id}/${items[0].id}.html`
+		const admin = createClient(url, serviceKey).storage.from('backups')
+		expect((await admin.upload(path, new Blob(['<DL>'], { type: 'text/html' }))).error).toBeNull()
+		expect((await owner.client.storage.from('backups').download(path)).error).toBeNull()
+		const other = await signIn('backups-other')
+		expect((await other.call('GET', 'backups')).items).toEqual([])
+		expect((await other.client.storage.from('backups').download(path)).error).not.toBeNull()
+		expect((await createClient(url, key).storage.from('backups').download(path)).error).not.toBeNull()
+		await admin.remove([path])
+	})
+})
