@@ -336,6 +336,25 @@ const routes = {
 	'GET tokens': async ({ rpc }) => ({ result: true, items: await rpc('list_tokens') }),
 	'POST tokens': async ({ rpc }, { name }) => ({ result: true, item: (await rpc('create_token', { name }))[0] }),
 	'DELETE token/:id': async ({ rpc }, data, params, id) => ({ result: (await rpc('revoke_token', { id })) > 0 }),
+
+	// Automatic backups (Hoardly's own endpoints): { frequency, items }. PUT changes the frequency, POST backs up now.
+	'GET backups': async ({ rpc }) => ({ result: true, ...(await rpc('get_backups')) }),
+	'PUT backups': async ({ rpc }, { frequency }) => ({
+		result: true,
+		...(await rpc('set_backup_frequency', { frequency })),
+	}),
+	'POST backups': async ({ rpc }) => ({ result: true, ...(await rpc('backup_now')) }),
+	// { url }: a minute-long link that downloads the backup's file
+	'GET backup/:id/html': (ctx, data, params, id) => backupUrl(ctx, id, 'html'),
+	'GET backup/:id/csv': (ctx, data, params, id) => backupUrl(ctx, id, 'csv'),
+}
+
+async function backupUrl({ rpc, storage }, id, ext) {
+	const backup = (await rpc('get_backups')).items.find((b) => b.id == id && b.status == 'done')
+	if (!backup) throw new ApiError({ status: 404 })
+	const download = `hoardly-backup-${backup.created_at.slice(0, 10)}.${ext}`
+	const { signedUrl } = await check(storage.from('backups').createSignedUrl(`${backup.path}.${ext}`, 60, { download }))
+	return { url: signedUrl }
 }
 
 // Raindrop's special collection ids

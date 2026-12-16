@@ -1092,3 +1092,33 @@ describe('adapter personal tokens', () => {
 		expect(client.calls).toEqual([['revoke_token', { id: 3 }]])
 	})
 })
+
+describe('adapter backups', () => {
+	const done = { id: 4, created_at: '2026-12-16T23:00:00Z', status: 'done', size: 9, error: null, path: 'u1/4' }
+	const page = { frequency: 'weekly', items: [done, { ...done, id: 5, status: 'failed', size: null, error: 'x' }] }
+
+	it('lists backups, changes the frequency and backs up now', async () => {
+		let client = fakeClient({ data: page, error: null, status: 200 })
+		expect(await adapter(client)('GET', 'backups')).toEqual({ result: true, ...page })
+		await adapter(client)('PUT', 'backups', { frequency: 'daily' })
+		await adapter(client)('POST', 'backups')
+		expect(client.calls).toEqual([
+			['get_backups', undefined],
+			['set_backup_frequency', { frequency: 'daily' }],
+			['backup_now', undefined],
+		])
+	})
+
+	it('downloads a backup file through a short-lived link named by its date', async () => {
+		const { storage, calls } = fakeStorage({ 'backups.createSignedUrl': { signedUrl: 'https://s.test/b' } })
+		const call = adapter({ ...fakeClient({ data: page, error: null, status: 200 }), storage })
+		expect(await call('GET', 'backup/4/html')).toEqual({ url: 'https://s.test/b' })
+		await call('GET', 'backup/4/csv')
+		expect(calls).toEqual([
+			['backups.createSignedUrl', 'u1/4.html', 60, { download: 'hoardly-backup-2026-12-16.html' }],
+			['backups.createSignedUrl', 'u1/4.csv', 60, { download: 'hoardly-backup-2026-12-16.csv' }],
+		])
+		// A failed backup has no files
+		await expect(call('GET', 'backup/5/html')).rejects.toMatchObject({ status: 404 })
+	})
+})
