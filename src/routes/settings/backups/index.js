@@ -38,6 +38,10 @@ export default function SettingsBackups() {
 		return () => clearTimeout(timer)
 	}, [items])
 
+	const onBackUpNow = (e) => {
+		e.preventDefault()
+		if (!running) load(Api._post('backups'))
+	}
 	const onDownload = (id, ext) => Api._get(`backup/${id}/${ext}`).then(({ url }) => (location.href = url), Error)
 
 	return (
@@ -65,14 +69,14 @@ export default function SettingsBackups() {
 					</Select>
 					<SubLabel>
 						Every Collection and Unsorted, with Tags and Notes, as HTML (to import into Hoardly or a browser) and CSV.
-						Backups are made at midnight CET; the last 3 are kept.
+						Backups are made at midnight CET (1 a.m. in summer); the last 3 are kept.
 					</SubLabel>
 				</div>
 			</Layout>
 
 			<Layout>
 				<div className={s.list}>
-					<Item as='a' href='' onClick={(e) => (e.preventDefault(), running || load(Api._post('backups')))}>
+					<Item as='a' href='' onClick={onBackUpNow}>
 						<ItemIcon>
 							<Icon name='add' />
 						</ItemIcon>

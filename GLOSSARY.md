@@ -47,3 +47,7 @@ _Avoid_: Error log, broken link, warnings
 **Personal token**:
 A secret the user creates so their own scripts can use Hoardly without signing in. It can be revoked at any time.
 _Avoid_: API key, access token, password
+
+**Backup**:
+A copy of the whole library that Hoardly makes on its own (daily, weekly or monthly) or when asked, as HTML and CSV files to download. The last 3 are kept.
+_Avoid_: Export, snapshot, archive

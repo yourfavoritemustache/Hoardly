@@ -60,6 +60,7 @@ declare
 	b public.backups;
 	old_id bigint;
 	claims text := current_setting('request.jwt.claims', true);
+	caller text := current_user;
 	html text;
 	csv text;
 begin
@@ -70,13 +71,20 @@ begin
 			set local role authenticated;
 			html := api.export_bookmarks('{"space": "all"}', 'html');
 			csv := api.export_bookmarks('{"space": "all"}', 'csv');
-			reset role;
+			execute format('set local role %I', caller);
 			perform public.backup_storage('POST', b.owner_id || '/' || b.id || '.html', html, 'text/html; charset=utf-8');
 			perform public.backup_storage('POST', b.owner_id || '/' || b.id || '.csv', csv, 'text/csv; charset=utf-8');
 			update public.backups set status = 'done', size = octet_length(html) + octet_length(csv) where id = b.id;
 			delete from public.backups where owner_id = b.owner_id and status = 'failed';
 		exception when others then
 			update public.backups set status = 'failed', error = sqlerrm where id = b.id;
+			-- A failed backup keeps no files: the HTML may be up when the CSV fails
+			begin
+				perform public.backup_storage('DELETE', b.owner_id || '/' || b.id || '.html');
+				perform public.backup_storage('DELETE', b.owner_id || '/' || b.id || '.csv');
+			exception when others then
+				null;
+			end;
 			delete from public.backups where owner_id = b.owner_id and status = 'failed' and id <> b.id;
 		end;
 		for old_id in
@@ -151,7 +159,11 @@ begin
 	if exists (select from public.backups where status = 'running') then
 		raise exception 'a backup is already running' using errcode = '55000';
 	end if;
-	insert into public.backups default values;
+	begin
+		insert into public.backups default values;
+	exception when unique_violation then
+		raise exception 'a backup is already running' using errcode = '55000';
+	end;
 	return api.get_backups();
 end
 $$;

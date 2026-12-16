@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(21);
 
 select results_eq(
 	$$select public from storage.buckets where id = 'backups'$$, $$values (false)$$, 'the backups bucket is private'
@@ -105,7 +105,7 @@ select api.set_backup_frequency('off');
 reset role;
 select public.start_backups();
 select results_eq(
-	$$select u.email, count(*) from public.backups b join auth.users u on u.id = b.owner_id group by u.email order by 1$$,
+	$$select u.email::text, count(*) from public.backups b join auth.users u on u.id = b.owner_id group by u.email order by 1$$,
 	$$values ('a@test.local', 3::bigint), ('c@test.local', 1::bigint)$$,
 	'start_backups backs up only owners whose backup is due'
 );
