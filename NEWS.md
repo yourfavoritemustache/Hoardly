@@ -4,7 +4,7 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
-## Matt Pocock's skills for Claude Code (2026-12-19)
+## Matt Pocock's skills for Claude Code (#119, 2026-12-19)
 
 `.claude/settings.json` turns on the `mattpocock-skills` plugin from the official Claude Code marketplace (`claude-plugins-official`), so every Claude Code session on the repo, cloud or local, gets those skills (triage, to-tickets, TDD, code review and others). They are not copied into the repo, and the plugin updates itself. No app code changed.
 
