@@ -16,7 +16,7 @@ import Cover from 'co/bookmarks/item/view/cover'
 
 export default (props) => (
 	<GridView selected={props.selected} dragState={props.dragState}>
-		{!props.viewHide.includes('cover') && (
+		{!props.viewHide.includes('cover') && !!props.item.cover && (
 			<GridCover>
 				<Cover
 					src={props.item.cover}

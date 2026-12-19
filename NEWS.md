@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Android Cards: no empty cover area (#99, 2026-12-19)
+
+In the Android app's Cards (grid) view, a Bookmark with no cover no longer leaves a blank area the height of a cover above its title: the cover area is left out. Bookmarks with a cover, and the List and Headlines views, are unchanged. New Jest test: in Cards, only the Bookmark with a cover shows an image. Not run on the emulator.
+
 ## Page details re-asked for Bookmarks a list loads (#98, 2026-12-19)
 
 A Bookmark saved from Android's share sheet kept its URL as title in the app until reopened: the share sheet runs with its own store and closes after saving, so the app's list loaded the Bookmark waiting for its page details but never asked again. Shared `src/data/sagas/bookmarks/details.js` now also starts its 10-second re-ask (still at most 3 minutes) for each Bookmark a list page loads still waiting, on the web app too (one saved from the extension, say). Not for one whose next retry, after a failed fetch, is over 3 minutes away, as lists load often. Saving inside the app already re-asked; a new Jest test confirms it. New tests: Vitest, a list page re-asks only the waiting Bookmarks whose retry is near; Jest, a list shows the fetched title 10 s later. Not run on the emulator.
