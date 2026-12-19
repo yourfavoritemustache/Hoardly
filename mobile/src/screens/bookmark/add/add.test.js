@@ -1,12 +1,12 @@
 import { Clipboard } from 'react-native'
 import { launchImageLibrary } from 'react-native-image-picker'
 import { pick } from '@react-native-documents/picker'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import NavigationContainer from 'co/navigation/container'
 import Stack from 'co/navigation/stack'
 import Create from 'screens/create'
 import { Bootstrap } from '../../../index'
-import { account, data, uploads, recordSaves } from '../../../test/supabase'
+import { account, data, uploads, recordSaves, bookmarkRow } from '../../../test/supabase'
 import { Add, Edit } from '..'
 
 jest.mock('data/modules/supabase', () => require('../../../test/supabase').client)
@@ -51,6 +51,27 @@ it('saves a typed link, then opens its edit screen', async () => {
 
 	expect(await screen.findByDisplayValue('New page')).toBeTruthy()
 	expect(saved).toMatchObject([{ url: 'http://example.com/new' }])
+})
+
+it('shows the page details once the server has them, without reopening', async () => {
+	// Saved with no details yet: the server fetches the page in the background
+	data.save_bookmarks = ({ items }) => {
+		saved.push(...items)
+		data.get_bookmark = [bookmarkRow({ id: 9, title: '', url: items[0].url, needs_details: true })]
+		return data.get_bookmark
+	}
+	jest.useFakeTimers()
+	await renderAdd()
+
+	await fireEvent.changeText(await screen.findByPlaceholderText('Enter URL'), 'example.com/new')
+	await fireEvent.press(screen.getByText('Add Bookmark'))
+	await waitFor(() => expect(saved).toHaveLength(1))
+
+	data.get_bookmark = [bookmarkRow({ id: 9, title: 'Fetched title', url: 'http://example.com/new' })]
+	await act(() => jest.advanceTimersByTimeAsync(10000))
+	jest.useRealTimers()
+
+	expect(await screen.findByDisplayValue('Fetched title')).toBeTruthy()
 })
 
 it("offers the clipboard's link, saved in one tap", async () => {

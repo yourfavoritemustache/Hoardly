@@ -6,20 +6,31 @@ import {
 	BOOKMARK_UPDATE_SUCCESS,
 	BOOKMARK_LOAD_SUCCESS,
 	BOOKMARK_DRAFT_LOAD_SUCCESS,
+	SPACE_LOAD_SUCCESS,
+	SPACE_NEXTPAGE_SUCCESS,
 } from '../../constants/bookmarks'
 
 // While a Bookmark waits for its page fetch (after a save or Refresh), asks for it again every 10 s, so the list and
 // the edit panel show its details or a new Issue log entry without reloading the page. Stops once the fetch is done or
 // a new entry is logged (the retry is minutes to a day away), or after 3 minutes (the job runs every minute).
+// A list that loads one waiting asks too: it may have been saved elsewhere, such as the Android share sheet.
 const polling = new Set()
 
 export default function* () {
-	yield takeEvery([BOOKMARK_CREATE_SUCCESS, BOOKMARK_UPDATE_SUCCESS, BOOKMARK_DRAFT_LOAD_SUCCESS], watch)
+	yield takeEvery(
+		[
+			BOOKMARK_CREATE_SUCCESS,
+			BOOKMARK_UPDATE_SUCCESS,
+			BOOKMARK_DRAFT_LOAD_SUCCESS,
+			SPACE_LOAD_SUCCESS,
+			SPACE_NEXTPAGE_SUCCESS,
+		],
+		watch,
+	)
 }
 
-function* watch({ item }) {
-	for (const it of Array.isArray(item) ? item : [item])
-		if (it?.reparse && it._id && !polling.has(it._id)) yield fork(poll, it)
+function* watch({ item, items = item }) {
+	for (const it of [].concat(items)) if (it?.reparse && it._id && !polling.has(it._id)) yield fork(poll, it)
 }
 
 export function* poll({ _id, issues = [] }) {
