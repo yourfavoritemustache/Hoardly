@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Page details re-asked for Bookmarks a list loads (#98, 2026-12-19)
+
+A Bookmark saved from Android's share sheet kept its URL as title in the app until reopened: the share sheet runs with its own store and closes after saving, so the app's list loaded the Bookmark waiting for its page details but never asked again. Shared `src/data/sagas/bookmarks/details.js` now also starts its 10-second re-ask (still at most 3 minutes) for each Bookmark a list page loads still waiting, on the web app too (one saved from the extension, say). Not for one whose next retry, after a failed fetch, is over 3 minutes away, as lists load often. Saving inside the app already re-asked; a new Jest test confirms it. New tests: Vitest, a list page re-asks only the waiting Bookmarks whose retry is near; Jest, a list shows the fetched title 10 s later. Not run on the emulator.
+
 ## Android edit: placeholder for a missing cover (#97, 2026-12-19)
 
 In the Android app's edit screen, a Bookmark with no cover now shows an outlined box, the size of a cover, with an image icon, where nothing showed before. Tapping it still opens the cover picker. New Jest tests: the placeholder shows without a cover and not with one. Not run on the emulator.
