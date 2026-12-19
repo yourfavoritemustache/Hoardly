@@ -61,7 +61,7 @@ it('turns Reminder emails off, on by default, saying when only email reaches the
 it.each([
 	['Open in browser', 'Chrome'],
 	['Theme', 'Midnight'],
-	['Language', 'Deutsch'],
+	['Language', 'Italiano'],
 	['Share extension', 'Save automatically'],
 	['Import bookmarks', 'Upload bookmarks file'],
 ])('%s opens its screen', async (entry, content) => {
