@@ -9,11 +9,11 @@ export default function BookmarkEditCover({ _id = 0, item: { cover, link, domain
 	const { coverWidth: width, coverHeight: height } = constants.list
 
 	return (
-		<Tap onPress={onPress}>
+		<Tap onPress={onPress} accessibilityLabel={src ? undefined : 'No cover'}>
 			{src ? (
 				<Cover src={src} link={link} domain={domain} width={width} height={height} />
 			) : (
-				<Placeholder width={width} height={height} accessibilityLabel='No cover'>
+				<Placeholder width={width} height={height}>
 					<Icon name='image' />
 				</Placeholder>
 			)}
