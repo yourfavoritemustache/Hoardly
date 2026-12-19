@@ -4,6 +4,7 @@ import { runSaga, stdChannel } from 'redux-saga'
 vi.mock('../../modules/api', () => ({ default: { get: vi.fn() } }))
 import Api from '../../modules/api'
 import details, { poll } from './details'
+import { SPACE_LOAD_SUCCESS, SPACE_NEXTPAGE_SUCCESS } from '../../constants/bookmarks'
 
 const run = async (start, answers, drafts = {}) => {
 	Api.get.mockReset()
@@ -43,21 +44,28 @@ describe('waiting for page details', () => {
 		expect(Api.get).toHaveBeenCalledTimes(1)
 	})
 
-	it('asks for Bookmarks a list shows waiting, such as one saved from the Android share sheet', async () => {
+	it('asks for Bookmarks a list shows waiting, such as one saved from the Android share sheet, unless the retry is far off', async () => {
 		Api.get.mockReset()
 		Api.get.mockResolvedValue({ item: { _id: 7, reparse: false, issues: [] } })
 		const channel = stdChannel()
 		const task = runSaga({ channel, dispatch: () => {}, getState: () => ({ bookmarks: { drafts: {} } }) }, details)
+		const later = (minutes) => new Date(Date.now() + minutes * 60000).toISOString()
 		channel.put({
-			type: 'SPACE_LOAD_SUCCESS',
+			type: SPACE_LOAD_SUCCESS,
 			items: [
 				{ _id: 7, reparse: true, issues: [] },
 				{ _id: 8, reparse: false },
+				// Its retry is an hour away: nothing to see for now
+				{ _id: 9, reparse: true, issues: [{ reason: 'Timed out', retry_at: later(60) }] },
 			],
+		})
+		channel.put({
+			type: SPACE_NEXTPAGE_SUCCESS,
+			items: [{ _id: 10, reparse: true, issues: [{ reason: 'Timed out', retry_at: later(2) }] }],
 		})
 		await vi.advanceTimersByTimeAsync(10000)
 		task.cancel()
-		expect(Api.get.mock.calls).toEqual([['raindrop/7']])
+		expect(Api.get.mock.calls).toEqual([['raindrop/7'], ['raindrop/10']])
 	})
 
 	it('gives up after 3 minutes', async () => {

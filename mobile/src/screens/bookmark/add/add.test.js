@@ -28,6 +28,7 @@ afterEach(() => {
 	uploads.length = 0
 	global.fetch = fetch
 	jest.restoreAllMocks()
+	jest.useRealTimers()
 })
 
 const renderAdd = async () => {
@@ -69,7 +70,6 @@ it('shows the page details once the server has them, without reopening', async (
 
 	data.get_bookmark = [bookmarkRow({ id: 9, title: 'Fetched title', url: 'http://example.com/new' })]
 	await act(() => jest.advanceTimersByTimeAsync(10000))
-	jest.useRealTimers()
 
 	expect(await screen.findByDisplayValue('Fetched title')).toBeTruthy()
 })

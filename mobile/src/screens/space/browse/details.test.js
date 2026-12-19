@@ -4,7 +4,7 @@ import { renderApp } from '../../../test/render'
 
 jest.mock('data/modules/supabase', () => require('../../../test/supabase').client)
 
-// Its own file: fake timers from the start, as switching mid-file breaks the next tests' app
+// Its own file: fake timers from the start, as switching them on after the app has started breaks the next tests' app
 it('shows the page details of a Bookmark saved from the share sheet once the server has them', async () => {
 	account.level = 'aal1'
 	// The share sheet runs apart from the app: only the list knows the Bookmark is waiting
