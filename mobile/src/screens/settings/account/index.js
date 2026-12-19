@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import t from 't'
-import { Alert, Clipboard, Linking } from 'react-native'
+import { Alert, Linking } from 'react-native'
+import Clipboard from '@react-native-clipboard/clipboard'
 import { useSelector, useDispatch } from 'react-redux'
 import { user as getUser } from 'data/selectors/user'
 import { logout, tfaConfigure, tfaVerify, tfaRevoke } from 'data/actions/user'

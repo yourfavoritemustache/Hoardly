@@ -4,7 +4,7 @@ import 'react-native-url-polyfill/auto'
 //react + navigation
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
-import { AppRegistry, AppState, I18nManager } from 'react-native'
+import { AppRegistry, AppState, I18nManager, LogBox } from 'react-native'
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context'
 import { enableFreeze } from 'react-native-screens'
 
@@ -30,6 +30,10 @@ AppState.addEventListener('change', (state) =>
 
 //disable RTL
 I18nManager.allowRTL(false)
+
+//some screens take a callback param (collection/add, collection/cover, collection/path): fine while the
+//navigation state is never persisted and deep links reach only screens without one (app.js linking)
+LogBox.ignoreLogs(['Non-serializable values were found in the navigation state'])
 
 //common bootstrap logic
 const flexOne = { flex: 1 }

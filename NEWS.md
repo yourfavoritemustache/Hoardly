@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Android dev build: fewer warnings (#100, 2026-12-19)
+
+The Android dev build's yellow "Open debugger to view warnings" bar shows once any warning is logged. Each warning found is fixed or hidden. Clipboard comes from the `@react-native-clipboard/clipboard` package instead of React Native core, which warned it is deprecated: copying a secret, a token or a link and reading a copied URL work as before; the native module is new, so rebuild the app. Group rows get their own key: Groups loaded with the user (shared `src/data/helpers/collections.js`, so the web app too) had no id, and React warned of duplicate keys; they are numbered `g1`, `g2`... like the others. Deleting a Collection went back twice (shared `src/data/sagas/collections/groups.js` passed the delete's callback on to the Groups save), which logged an error at the root screen or closed an extra screen; it goes back once. Two require cycles go (`src/data/selectors/filters/search.js`, the share sheet's `useData`). React Navigation's "Non-serializable values" warning, for the screens taking a callback, is hidden with `LogBox.ignoreLogs`: their state is never persisted or deep-linked. Found by bundling with Metro and reading the warnings of the Jest tests, not on a device: a warning only a phone logs may remain. New tests: Vitest, Immutable Groups get ids; Jest, deleting a Collection goes back once. Not run on the emulator.
+
 ## Android Cards: no empty cover area (#99, 2026-12-19)
 
 In the Android app's Cards (grid) view, a Bookmark with no cover no longer leaves a blank area the height of a cover above its title: the cover area is left out. Bookmarks with a cover, and the List and Headlines views, are unchanged. New Jest test: in Cards, only the Bookmark with a cover shows an image. Not run on the emulator.
