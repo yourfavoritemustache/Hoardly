@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## English and Italian only (#105, 2026-12-19)
+
+The web app, the extension and the Android app offer only English and Italian: the other 16 translations (`da`, `de`, `es`, `fi`, `fr`, `hi`, `ja`, `ko`, `nl`, `pl`, `pt_BR`, `ru`, `sv`, `tr`, `zh-Hans`, `zh-Hant`) are deleted from `src/assets/languages/` and `mobile/src/assets/languages/`, with the code that loaded them. The language settings list the two. A browser, device or saved setting in a removed language shows English. The extension build emits `_locales` for `en` and `it` only. New Jest test: Android keeps Italian and falls back to English for a removed language. Not run on the emulator or in a browser.
+
 ## Android dev run in one command (#124, 2026-12-19)
 
 `npm run local` in `mobile/` now runs `mobile/scripts/run-android.sh` (Bash; Git Bash on Windows) instead of `react-native run-android`, which failed on Windows ("gradlew.bat is not recognized"). With Metro already running (`npm start`), it boots the first emulator when no device is attached (`AVD=<name>` picks another) and turns the emulator's Wi-Fi and data on, as one booted with its network down could not reach Supabase. It builds the debug app for that device's architecture only (all four took 16 minutes, an incremental build 30 seconds), installs it, and points it at Metro on `localhost:8081` through `adb reverse`, as the default `10.0.2.2` failed. Then it opens the app. It finds the Android SDK and Android Studio's JDK unless `ANDROID_HOME` and `JAVA_HOME` are set. Release builds (`npm run build`) still build all four architectures. `docs/android.md` describes it. A new `.gitattributes` keeps `.sh` files LF on Windows checkouts, where Bash fails on CRLF. Run on the emulator: it installed and opened the app in 32 seconds after a first build.
