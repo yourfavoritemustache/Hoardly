@@ -70,6 +70,20 @@ it('opens a Bookmark with its reminder, without Pro, highlights or AI suggestion
 	expect(screen.queryByText('Highlights')).toBeNull()
 })
 
+it('shows a placeholder where a Bookmark has no cover', async () => {
+	await renderEdit()
+
+	expect(await screen.findByLabelText('No cover')).toBeTruthy()
+})
+
+it('shows the cover, not the placeholder, when a Bookmark has one', async () => {
+	data.get_bookmark = [{ ...data.get_bookmark[0], cover_url: 'https://example.com/a.png' }]
+	await renderEdit()
+
+	expect(await screen.findByDisplayValue('Example')).toBeTruthy()
+	expect(screen.queryByLabelText('No cover')).toBeNull()
+})
+
 it('saves an edited title and Tags through the adapter', async () => {
 	const patches = []
 	data.update_bookmark = ({ patch }) => {
