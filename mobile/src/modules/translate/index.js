@@ -13,7 +13,7 @@ const translate = {
 
 	setLocale(locale) {
 		const supported = Object.keys(getStrings())
-		//a saved language no longer offered falls back to English
+		//a saved language without strings falls back to English
 		if (locale) this.locale = supported.includes(locale) ? locale : 'en'
 		else this.locale = (findBestLanguageTag(supported) || {}).languageTag || 'en'
 		this.strings = getStrings(this.locale)
