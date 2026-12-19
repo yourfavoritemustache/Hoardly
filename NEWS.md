@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Android edit: placeholder for a missing cover (#97, 2026-12-19)
+
+In the Android app's edit screen, a Bookmark with no cover now shows an outlined box, the size of a cover, with an image icon, where nothing showed before. Tapping it still opens the cover picker. New Jest tests: the placeholder shows without a cover and not with one. Not run on the emulator.
+
 ## Matt Pocock's skills for Claude Code (#119, 2026-12-19)
 
 `.claude/settings.json` turns on the `mattpocock-skills` plugin from the official Claude Code marketplace (`claude-plugins-official`), so every Claude Code session on the repo, cloud or local, gets those skills (triage, to-tickets, TDD, code review and others). They are not copied into the repo, and the plugin updates itself. No app code changed.
