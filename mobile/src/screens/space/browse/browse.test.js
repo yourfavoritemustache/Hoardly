@@ -175,6 +175,23 @@ it("saves a Collection's view", async () => {
 	await waitFor(() => expect(patches).toEqual([[1, { view_settings: { view: 'grid' } }]]))
 })
 
+it('shows no cover area in Cards for a Bookmark without a cover', async () => {
+	data.update_collection = () => []
+	bookmarks[1].cover_url = 'https://example.com/b.png'
+	fireEvent.press(await screen.findByText('Projects'))
+	await screen.findByText('First page')
+
+	fireEvent.press(screen.getByLabelText('View'))
+	fireEvent.press(await screen.findByText('Cards'))
+
+	// Only Second page's cover: First page has none, so no blank image takes its place
+	await waitFor(() =>
+		expect(screen.container.queryAll((i) => i.type == 'Image').map((i) => i.props.source?.uri ?? i.props.src)).toEqual([
+			'https://example.com/b.png',
+		]),
+	)
+})
+
 it("saves Unsorted's sort in the settings", async () => {
 	const patches = []
 	data.update_settings = ({ patch }) => {
