@@ -1,4 +1,5 @@
-import { Alert, Clipboard, Linking, NativeModules, PermissionsAndroid } from 'react-native'
+import { Alert, Linking, NativeModules, PermissionsAndroid } from 'react-native'
+import Clipboard from '@react-native-clipboard/clipboard'
 import Share from 'react-native-share'
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'

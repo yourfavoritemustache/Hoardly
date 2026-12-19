@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import t from 't'
-import { Alert, Clipboard } from 'react-native'
+import { Alert } from 'react-native'
+import Clipboard from '@react-native-clipboard/clipboard'
 import Api from 'data/modules/api'
 
 import { shortDateTime } from 'modules/format/date'

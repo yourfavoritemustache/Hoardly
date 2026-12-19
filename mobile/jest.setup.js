@@ -21,6 +21,7 @@ jest.mock('@react-native-community/datetimepicker', () => ({
 }))
 jest.mock('@react-native-community/progress-view', () => ({ ProgressView: () => null }))
 jest.mock('react-native-config', () => ({}))
+jest.mock('@react-native-clipboard/clipboard', () => require('@react-native-clipboard/clipboard/jest/clipboard-mock'))
 
 // The app's own Kotlin modules
 require('react-native').NativeModules.NativeBridge = { isTablet: false, appVersion: '0.0.0', openFileUrl: jest.fn() }

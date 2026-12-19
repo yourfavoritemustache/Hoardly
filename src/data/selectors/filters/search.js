@@ -1,5 +1,5 @@
 import { createSelector } from 'reselect'
-import { getFilters } from './'
+import { getFilters } from './items'
 
 //(state, spaceId, filter) -> []
 export const makeFiltersSearch = () =>

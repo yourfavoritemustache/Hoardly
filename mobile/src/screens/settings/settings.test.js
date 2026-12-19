@@ -1,4 +1,5 @@
-import { Alert, Clipboard, Linking } from 'react-native'
+import { Alert, Linking } from 'react-native'
+import Clipboard from '@react-native-clipboard/clipboard'
 import { pick } from '@react-native-documents/picker'
 import { act, screen, fireEvent, waitFor } from '@testing-library/react-native'
 import { account, data, client } from '../../test/supabase'

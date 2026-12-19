@@ -191,7 +191,7 @@ export const normalizeCollections = (items = [], groups = []) => {
 }
 
 export const normalizeGroup = (group = {}, index) => {
-	if (Immutable.isImmutable(group)) return group
+	if (Immutable.isImmutable(group)) return group._id ? group : group.set('_id', 'g' + (index + 1))
 
 	return Immutable({
 		_id: group._id ? group._id : 'g' + (index + 1),

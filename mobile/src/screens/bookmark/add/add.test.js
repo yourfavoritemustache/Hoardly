@@ -1,4 +1,4 @@
-import { Clipboard } from 'react-native'
+import Clipboard from '@react-native-clipboard/clipboard'
 import { launchImageLibrary } from 'react-native-image-picker'
 import { pick } from '@react-native-documents/picker'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'

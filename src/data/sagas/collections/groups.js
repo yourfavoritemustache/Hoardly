@@ -34,8 +34,11 @@ export default function* () {
 	)
 }
 
-function* saveGroups({ ignore = false, onSuccess, onFail }) {
+function* saveGroups({ type, ignore = false, onSuccess, onFail }) {
 	if (ignore) return
+
+	//a removed Collection's callbacks already ran with its COLLECTION_REMOVE_SUCCESS
+	if (type == COLLECTION_REMOVE_SUCCESS) onSuccess = onFail = undefined
 
 	try {
 		const state = yield select()

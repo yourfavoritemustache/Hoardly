@@ -159,6 +159,7 @@ describe('Collections', () => {
 	})
 
 	it('deletes one with its nested Collections', async () => {
+		const error = jest.spyOn(console, 'error')
 		await fireEvent.press(screen.getByLabelText('Delete Projects'))
 		await fireEvent.press(await screen.findByText('Delete collection'))
 
@@ -171,6 +172,8 @@ describe('Collections', () => {
 				['Home', []],
 			]),
 		)
+		// It goes back once, to the list
+		expect(error.mock.calls.filter(([message]) => String(message).includes('GO_BACK'))).toEqual([])
 	})
 })
 

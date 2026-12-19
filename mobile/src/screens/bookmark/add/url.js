@@ -1,6 +1,6 @@
 import t from 't'
 import { useState, useEffect } from 'react'
-import { Clipboard } from 'react-native'
+import Clipboard from '@react-native-clipboard/clipboard'
 import { InputURL } from 'co/form'
 import Button, { Buttons } from 'co/button'
 import { Form } from 'co/form'
