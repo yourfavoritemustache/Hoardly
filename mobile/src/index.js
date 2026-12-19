@@ -14,8 +14,12 @@ import { PersistGate } from 'redux-persist/es/integration/react'
 import { withLocalReducer } from 'data'
 import supabase from 'data/modules/supabase'
 import localReducers from 'local/reducers'
+import { all } from 'redux-saga/effects'
+import { setStandIn } from 'data/modules/api'
 import reminders from 'modules/reminders/saga'
 import { syncReminders } from 'modules/reminders'
+import offline from 'modules/offline/saga'
+import { standIn } from 'modules/offline'
 
 //styles
 import Appearance from 'modules/appearance'
@@ -28,6 +32,9 @@ AppState.addEventListener('change', (state) =>
 	state == 'active' ? supabase.auth.startAutoRefresh() : supabase.auth.stopAutoRefresh(),
 )
 
+//without a network, Bookmarks come from the downloads
+setStandIn(standIn)
+
 //disable RTL
 I18nManager.allowRTL(false)
 
@@ -39,7 +46,9 @@ LogBox.ignoreLogs(['Non-serializable values were found in the navigation state']
 const flexOne = { flex: 1 }
 export function Bootstrap(Component) {
 	//init redux
-	const storage = withLocalReducer(localReducers, reminders)
+	const storage = withLocalReducer(localReducers, function* () {
+		yield all([reminders(), offline()])
+	})
 
 	//do not use <StrictMode> here, otherwise whole app re-renders twice O_o
 	return () => (

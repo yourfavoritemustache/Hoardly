@@ -15,6 +15,7 @@ import Language from '../language/item'
 import ShareExtension from '../share_extension/item'
 import Import from '../import/item'
 import Reminders from '../reminders/item'
+import Offline from '../offline/item'
 
 function SettingsMenu(props) {
 	// Hoardly's name for the owner is their email
@@ -36,6 +37,7 @@ function SettingsMenu(props) {
 					onPress={() => props.navigation.navigate('settings/defaults')}
 				/>
 				<ShareExtension {...props} />
+				<Offline {...props} />
 				<Import {...props} />
 				<Goto
 					last

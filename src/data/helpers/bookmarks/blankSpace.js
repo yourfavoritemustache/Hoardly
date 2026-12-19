@@ -26,4 +26,6 @@ export const blankSpace = Immutable({
 	ids: emptyArray,
 	highlight: emptyObject, //{_id: { title, excerpt, note, body }}
 	count: 0,
+	// Answered by the target's stand-in (Android: downloaded Bookmarks) because the server could not be reached
+	offline: false,
 })

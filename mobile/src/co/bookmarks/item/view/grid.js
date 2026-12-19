@@ -1,3 +1,4 @@
+import t from 't'
 import Icon from 'co/icon'
 
 import {
@@ -41,7 +42,7 @@ export default (props) => (
 				</GridSelectButton>
 			) : (
 				props.showActions && (
-					<GridMoreButton underlayColor='transparent' onPress={props.onEdit}>
+					<GridMoreButton underlayColor='transparent' accessibilityLabel={t.s('edit')} onPress={props.onEdit}>
 						{moreIcon}
 					</GridMoreButton>
 				)

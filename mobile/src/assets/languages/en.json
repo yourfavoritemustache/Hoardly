@@ -473,5 +473,13 @@
 	"defaultViewDescription": "New collections will now have a {0} view mode.\nDo you want to also apply this change to all existing collections?",
 	"remainUntouched": "Remain untouched",
 	"updateAll": "Update all",
-	"mergeInfo": "Its Bookmarks and nested Collections move there, then it is deleted."
+	"mergeInfo": "Its Bookmarks and nested Collections move there, then it is deleted.",
+	"offline": "Offline",
+	"downloadOffline": "Download for offline use",
+	"offlineDownloaded": "{0} bookmarks downloaded for offline use",
+	"offlineDownloadFailed": "Download failed",
+	"offlineNoConnection": "No connection. Try again when online.",
+	"offlineList": "Offline: downloaded bookmarks only",
+	"offlineBookmarks": "Offline bookmarks",
+	"offlineRemoveAll": "Remove all downloaded bookmarks from this phone?"
 }

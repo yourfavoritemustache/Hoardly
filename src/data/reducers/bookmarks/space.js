@@ -108,7 +108,7 @@ export default function (state, action) {
 		}
 
 		case SPACE_LOAD_SUCCESS: {
-			const { spaceId, items = [], query, count } = action
+			const { spaceId, items = [], query, count, offline = false } = action
 			let space = state.spaces[spaceId]
 
 			//results from other request, ignore
@@ -120,7 +120,7 @@ export default function (state, action) {
 			if (!space.ids.length || space.ids.length != ids.length || !_.isEqual(space.ids.slice(0, ids.length), ids))
 				space = space.set('ids', ids).set('highlight', highlight).setIn(['query', 'page'], 0)
 
-			space = space.set('count', count)
+			space = space.set('count', count).set('offline', offline)
 
 			//statuses
 			space = space.setIn(['status', 'main'], ids.length ? 'loaded' : 'empty')
