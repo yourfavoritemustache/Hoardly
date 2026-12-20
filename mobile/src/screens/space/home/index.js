@@ -17,6 +17,7 @@ function HomeScreen({ navigation }) {
 						SearchComponent={<></>}
 						searchOffset={false}
 						showEmptyState={true}
+						showOffline={true}
 
 						onItemPress={onItemPress}
 

@@ -6,6 +6,7 @@ import Icon from 'co/icon'
 const icons = {
 	0: 'cloud',
 	'-1': 'inbox',
+	'-2': 'download-cloud-2',
 	'-99': 'delete-bin',
 	'-100': 'add',
 	default: 'folder',

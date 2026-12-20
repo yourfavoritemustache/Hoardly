@@ -10,6 +10,7 @@ import { getLabel as getSortLabel } from 'screens/collection/sort/options'
 import { getIcon as getViewIcon } from 'screens/collection/view/options'
 import { SectionView, SectionText } from 'co/style/section'
 import Button from 'co/button'
+import Icon from 'co/icon'
 import { askExport } from '../export'
 import { Loading } from './style'
 
@@ -24,8 +25,16 @@ export default function BookmarksHeader({ spaceId, navigation }) {
 	const { sort } = spaceQuery
 	const { view, count } = useSelector((state) => getCollection(state, spaceId))
 	const selectMode = useSelector((state) => selectModeEnabled(state, spaceId))
+	const offline = useSelector((state) => state.bookmarks.spaces[spaceId]?.offline)
 
-	if (main == 'empty') return null
+	const offlineNote = offline ? (
+		<SectionView noBorder>
+			<Icon name='wifi-off' size={16} color='text.secondary' />
+			<SectionText numberOfLines={1}> {t.s('offlineList')}</SectionText>
+		</SectionView>
+	) : null
+
+	if (main == 'empty') return offlineNote
 
 	let title
 
@@ -33,44 +42,49 @@ export default function BookmarksHeader({ spaceId, navigation }) {
 		if (main == 'loaded')
 			title = `${foundCount < SPACE_PER_PAGE ? foundCount : '∞'} ${t.s('bookmarks')} ${t.s('found').toLowerCase()}`
 		else title = `${t.s('defaultCollection-0')} ${t.s('bookmarks')}…`
-	} else title = `${count} ${t.s('bookmarks')}`
+	}
+	// Offline, the Collection's count is the server's: count what the phone holds
+	else title = `${offline ? foundCount : count} ${t.s('bookmarks')}`
 
 	return (
-		<SectionView noBorder>
-			{main == 'loading' ? <Loading /> : <SectionText numberOfLines={1}>{title}</SectionText>}
+		<>
+			{offlineNote}
+			<SectionView noBorder>
+				{main == 'loading' ? <Loading /> : <SectionText numberOfLines={1}>{title}</SectionText>}
 
-			{!selectMode && (
-				<>
-					<Button
-						title={sort != 'sort' ? getSortLabel(sort) : undefined}
-						icon={sort == 'sort' ? 'arrow-up-down' : undefined}
-						color='text.secondary'
-						accessibilityLabel={t.s('sortBy')}
-						onPress={() => navigation.navigate('collection/sort', { _id: spaceId })}
-					/>
+				{!selectMode && (
+					<>
+						<Button
+							title={sort != 'sort' ? getSortLabel(sort) : undefined}
+							icon={sort == 'sort' ? 'arrow-up-down' : undefined}
+							color='text.secondary'
+							accessibilityLabel={t.s('sortBy')}
+							onPress={() => navigation.navigate('collection/sort', { _id: spaceId })}
+						/>
 
-					<Button
-						icon={getViewIcon(view)}
-						color='text.secondary'
-						accessibilityLabel={t.s('view')}
-						onPress={() => navigation.navigate('collection/view', { _id: spaceId })}
-					/>
+						<Button
+							icon={getViewIcon(view)}
+							color='text.secondary'
+							accessibilityLabel={t.s('view')}
+							onPress={() => navigation.navigate('collection/view', { _id: spaceId })}
+						/>
 
-					<Button
-						icon='download-2'
-						color='text.secondary'
-						accessibilityLabel={t.s('export')}
-						onPress={() => askExport(spaceId, spaceQuery)}
-					/>
+						<Button
+							icon='download-2'
+							color='text.secondary'
+							accessibilityLabel={t.s('export')}
+							onPress={() => askExport(spaceId, spaceQuery)}
+						/>
 
-					<Button
-						icon='checkbox-multiple'
-						color='text.secondary'
-						accessibilityLabel={t.s('selectAll')}
-						onPress={() => dispatch(selectAll(spaceId))}
-					/>
-				</>
-			)}
-		</SectionView>
+						<Button
+							icon='checkbox-multiple'
+							color='text.secondary'
+							accessibilityLabel={t.s('selectAll')}
+							onPress={() => dispatch(selectAll(spaceId))}
+						/>
+					</>
+				)}
+			</SectionView>
+		</>
 	)
 }

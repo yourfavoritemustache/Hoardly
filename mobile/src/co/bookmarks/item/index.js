@@ -6,6 +6,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { selectOne, unselectOne, oneImportant, oneRemove } from 'data/actions/bookmarks'
 import { bookmark, makeIsSelected, selectModeEnabled } from 'data/selectors/bookmarks'
 import * as browser from 'screens/browser'
+import { downloadOffline } from 'modules/offline'
 
 import View from './view'
 import share from './share'
@@ -42,6 +43,8 @@ function BookmarkItemContainer({ bookmarkId, spaceId, navigation, ...etc }) {
 
 	const onShare = () => share(item)
 
+	const onDownload = () => dispatch(downloadOffline({ ids: [item._id] }))
+
 	const onMove = () => navigation.navigate('bookmark/path', { _id: item._id })
 
 	const onEdit = () => navigation.navigate('bookmark/edit', { _id: item._id, spaceId })
@@ -59,6 +62,7 @@ function BookmarkItemContainer({ bookmarkId, spaceId, navigation, ...etc }) {
 			onImportant={onImportant}
 			onMove={onMove}
 			onShare={onShare}
+			onDownload={onDownload}
 			onRemove={onRemove}
 			onEdit={onEdit}
 		/>

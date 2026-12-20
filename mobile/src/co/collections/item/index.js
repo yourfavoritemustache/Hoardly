@@ -3,11 +3,14 @@ import t from 't'
 import { mediumFade } from 'co/style/animation'
 import Swipeable, { Button } from 'co/list/swipeable'
 import { Touchable } from 'react-native-gesture-handler'
+import { useDispatch } from 'react-redux'
+import { downloadOffline } from 'modules/offline'
 
 import View from './view'
 
 function CollectionItemContainer(props) {
 	const { item, navigation, onItemPress, onToggle } = props
+	const dispatch = useDispatch()
 
 	const onPress = () => onItemPress(item)
 
@@ -22,12 +25,22 @@ function CollectionItemContainer(props) {
 
 	const onRemoveCollectionTap = () => navigation.navigate('collection/remove', item)
 
+	const onDownloadTap = () => dispatch(downloadOffline({ collectionIds: [item._id] }))
+
 	const rightActions = () => {
 		const {
 			access: { level },
 		} = item
 
 		return [
+			<Button
+				key='offline'
+				icon='download-cloud-2'
+				accessibilityLabel={t.s('downloadOffline') + ' ' + item.title}
+				background='color.green'
+				onPress={onDownloadTap}
+			/>,
+
 			...(level >= 3
 				? [
 						<Button

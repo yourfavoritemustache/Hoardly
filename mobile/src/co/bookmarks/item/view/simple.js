@@ -1,3 +1,4 @@
+import t from 't'
 import Icon from 'co/icon'
 import { ListCover, ListInfo, ListMoreButton, SimpleView, moreIcon, SimpleSelectButton, constants } from './style'
 
@@ -29,7 +30,11 @@ export default (props) => (
 				/>
 			</SimpleSelectButton>
 		) : (
-			props.showActions && <ListMoreButton onPress={props.onEdit}>{moreIcon}</ListMoreButton>
+			props.showActions && (
+				<ListMoreButton accessibilityLabel={t.s('edit')} onPress={props.onEdit}>
+					{moreIcon}
+				</ListMoreButton>
+			)
 		)}
 	</SimpleView>
 )

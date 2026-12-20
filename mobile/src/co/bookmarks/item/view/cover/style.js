@@ -1,6 +1,7 @@
 import { PixelRatio } from 'react-native'
 import styled from 'styled-components/native'
 import { ActivityIndicator } from 'co/native'
+import { coverSource } from 'modules/offline'
 
 //image
 var _dpr
@@ -14,13 +15,14 @@ const defaultSource = {
 	dark: require('./defaultSource.dark.png'),
 }
 
-// Hoardly has no Raindrop image proxy (thumbs, screenshots): the cover URL is loaded as is
+// Hoardly has no Raindrop image proxy (thumbs, screenshots): the cover URL is loaded as is, or the copy downloaded for
+// offline use
 export const Image = styled.Image.attrs(({ src, theme }) => {
 	if (src)
 		return {
 			src: undefined,
 			source: {
-				uri: src,
+				uri: coverSource(src),
 				scale: getDPR(),
 			},
 			resizeMethod: 'resize',

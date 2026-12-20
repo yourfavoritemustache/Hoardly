@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { query } from 'data/selectors/bookmarks'
 import { makeCollection } from 'data/selectors/collections'
 import { load } from 'data/actions/bookmarks'
+import { OFFLINE_SPACE } from 'modules/offline'
 
 import Header from 'co/navigation/header'
 import Fab from '../fab'
@@ -19,7 +20,8 @@ function SpaceScreen({
 }) {
 	//state
 	const getCollection = useMemo(() => makeCollection(), [])
-	const { title } = useSelector((state) => getCollection(state, spaceId))
+	const collectionTitle = useSelector((state) => getCollection(state, spaceId).title)
+	const title = spaceId == OFFLINE_SPACE ? t.s('offlineBookmarks') : collectionTitle
 	const sort = useSelector((state) => query(state, spaceId).sort)
 
 	//callbacks

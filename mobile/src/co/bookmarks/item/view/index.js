@@ -23,6 +23,14 @@ export default function BookmarkView({ view, onItemPress, viewHide = [], highlig
 	)
 
 	const rightActions = () => [
+		<Button
+			key='offline'
+			icon='download-cloud-2'
+			background='color.green'
+			accessibilityLabel={t.s('downloadOffline') + ' ' + etc.item.title}
+			onPress={etc.onDownload}
+		/>,
+
 		<Button key='share' icon='share' accessibilityLabel={t.s('share')} onPress={etc.onShare} />,
 
 		<Button

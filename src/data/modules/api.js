@@ -6,10 +6,19 @@ import supabase from './supabase'
 // Every endpoint goes to Supabase through the adapter; one it doesn't know is refused here, never sent to Raindrop
 const adapt = adapter(supabase)
 
+// A target can answer requests the server never got an answer to (error status 0, no network): standIn(method, url,
+// error) resolves with what the target holds, or rejects with the error. The Android app answers from its downloads.
+let standIn
+export const setStandIn = (fn) => (standIn = fn)
+
 function route(method, url, data) {
 	const adapted = adapt(method, url, data)
 	if (!adapted) throw new ApiError({ status: 501, errorMessage: `${method} ${url.split('?')[0]}: not supported` })
-	return adapted
+	if (!standIn) return adapted
+	return adapted.catch((error) => {
+		if (error?.status !== 0) throw error
+		return standIn(method, url, error)
+	})
 }
 
 function* get(url) {
