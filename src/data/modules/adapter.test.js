@@ -210,6 +210,8 @@ const row = {
 	needs_details: true,
 	tags: ['Python'],
 	issues: [{ reason: 'Page answered 404 (dead link)', retry_at: null, created_at: '2026-12-08T10:01:00+00:00' }],
+	accessed_at: '2026-12-09T08:00:00+00:00',
+	access_count: 3,
 }
 
 const item = {
@@ -230,9 +232,19 @@ const item = {
 	collectionId: -1,
 	tags: ['Python'],
 	issues: [{ reason: 'Page answered 404 (dead link)', retry_at: null, created_at: '2026-12-08T10:01:00+00:00' }],
+	lastAccess: '2026-12-09T08:00:00+00:00',
+	accessCount: 3,
 }
 
 describe('adapter bookmarks', () => {
+	it('records an access at the time given', async () => {
+		const client = fakeRpc({ record_access: null })
+		expect(await adapter(client)('PUT', 'raindrop/7/access', { at: '2026-12-21T09:00:00.000Z' })).toEqual({
+			result: true,
+		})
+		expect(client.calls).toEqual([['record_access', { id: 7, at: '2026-12-21T09:00:00.000Z' }]])
+	})
+
 	it('lists Unsorted (-1) and All (0) newest first, a page at a time', async () => {
 		const client = fakeClient({ data: [{ ...row, count: 41 }], error: null, status: 200 })
 		const call = adapter(client)
@@ -844,6 +856,7 @@ describe('adapter Tags', () => {
 								note: 3,
 								reminder: 4,
 								duplicates: 5,
+								accessed: { never: 8, day: 9, week: 10, month_ago: 11 },
 								types: [{ type: 'video', count: 6 }],
 								months: [{ month: '2026-11', count: 7 }],
 							}
@@ -858,6 +871,12 @@ describe('adapter Tags', () => {
 			note: { count: 3 },
 			reminder: { count: 4 },
 			duplicate: { count: 5 },
+			accessed: [
+				{ _id: 'never', count: 8 },
+				{ _id: '<24h', count: 9 },
+				{ _id: '<7d', count: 10 },
+				{ _id: '>30d', count: 11 },
+			],
 			types: [{ _id: 'video', count: 6 }],
 			created: [{ _id: '2026-11', count: 7 }],
 		})

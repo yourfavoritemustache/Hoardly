@@ -16,11 +16,12 @@ export default function BookmarksItemContextmenu({
 	onSelectClick,
 	onImportantClick,
 	onReparseClick,
+	onAccess,
 }) {
 	return (
 		<Popover onClose={onContextMenuClose}>
 			<Menu>
-				<MenuItem href={link} rel='noopener' target='_blank'>
+				<MenuItem href={link} rel='noopener' target='_blank' onClick={onAccess}>
 					{t.s('openInNewTab')}
 				</MenuItem>
 

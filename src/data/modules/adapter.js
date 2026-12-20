@@ -267,6 +267,12 @@ const routes = {
 		return { result: true, item: toItem((await withFileCovers(storage, [row]))[0]) }
 	},
 
+	// One access (link, reader or edit view opened); at: when it happened, as the Android app sends offline ones later
+	'PUT raindrop/:id/access': async ({ rpc }, { at }, params, id) => {
+		await rpc('record_access', { id, at })
+		return { result: true }
+	},
+
 	// To Trash; from Trash, forever
 	'DELETE raindrop/:id': async ({ rpc }, data, params, id) => {
 		await rpc('delete_bookmarks', { selection: { ids: [id] } })
@@ -316,6 +322,10 @@ const routes = {
 			note: { count: counts.note },
 			reminder: { count: counts.reminder },
 			duplicate: { count: counts.duplicates },
+			// The search suggestions' accessed: values
+			accessed: Object.entries({ never: 'never', '<24h': 'day', '<7d': 'week', '>30d': 'month_ago' }).map(
+				([_id, key]) => ({ _id, count: counts.accessed[key] }),
+			),
 			types: counts.types.map((t) => ({ _id: t.type, count: t.count })),
 			created: counts.months.map((m) => ({ _id: m.month, count: m.count })),
 		}
@@ -454,6 +464,9 @@ function toItem(row) {
 		tags: row.tags,
 		// Issue log, newest first: [{ reason, retry_at, created_at }]
 		issues: row.issues || [],
+		// null when never accessed
+		lastAccess: row.accessed_at,
+		accessCount: row.access_count,
 	}
 }
 

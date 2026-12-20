@@ -1,6 +1,7 @@
 import { call, put, takeEvery } from 'redux-saga/effects'
 import Api from '../../modules/api'
 import _ from 'lodash'
+import { oneAccess } from '../../actions/bookmarks/single'
 
 import {
 	BOOKMARK_UPDATE_REQ,
@@ -18,7 +19,7 @@ export default function* () {
 	yield takeEvery(BOOKMARK_DRAFT_COMMIT, draftCommit)
 }
 
-function* draftLoad({ newOne, ignore = false, ...draft }) {
+function* draftLoad({ newOne, ignore = false, access, ...draft }) {
 	if (ignore) return
 
 	try {
@@ -44,6 +45,7 @@ function* draftLoad({ newOne, ignore = false, ...draft }) {
 
 		//Existing bookmark
 		if (_id) {
+			if (access) yield put(oneAccess(_id))
 			const { item = {} } = yield call(Api.get, 'raindrop/' + _id)
 
 			yield put({

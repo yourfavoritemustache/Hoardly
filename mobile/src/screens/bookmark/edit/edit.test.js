@@ -3,6 +3,7 @@ import Clipboard from '@react-native-clipboard/clipboard'
 import Share from 'react-native-share'
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { format } from 'date-fns'
 import NavigationContainer from 'co/navigation/container'
 import Stack from 'co/navigation/stack'
 import { Bootstrap } from '../../../index'
@@ -69,6 +70,24 @@ it('opens a Bookmark with its reminder, without Pro, highlights or AI suggestion
 	expect(screen.getByText('Reminders')).toBeTruthy()
 	expect(screen.queryByText('Only available with PRO account')).toBeNull()
 	expect(screen.queryByText('Highlights')).toBeNull()
+})
+
+it('shows when it was last accessed and how many times, and counts its opening as one', async () => {
+	const accesses = []
+	data.record_access = ({ id }) => (accesses.push(id), null)
+	data.get_bookmark = [{ ...data.get_bookmark[0], accessed_at: '2026-12-09T08:05:00+00:00', access_count: 3 }]
+	await renderEdit()
+
+	const local = format(new Date('2026-12-09T08:05:00+00:00'), 'yyyy-MM-dd HH:mm')
+	expect(await screen.findByText(`Last accessed ${local} · Times accessed 3`)).toBeTruthy()
+	await waitFor(() => expect(accesses).toEqual([7]))
+})
+
+it('shows a Bookmark never accessed as such', async () => {
+	data.record_access = null
+	await renderEdit()
+
+	expect(await screen.findByText('Never accessed · Times accessed 0')).toBeTruthy()
 })
 
 it('shows a placeholder where a Bookmark has no cover', async () => {

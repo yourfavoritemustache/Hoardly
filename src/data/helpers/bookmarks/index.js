@@ -84,6 +84,8 @@ export const normalizeBookmark = (item = {}, options) => {
 		fileType: item.fileType || (item.file ? item.file.type : null),
 		reminder: { date: item.reminder?.date || undefined },
 		issues: item.issues || emptyArray,
+		lastAccess: item.lastAccess || null,
+		accessCount: item.accessCount || 0,
 	}
 
 	if (!options.flat) clean = Object.assign({}, clean, normalizeMeta(item))

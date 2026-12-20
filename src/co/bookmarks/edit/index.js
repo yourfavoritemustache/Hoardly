@@ -67,7 +67,7 @@ class EditBookmarkContainer extends React.Component {
 	handlers = {
 		onLoad: () => {
 			const { draftLoad, _id } = this.props
-			draftLoad(_id, this.props.new)
+			draftLoad(_id, this.props.new, true)
 		},
 
 		onChange: (obj) => {

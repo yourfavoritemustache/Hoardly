@@ -34,7 +34,7 @@ function Create({ type, values, transparent, navigation, cancel, edit, openExist
 				closing.current = true
 				//one Bookmark, saved or already there: its edit screen
 				if ((edit || (openExisting && !created.current)) && items.length == 1 && items[0]?._id)
-					navigation.replace('bookmark/edit', { _id: items[0]._id })
+					navigation.replace('bookmark/edit', { _id: items[0]._id, saved: created.current })
 				else setTimeout(navigation.goBack, 1500)
 				break
 		}

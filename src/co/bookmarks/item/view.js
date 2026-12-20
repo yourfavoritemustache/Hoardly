@@ -17,7 +17,7 @@ export default function BookmarkItemView(props) {
 	const { _id, link, title, excerpt, highlight, cover, favicon, domain, tags, note, reminder, view, access, spaceId } =
 		props
 	const { active, selected, selectModeEnabled, selectDisabled, important, coverSize } = props
-	const { onClick, onDoubleClick, onSelectClick, onContextMenu, onKeyUp } = props
+	const { onClick, onDoubleClick, onSelectClick, onContextMenu, onKeyUp, onLinkClick } = props
 
 	return (
 		<DragItem {...props} ghostClassName={s.dragGhost}>
@@ -35,6 +35,8 @@ export default function BookmarkItemView(props) {
                     ${selectModeEnabled && s.selectModeEnabled}
                 `}
 					data-id={_id}
+					onClick={onLinkClick}
+					onAuxClick={onLinkClick}
 					{...drag}
 				>
 					<Cover cover={cover} favicon={favicon} domain={domain} link={link} view={view} coverSize={coverSize} />

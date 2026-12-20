@@ -82,7 +82,16 @@ export const data = {
 	recent_tags: [],
 	// No Bookmark shares a URL: none is a Duplicate
 	find_bookmarks: [],
-	bookmark_filters: { favorites: 0, notag: 0, note: 0, reminder: 0, duplicates: 0, types: [], months: [] },
+	bookmark_filters: {
+		favorites: 0,
+		notag: 0,
+		note: 0,
+		reminder: 0,
+		duplicates: 0,
+		accessed: { never: 0, day: 0, week: 0, month_ago: 0 },
+		types: [],
+		months: [],
+	},
 }
 
 // A Bookmark as get_bookmark returns it
@@ -107,6 +116,8 @@ export const bookmarkRow = (fields) => ({
 	needs_details: false,
 	tags: [],
 	issues: [],
+	accessed_at: null,
+	access_count: 0,
 	...fields,
 })
 

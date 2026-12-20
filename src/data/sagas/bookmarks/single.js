@@ -23,6 +23,7 @@ import {
 	BOOKMARK_SCREENSHOT,
 	BOOKMARK_REPARSE,
 	BOOKMARK_MOVE,
+	BOOKMARK_ACCESS,
 } from '../../constants/bookmarks'
 
 import { getBookmark, getBookmarkScreenshotIndex, getMeta } from '../../helpers/bookmarks'
@@ -36,6 +37,7 @@ export default function* () {
 	yield takeEvery(BOOKMARK_REPARSE, reparse)
 	yield takeEvery(BOOKMARK_MOVE, move)
 	yield takeEvery(BOOKMARK_REORDER, reorder)
+	yield takeEvery(BOOKMARK_ACCESS, access)
 
 	//single
 	yield takeEvery(BOOKMARK_LOAD_REQ, loadBookmark)
@@ -46,6 +48,13 @@ export default function* () {
 
 	//many
 	yield takeEvery(BOOKMARKS_CREATE_REQ, createBookmarks)
+}
+
+// Nothing shows it at once: the counts come with the Bookmark next time it loads. A failed one is not retried.
+function* access({ _id, at }) {
+	try {
+		yield call(Api.put, `raindrop/${_id}/access`, { at })
+	} catch (e) {}
 }
 
 function* loadBookmark({ ignore = false, _id, onSuccess, onFail }) {

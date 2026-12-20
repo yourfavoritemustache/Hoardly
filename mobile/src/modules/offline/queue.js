@@ -15,9 +15,10 @@ const subscribe = (listener) => (listeners.add(listener), () => listeners.delete
 export const pendingCount = () => read('changes').length
 export const usePending = () => useSyncExternalStore(subscribe, pendingCount)
 
-// Bookmark endpoints only: saves, edits, moves, Tags, Trash and restores, one or selected. Not raindrop/file: the
-// shared file may be gone by the time the network is back.
-export const queueable = (method, path) => method != 'GET' && /^raindrops?(\/-?\d+)?$/.test(path)
+// Bookmark endpoints only: saves, edits, moves, Tags, Trash and restores, one or selected, and accesses. Not
+// raindrop/file: the shared file may be gone by the time the network is back.
+export const queueable = (method, path) =>
+	method != 'GET' && /^(raindrops?(\/-?\d+)?|raindrop\/-?\d+\/access)$/.test(path)
 
 // A Bookmark saved offline has a negative id until the server gives it one
 let seq = 0

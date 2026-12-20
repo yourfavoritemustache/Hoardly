@@ -6,6 +6,12 @@ import { compact } from '~modules/format/number'
 import CollectionIcon from '~co/collections/item/icon'
 
 const r = /^-?([\w.]+):|(#|❤️)/
+const accessedTitles = {
+	never: 'neverAccessed',
+	'<24h': 'accessedDay',
+	'<7d': 'accessedWeek',
+	'>30d': 'accessedMonthAgo',
+}
 
 export default function useItemInfo({ _id, query = '', count, top, ...other }) {
 	const [_q, key, tag] = query.match(r) || []
@@ -21,6 +27,11 @@ export default function useItemInfo({ _id, query = '', count, top, ...other }) {
 			icon = 'calendar'
 			if (top) title = t.s('createdDate')
 			else title = monthDate(_id)
+			break
+
+		case 'accessed':
+			icon = 'history'
+			title = t.s(top ? 'lastAccessed' : accessedTitles[_id])
 			break
 
 		case '#':

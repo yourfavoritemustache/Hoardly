@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo } from 'react'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { oneAccess } from '~data/actions/bookmarks'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { target, environment, openTab } from '~target'
 import Bookmarks from '~co/bookmarks'
@@ -8,6 +9,7 @@ export default function PageMySpaceBookmarks({ cId, search, itemId }) {
 	const { pathname } = useLocation()
 	let { raindrops_click } = useSelector((state) => state.config)
 	const navigate = useNavigate()
+	const dispatch = useDispatch()
 
 	const onBookmarkClick = useCallback(
 		(item) => {
@@ -19,6 +21,7 @@ export default function PageMySpaceBookmarks({ cId, search, itemId }) {
 					return false
 
 				case 'new_tab':
+					dispatch(oneAccess(item._id))
 					openTab(item.link, true)
 					if (target == 'extension' && !environment.includes('sidepanel')) window.close()
 					return true
@@ -28,7 +31,7 @@ export default function PageMySpaceBookmarks({ cId, search, itemId }) {
 					return true
 			}
 		},
-		[navigate, raindrops_click],
+		[navigate, dispatch, raindrops_click],
 	)
 
 	const events = useMemo(

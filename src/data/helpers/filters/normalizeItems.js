@@ -1,4 +1,4 @@
-export const normalizeItems = ({ tags, duplicate, important, note, notag, types, reminder, created }) => {
+export const normalizeItems = ({ tags, duplicate, important, note, notag, types, reminder, created, accessed }) => {
 	let items = []
 
 	if (important && important.count)
@@ -19,6 +19,13 @@ export const normalizeItems = ({ tags, duplicate, important, note, notag, types,
 	if (created && created.length) {
 		items.push({ _id: 'created', count: created.length, query: 'created:', top: true })
 		items.push(...created.map((date) => ({ ...date, query: `created:${date._id} ` })))
+	}
+
+	// never, <24h, <7d, >30d: those that find any
+	const accessedFound = (accessed || []).filter((a) => a.count)
+	if (accessedFound.length) {
+		items.push({ _id: 'accessed', count: accessedFound.length, query: 'accessed:', top: true })
+		items.push(...accessedFound.map((a) => ({ ...a, query: `accessed:${a._id} ` })))
 	}
 
 	if (duplicate && duplicate.count)
