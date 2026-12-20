@@ -14,6 +14,10 @@ Default five roles (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
 
+### Releases
+
+Version bumps, release tags and Android release builds: `docs/agents/releases.md`.
+
 ### Workflow
 
 - Edit files with Edit/Write. Shell scripts (heredocs, `sed`, `python`, `node -e`) mangle quotes, backslashes and line endings.
