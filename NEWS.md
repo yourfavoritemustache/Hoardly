@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Faster Android release builds (#128, 2026-12-20)
+
+The `android-release` workflow builds for 64-bit ARM phones only (`arm64-v8a`) unless the run picks all four processor types (new `architectures` input): React Native's C++ is compiled once instead of four times. The C++ goes through ccache, its cache kept between runs with `actions/cache`. `org.gradle.caching=true` in `mobile/android/gradle.properties` turns on Gradle's build cache, and `setup-gradle` now saves its cache from any branch, not only `main`. A run's log ends with ccache's hit counts. `docs/android.md` says so. App code unchanged. An APK built this way doesn't install on 32-bit ARM phones or x86 emulators.
+
 ## English and Italian only (#105, 2026-12-19)
 
 The web app, the extension and the Android app offer only English and Italian: the other 16 translations (`da`, `de`, `es`, `fi`, `fr`, `hi`, `ja`, `ko`, `nl`, `pl`, `pt_BR`, `ru`, `sv`, `tr`, `zh-Hans`, `zh-Hant`) are deleted from `src/assets/languages/` and `mobile/src/assets/languages/`, with the code that loaded them. The language settings list the two. A browser, device or saved setting in a removed language shows English. The extension build emits `_locales` for `en` and `it` only. New Jest test: Android keeps Italian and falls back to English for a removed language. Not run on the emulator or in a browser.
