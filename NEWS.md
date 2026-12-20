@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Android APK built for each release tag (commit, 2026-12-20)
+
+`android-release` now also runs on a pushed `vX.Y.Z` tag: the APK's version is the tag's (it warns if `mobile/package.json` differs), and the run creates the tag's GitHub Release with `hoardly-X.Y.Z.apk` and the release's `NEWS.md` section as notes. A `-rc.N` tag makes a pre-release; a `X.0.0` release adds a line that older installs may stop working. Tag runs build for `arm64-v8a`. A run by hand stays a test build, now versioned `X.Y.Z-dev.<run>` (was `1.0.<run>`). `docs/agents/releases.md` and `docs/android.md` updated. Not yet run on a tag.
+
 ## Release 1.1.0 (tag `v1.1.0`, 2026-12-20)
 
 Hoardly 1.1.0: tag `v1.1.0` (this commit), version 1.1.0 in `package.json` and `mobile/package.json`, the first release under `docs/agents/releases.md`. It holds every entry below back to Release 1.0: the Android app at parity with the web app (#80–#108), Reminder notifications on the phone, automatic backups, Bookmarks downloaded, saved and edited offline, merging Collections, Tags sort and search synced across devices, English and Italian only, and fixes. Also `06696a8`, merged without a pull request, which fixes references to the squashed mobile import commits (`.git-blame-ignore-revs`, ADR 0003). Every migration up to `20261220000000_tags_sort_relevance` is applied to the hosted project. The APK keeps its `1.0.<run>` version until the `android-release` workflow reads the tag.

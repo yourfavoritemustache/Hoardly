@@ -34,7 +34,7 @@ Once, in the repo's Settings → Secrets and variables → Actions:
 - Variables: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (the hosted project's)
 - Secrets: `ANDROID_KEYSTORE_BASE64` (the keystore file as base64: `base64 -w0 hoardly-release.keystore` in Bash, `[Convert]::ToBase64String([IO.File]::ReadAllBytes("hoardly-release.keystore"))` in PowerShell), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`hoardly`), `ANDROID_KEY_PASSWORD`
 
-Then Actions → **android-release** → **Run workflow**. When it ends, download the `hoardly-<n>` artifact from the run's page: a zip holding `app-release.apk`. Each run's number is the app's version code, so each APK installs over the last. The APK is for 64-bit ARM phones (`arm64-v8a`, nearly every current phone) unless you pick all four processor types when starting the run, which takes longer. Runs keep their compiled C++ (ccache) and Gradle's build cache, so a run after the first is faster while the packages don't change.
+A pushed release tag (`vX.Y.Z`, see `docs/agents/releases.md`) runs **android-release** on its own: the APK, `hoardly-X.Y.Z.apk`, is attached to the tag's GitHub Release (Releases on the repo's page). For a test build, Actions → **android-release** → **Run workflow**; when it ends, download the `hoardly-X.Y.Z-dev.<n>` artifact from the run's page: a zip holding `app-release.apk`. Each run's number is the app's version code, so each APK installs over the last. The APK is for 64-bit ARM phones (`arm64-v8a`, nearly every current phone) unless you pick all four processor types when starting the run, which takes longer. Runs keep their compiled C++ (ccache) and Gradle's build cache, so a run after the first is faster while the packages don't change.
 
 ### On your computer (Linux, macOS, WSL)
 

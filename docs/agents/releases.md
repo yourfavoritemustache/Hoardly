@@ -23,4 +23,6 @@ Tag only once that release's migrations are applied to the hosted project. Tag a
 
 ## Android build
 
-The APK's `versionName` is the release version; its `versionCode` is the `android-release` run number, which only grows (Android refuses a lower one). Until the workflow changes, its APK version does not match the tag. Target: it runs on a pushed `v*` tag, takes `APP_VERSION` from the tag, and attaches the APK to that tag's GitHub Release.
+Pushing the tag runs `android-release`: it builds the APK (`arm64-v8a`) and creates the tag's GitHub Release with `hoardly-X.Y.Z.apk` and this release's `NEWS.md` section as notes; a `X.0.0` release adds a line that older installs may stop working until updated. The APK's `versionName` is the tag's version; its `versionCode` is the run number, which only grows (Android refuses a lower one). A run by hand is a test build, `X.Y.Z-dev.<run>`, left as the run's artifact.
+
+To try a release's APK before tagging it, push a pre-release tag such as `v1.2.0-rc.1` (no release commit needed): its GitHub Release is marked pre-release. Done when the tag's Release lists the APK.

@@ -1,7 +1,10 @@
 name: android-release
 
-# Run by hand (Actions → android-release → Run workflow); the signed APK is the run's artifact. Setup: docs/android.md
+# Runs on a pushed release tag (vX.Y.Z, or vX.Y.Z-rc.N as a pre-release) and attaches the APK to its GitHub Release;
+# run by hand (Actions → android-release → Run workflow) for a test build, the run's artifact. Setup: docs/android.md
 on:
+  push:
+    tags: ['v*.*.*']
   workflow_dispatch:
     inputs:
       architectures:
@@ -15,8 +18,12 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       CCACHE_DIR: /home/runner/.ccache
+      # A tag push has no inputs
+      ARCHITECTURES: ${{ inputs.architectures || 'arm64-v8a' }}
     defaults:
       run:
         working-directory: mobile
@@ -42,19 +49,28 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ env.CCACHE_DIR }}
-          key: ccache-${{ inputs.architectures }}-${{ hashFiles('mobile/package-lock.json') }}-${{ github.run_id }}
+          key: ccache-${{ env.ARCHITECTURES }}-${{ hashFiles('mobile/package-lock.json') }}-${{ github.run_id }}
           restore-keys: |
-            ccache-${{ inputs.architectures }}-${{ hashFiles('mobile/package-lock.json') }}-
-            ccache-${{ inputs.architectures }}-
+            ccache-${{ env.ARCHITECTURES }}-${{ hashFiles('mobile/package-lock.json') }}-
+            ccache-${{ env.ARCHITECTURES }}-
       - name: .env
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           test -n "$SUPABASE_URL" && test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "::error::Set the SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY variables"; exit 1; }
+          # versionName from the tag, or package.json's version marked as a test build
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            APP_VERSION="${GITHUB_REF_NAME#v}"
+            test "${APP_VERSION%%-*}" = "$(node -p "require('./package.json').version")" \
+              || echo "::warning::Tag $GITHUB_REF_NAME does not match mobile/package.json's version"
+          else
+            APP_VERSION="$(node -p "require('./package.json').version")-dev.$GITHUB_RUN_NUMBER"
+          fi
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
           # versionCode from the run number, so each APK installs over the last
-          printf 'APP_VERSION_CODE=%s\nAPP_VERSION=1.0.%s\nSUPABASE_URL=%s\nSUPABASE_PUBLISHABLE_KEY=%s\n' \
-            "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" "$SUPABASE_URL" "$SUPABASE_PUBLISHABLE_KEY" > .env
+          printf 'APP_VERSION_CODE=%s\nAPP_VERSION=%s\nSUPABASE_URL=%s\nSUPABASE_PUBLISHABLE_KEY=%s\n' \
+            "$GITHUB_RUN_NUMBER" "$APP_VERSION" "$SUPABASE_URL" "$SUPABASE_PUBLISHABLE_KEY" > .env
       # Without the keystore the build would sign with the runner's throwaway debug key, which can't update an installed app
       - name: Keystore
         env:
@@ -67,7 +83,7 @@ jobs:
             || { echo "::error::Set the ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD secrets"; exit 1; }
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
       - run: npm ci
-      - run: npm run build -- -PreactNativeArchitectures=${{ inputs.architectures }}
+      - run: npm run build -- -PreactNativeArchitectures=${{ env.ARCHITECTURES }}
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
@@ -83,7 +99,26 @@ jobs:
       - name: ccache hits
         run: ccache --show-stats
       - uses: actions/upload-artifact@v4
+        if: github.ref_type != 'tag'
         with:
-          name: hoardly-${{ github.run_number }}
+          name: hoardly-${{ env.APP_VERSION }}
           path: mobile/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+      - name: GitHub Release
+        if: github.ref_type == 'tag'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="hoardly-$APP_VERSION.apk"
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk "$apk"
+          # Notes: this release's NEWS.md section (an rc uses its final version's, if written yet)
+          base="${APP_VERSION%%-*}"
+          awk -v h="## Release $base " 'index($0, h) == 1 { on = 1; next } on && /^## / { exit } on' NEWS.md > notes.md
+          test -s notes.md || echo "Hoardly $APP_VERSION" > notes.md
+          case "$APP_VERSION" in
+            *-*) flags=--prerelease ;;
+            *.0.0) flags= ; printf '\n**Major release:** older installs of the app or the extension may stop working until updated.\n' >> notes.md ;;
+            *) flags= ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" "$apk" --title "Hoardly $APP_VERSION" --notes-file notes.md --verify-tag $flags
