@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Release 1.1.0 (tag `v1.1.0`, 2026-12-20)
+
+Hoardly 1.1.0: tag `v1.1.0` (this commit), version 1.1.0 in `package.json` and `mobile/package.json`, the first release under `docs/agents/releases.md`. It holds every entry below back to Release 1.0: the Android app at parity with the web app (#80–#108), Reminder notifications on the phone, automatic backups, Bookmarks downloaded, saved and edited offline, merging Collections, Tags sort and search synced across devices, English and Italian only, and fixes. Also `06696a8`, merged without a pull request, which fixes references to the squashed mobile import commits (`.git-blame-ignore-revs`, ADR 0003). Every migration up to `20261220000000_tags_sort_relevance` is applied to the hosted project. The APK keeps its `1.0.<run>` version until the `android-release` workflow reads the tag.
+
 ## Release versioning for agents (#138, 2026-12-20)
 
 New `docs/agents/releases.md`, linked from `CLAUDE.md`: tags are `vMAJOR.MINOR.PATCH`, one version for the web app, extension and Android app, when to bump major, minor or patch, the release commit (a `NEWS.md` entry, `package.json` and `mobile/package.json` versions, through a pull request, the annotated tag on the squash-merged commit, after the hosted migrations), and the Android build's version. The `android-release` workflow is unchanged: running it on a tag is noted as the target. No app code changed.
