@@ -706,6 +706,20 @@ describe('adapter Groups', () => {
 			['update_settings', { patch: { reminder_email: true } }],
 		])
 	})
+
+	it('keeps Tags sort and search by relevance, so every device has them', async () => {
+		const client = fakeRpc({ update_settings: ({ patch }) => [{ ...defaultSettings, groups: [], ...patch }] })
+		const call = adapter({ auth, rpc: client.rpc })
+		expect((await call('PUT', 'user', { config: { tags_sort: '-count' } })).user.config.tags_sort).toBe('-count')
+		expect((await call('PUT', 'user', { config: { tags_sort: '_id' } })).user.config.tags_sort).toBe('_id')
+		const { user } = await call('PUT', 'user', { config: { raindrops_search_by_score: false } })
+		expect(user.config.raindrops_search_by_score).toBe(false)
+		expect(client.calls).toEqual([
+			['update_settings', { patch: { tags_sort: 'count' } }],
+			['update_settings', { patch: { tags_sort: 'name' } }],
+			['update_settings', { patch: { search_by_relevance: false } }],
+		])
+	})
 })
 
 describe('adapter sidebar', () => {

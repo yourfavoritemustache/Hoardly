@@ -304,6 +304,8 @@ describe.skipIf(!url || !key || !serviceKey)('Views, sorts and settings against 
 			raindrops_sort: 'title',
 			raindrops_buttons: ['edit'],
 			theme: 'night',
+			tags_sort: '-count',
+			raindrops_search_by_score: false,
 		}
 		await call('PUT', 'user', { config })
 		expect((await call('GET', 'user')).user.config).toMatchObject(config)
