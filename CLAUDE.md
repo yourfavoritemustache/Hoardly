@@ -16,7 +16,7 @@ Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
 
 ### Releases
 
-Version bumps, release tags and Android release builds: `docs/agents/releases.md`.
+Version bumps, release tags and Android release builds: `docs/agents/releases.md`. Every PR gets one label: `release:major`, `release:minor`, `release:patch` or `release:none`.
 
 ### Workflow
 

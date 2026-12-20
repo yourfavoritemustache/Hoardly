@@ -1,0 +1,17 @@
+name: release-label
+
+# Every PR names its release bump, read by release.yml. Its own workflow so a label change doesn't rerun check.yml
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: One release label
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          n="$(echo "$LABELS" | jq '[.[] | select(test("^release:(major|minor|patch|none)$"))] | length')"
+          test "$n" = 1 || { echo "::error::Add one label: release:major, release:minor, release:patch or release:none"; exit 1; }
