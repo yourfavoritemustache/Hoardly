@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Reminder preset: Tonight (#140, 2026-12-20)
+
+New first Reminder preset, "Tonight" ("Stasera"), on web and Android: 21:00 in the device's time zone, or 21:00 tomorrow from 21:00 on. The other presets and the plain-click default (this weekend, or next week on a weekend) are unchanged. `reminderPresets` in `src/data/helpers/reminders.js`; Vitest tests extended. Not run on the emulator.
+
 ## Android APK built for each release tag (commit, 2026-12-20)
 
 `android-release` now also runs on a pushed `vX.Y.Z` tag: the APK's version is the tag's (it warns if `mobile/package.json` differs), and the run creates the tag's GitHub Release with `hoardly-X.Y.Z.apk` and the release's `NEWS.md` section as notes. A `-rc.N` tag makes a pre-release; a `X.0.0` release adds a line that older installs may stop working. Tag runs build for `arm64-v8a`. A run by hand stays a test build, now versioned `X.Y.Z-dev.<run>` (was `1.0.<run>`). `docs/agents/releases.md` and `docs/android.md` updated. Not yet run on a tag.
