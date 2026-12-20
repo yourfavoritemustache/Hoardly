@@ -11,14 +11,16 @@ import {
 	SELECT_MODE_DISABLE,
 } from 'data/constants/bookmarks'
 import { USER_NOT_AUTHORIZED } from 'data/constants/user'
+import { COLLECTIONS_LOAD_SUCCESS } from 'data/constants/collections'
 import { getChildrens } from 'data/helpers/collections'
-import { OFFLINE_DOWNLOAD, fetchSpace, save, refresh, remove, removeDownloads } from '.'
+import { OFFLINE_DOWNLOAD, fetchSpace, save, refresh, remove, removeDownloads, setOffline } from '.'
 
 // Downloads Bookmarks for offline use and keeps the downloaded ones in step with what the server sends: new details
 // when one is loaded or changed, gone when one is Trashed or deleted. Signing out removes them all.
 export default function* offline() {
 	yield takeEvery(OFFLINE_DOWNLOAD, download)
 	yield takeEvery([SPACE_LOAD_SUCCESS, SPACE_NEXTPAGE_SUCCESS], ({ items, offline }) => !offline && refresh(items))
+	yield takeEvery([SPACE_LOAD_SUCCESS, COLLECTIONS_LOAD_SUCCESS], ({ offline }) => !offline && setOffline(false))
 	yield takeEvery([BOOKMARK_LOAD_SUCCESS, BOOKMARK_UPDATE_SUCCESS, BOOKMARK_DRAFT_LOAD_SUCCESS], ({ item }) =>
 		refresh([].concat(item)),
 	)

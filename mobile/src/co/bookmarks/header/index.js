@@ -42,7 +42,9 @@ export default function BookmarksHeader({ spaceId, navigation }) {
 		if (main == 'loaded')
 			title = `${foundCount < SPACE_PER_PAGE ? foundCount : '∞'} ${t.s('bookmarks')} ${t.s('found').toLowerCase()}`
 		else title = `${t.s('defaultCollection-0')} ${t.s('bookmarks')}…`
-	} else title = `${count} ${t.s('bookmarks')}`
+	}
+	// Offline, the Collection's count is the server's: count what the phone holds
+	else title = `${offline ? foundCount : count} ${t.s('bookmarks')}`
 
 	return (
 		<>

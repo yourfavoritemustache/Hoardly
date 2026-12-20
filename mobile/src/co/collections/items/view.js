@@ -16,6 +16,7 @@ import {
 	expandTo,
 } from 'data/actions/collections'
 import { makeTreeFlat, makeCollectionsStatus } from 'data/selectors/collections'
+import { OFFLINE_SPACE, downloadedCount, useOffline } from 'modules/offline'
 
 import ItemContainer from 'co/collections/item'
 import GroupContainer from 'co/collections/group'
@@ -39,6 +40,13 @@ const getItemLayout = (data, index) => ({
 
 const onScrollToIndexFailed = () => {}
 
+// Offline bookmarks, after Unsorted
+function withOfflineRow(tree) {
+	const at = tree.findIndex((row) => row.item?._id == -1) + 1
+	const item = { _id: OFFLINE_SPACE, title: t.s('offlineBookmarks'), count: downloadedCount() }
+	return [...tree.slice(0, at), { type: 'collection', level: 0, item }, ...tree.slice(at)]
+}
+
 export default function CollectionsItemsView(props) {
 	const {
 		treeProps,
@@ -52,6 +60,7 @@ export default function CollectionsItemsView(props) {
 		selectedId,
 		groupSelectable,
 		showEmptyState,
+		showOffline,
 		snapToOffsets,
 		contentOffset,
 		navigation,
@@ -62,7 +71,9 @@ export default function CollectionsItemsView(props) {
 	const getTree = useMemo(() => makeTreeFlat(), [])
 	const getCollectionsStatus = useMemo(() => makeCollectionsStatus(), [])
 
-	const data = useSelector((state) => getTree(state, treeProps))
+	const tree = useSelector((state) => getTree(state, treeProps))
+	const offline = useOffline() && showOffline
+	const data = useMemo(() => (offline ? withOfflineRow(tree) : tree), [tree, offline])
 	const status = useSelector((state) => getCollectionsStatus(state))
 
 	const sortable = useRef(null)

@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import Api from 'data/modules/api'
 import {
 	getBookmark,
@@ -24,6 +25,20 @@ export const downloadOffline = ({ ids, spaceId, collectionIds, groupId }) => ({
 })
 
 export const downloadedCount = () => allBookmarks().length
+
+// The space of every downloaded Bookmark, listed on the home screen while offline
+export const OFFLINE_SPACE = -2
+
+// Offline from a request the server never answered until one it answers
+let offline = false
+const listeners = new Set()
+export function setOffline(value) {
+	if (value == offline) return
+	offline = value
+	listeners.forEach((listener) => listener())
+}
+const subscribe = (listener) => (listeners.add(listener), () => listeners.delete(listener))
+export const useOffline = () => useSyncExternalStore(subscribe, () => offline)
 
 export const removeDownloads = clear
 
@@ -96,6 +111,7 @@ function toBase64(buffer) {
 // Answers a request the server never got an answer to from the downloads: a Bookmark, or a space's downloaded
 // Bookmarks. A search with a filter (`type:`, `reminder:`) is not answered, so it fails as it would without downloads.
 export async function standIn(method, url, error) {
+	setOffline(true)
 	const [path, query] = url.split('?')
 	const params = new URLSearchParams(query)
 
@@ -122,8 +138,9 @@ export async function standIn(method, url, error) {
 	throw error
 }
 
-// 0 is All (outside Trash), -1 Unsorted, -99 Trash
-const inSpace = (item, spaceId) => (spaceId == 0 ? item.collectionId != -99 : item.collectionId == spaceId)
+// 0 is All (outside Trash), as is the offline space; -1 Unsorted, -99 Trash
+const inSpace = (item, spaceId) =>
+	spaceId == 0 || spaceId == OFFLINE_SPACE ? item.collectionId != -99 : item.collectionId == spaceId
 
 // A word matches the title, description, link, Note or a Tag; #word matches a Tag exactly
 function matches(item, word) {

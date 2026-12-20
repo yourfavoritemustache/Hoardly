@@ -195,6 +195,33 @@ it('says a download needs the network', async () => {
 	)
 })
 
+it('downloads one Bookmark from its swipe button', async () => {
+	await fireEvent.press(await screen.findByText('Projects'))
+	await fireEvent.press(await screen.findByLabelText('Download for offline use Second page'))
+	await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('1 bookmarks downloaded for offline use'))
+
+	goOffline()
+	await refresh()
+
+	expect(await screen.findByText('Second page')).toBeTruthy()
+	expect(screen.queryByText('First page')).toBeNull()
+	expect(screen.getByText('1 bookmarks')).toBeTruthy()
+})
+
+it('lists every download under Offline bookmarks on the home screen, only while offline', async () => {
+	await downloadProjects()
+	expect(screen.queryByText('Offline bookmarks')).toBeNull()
+
+	goOffline()
+	await backInForeground()
+	await fireEvent.press(await screen.findByText('Offline bookmarks'))
+
+	expect(await screen.findByText('Draft page')).toBeTruthy()
+	expect(screen.getByText('First page')).toBeTruthy()
+	expect(screen.queryByText('Loose page')).toBeNull()
+	expect(screen.getByText('3 bookmarks')).toBeTruthy()
+})
+
 // Picks one of an Alert's buttons by its text
 const choose = (text) =>
 	Alert.alert.mockImplementation((title, message, buttons) => buttons?.find((b) => b.text == text)?.onPress?.())
