@@ -1,0 +1,54 @@
+name: release
+
+# After each push to main: tags the merged release PR's commit (vX.Y.Z, from package.json) and runs android-release
+# on it, or else opens or updates the standing release PR (branch release/next). docs/agents/releases.md
+on:
+  push:
+    branches: [main]
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      # package.json names a version with no tag yet: the release PR was just merged
+      - name: Tag
+        id: tag
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then exit 0; fi
+          # The commit that set the version, not a later one pushed before this run
+          git tag -a "$tag" -m "Hoardly ${tag#v}" "$(git log -1 --format=%H -G'"version"' -- package.json)"
+          git push origin "$tag"
+          # A tag pushed with GITHUB_TOKEN starts no workflow; a dispatch does
+          gh workflow run android-release.yml --ref "$tag"
+          echo "tagged=$tag" >> "$GITHUB_OUTPUT"
+      - name: Release PR
+        if: steps.tag.outputs.tagged == ''
+        run: |
+          git checkout -B release/next
+          version="$(node scripts/release.mjs "$RUNNER_TEMP/body.md")"
+          if [ -z "$version" ]; then echo 'Nothing to release'; exit 0; fi
+          git commit -am "Release $version"
+          git push -f origin release/next
+          if gh pr view release/next --json state -q .state | grep -qx OPEN; then
+            gh pr edit release/next --title "Release $version" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --head release/next --base main --title "Release $version" --body-file "$RUNNER_TEMP/body.md" --label release:none
+          fi

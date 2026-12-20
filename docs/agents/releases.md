@@ -11,18 +11,23 @@ How to version and tag a Hoardly release. A release is a tag on `main`; `NEWS.md
   - **MINOR**: a new feature.
   - **PATCH**: fixes only.
 
-## Release commit
+## Release label
 
-One pull request, squash-merged; the tag points at its commit on `main`:
+Every pull request carries one label naming its bump: `release:major`, `release:minor`, `release:patch` or `release:none` (docs, CI, tooling). Set it when opening the PR (`gh pr create --label release:minor`); the `release-label` check fails without exactly one. A PR merged before the labels counts as `release:none`.
 
-1. Add ``## Release X.Y.Z (tag `vX.Y.Z`, YYYY-MM-DD)`` at the top of `NEWS.md`, naming what it holds and any commit merged without a PR (see the Release 1.0 entry).
-2. Set `version` to `X.Y.Z` in `package.json` (the extension manifest reads it) and in `mobile/package.json`, then run `npm install --package-lock-only --ignore-scripts` in the root and in `mobile/` so both lockfiles match.
-3. Once merged, pull `main` and tag the squash commit annotated: `git tag -a vX.Y.Z -m "Hoardly X.Y.Z"`, then push the tag. Done when `git rev-parse vX.Y.Z^{commit}` equals `origin/main` at the merge.
+## Release PR
 
-Tag only once that release's migrations are applied to the hosted project. Tag a coherent batch of work (an epic such as Android parity, offline or backups), not each PR.
+The `release` workflow (`.github/workflows/release.yml`, logic in `scripts/release.mjs`) runs on each push to `main`:
+
+- It keeps one open PR, `Release X.Y.Z`, on branch `release/next`, rebuilt from `main` each time: the largest bump among the PRs since the last `vX.Y.Z` tag, ``## Release X.Y.Z (tag `vX.Y.Z`, date)`` at the top of `NEWS.md` listing them (and commits merged without a PR), `version` in `package.json` (the extension manifest reads it) and `mobile/package.json`, both lockfiles. No PR while every PR since the tag is `release:none`. Its body lists the migrations added since the tag.
+- When `package.json` names a version with no tag yet (the release PR was just merged), it tags that commit `vX.Y.Z` (`Hoardly X.Y.Z`) and starts `android-release` on the tag. If the start failed after the tag was pushed, start it by hand: `gh workflow run android-release.yml --ref vX.Y.Z`.
+
+The maintainer decides when to release by squash-merging the release PR; merging it means its migrations are applied to the hosted project. Edit its version or entry just before merging: the next merge to `main` rebuilds the branch. Release a coherent batch of work (an epic such as Android parity, offline or backups), not each PR. Never change `version` in another PR: it would be tagged.
+
+Setup: Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests" on. A PR opened by the workflow runs no checks (GitHub starts none for its token).
 
 ## Android build
 
-Pushing the tag runs `android-release`: it builds the APK (`arm64-v8a`) and creates the tag's GitHub Release with `hoardly-X.Y.Z.apk` and this release's `NEWS.md` section as notes; a `X.0.0` release adds a line that older installs may stop working until updated. The APK's `versionName` is the tag's version; its `versionCode` is the run number, which only grows (Android refuses a lower one). A run by hand is a test build, `X.Y.Z-dev.<run>`, left as the run's artifact.
+The tag runs `android-release` (pushed by hand, or started by the `release` workflow): it builds the APK (`arm64-v8a`) and creates the tag's GitHub Release with `hoardly-X.Y.Z.apk` and this release's `NEWS.md` section as notes; a `X.0.0` release adds a line that older installs may stop working until updated. The APK's `versionName` is the tag's version; its `versionCode` is the run number, which only grows (Android refuses a lower one). A run by hand is a test build, `X.Y.Z-dev.<run>`, left as the run's artifact.
 
 To try a release's APK before tagging it, push a pre-release tag such as `v1.2.0-rc.1` (no release commit needed): its GitHub Release is marked pre-release. Done when the tag's Release lists the APK.

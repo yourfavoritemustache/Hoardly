@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Releases through a standing release PR (#146, 2026-12-20)
+
+New `release` workflow: after each merge to `main` it opens or updates one PR, `Release X.Y.Z` (branch `release/next`), with the largest bump among the PRs since the last `vX.Y.Z` tag, the release entry at the top of `NEWS.md` listing them, `version` in `package.json` and `mobile/package.json` and both lockfiles, and the migrations added since the tag; none while every PR is `release:none`. Merging it tags the commit `vX.Y.Z` and starts `android-release` on the tag. Every PR now needs one label, `release:major`, `release:minor`, `release:patch` or `release:none` (new `release-label` check; labels created; a PR merged before counts as `none`). Logic in `scripts/release.mjs`, with a Vitest test for the `NEWS.md` entry. Repo setting "Allow GitHub Actions to create and approve pull requests" turned on. `docs/agents/releases.md` and `CLAUDE.md` updated. Not yet run on GitHub; `-rc.N` tags stay manual.
+
 ## Reminder preset: Tonight (#140, 2026-12-20)
 
 New first Reminder preset, "Tonight" ("Stasera"), on web and Android: 21:00 in the device's time zone, or 21:00 tomorrow from 21:00 on. The other presets and the plain-click default (this weekend, or next week on a weekend) are unchanged. `reminderPresets` in `src/data/helpers/reminders.js`; Vitest tests extended. Not run on the emulator.
