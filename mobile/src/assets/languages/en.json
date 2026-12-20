@@ -481,5 +481,8 @@
 	"offlineNoConnection": "No connection. Try again when online.",
 	"offlineList": "Offline: downloaded bookmarks only",
 	"offlineBookmarks": "Offline bookmarks",
-	"offlineRemoveAll": "Remove all downloaded bookmarks from this phone?"
+	"offlineRemoveAll": "Remove all downloaded bookmarks from this phone?",
+	"offlineChanges": "Changes made offline",
+	"offlineChangesCount": "{0} changes waiting",
+	"offlineChangesFailed": "{0} changes made offline could not be saved"
 }

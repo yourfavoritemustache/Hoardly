@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
-import { NativeModules } from 'react-native'
+import { AppState, NativeModules } from 'react-native'
 import { useDispatch, useSelector } from 'react-redux'
 import { set } from 'data/actions/config'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { Bootstrap } from '../../index'
 import ExtensionRegistry from '../../extension'
-import { account, data, recordSaves } from '../../test/supabase'
+import { account, client, data, recordSaves } from '../../test/supabase'
 
 jest.mock('data/modules/supabase', () => require('../../test/supabase').client)
 
@@ -158,4 +158,39 @@ it('carries on with the share after a two-factor sign-in', async () => {
 	await fireEvent.changeText(await screen.findByPlaceholderText('Enter an authenticator app code'), '123456')
 
 	expect(await screen.findByDisplayValue('Cats')).toBeTruthy()
+})
+
+// No answer from the server, as supabase-js reports a failed fetch
+const noAnswer = { data: null, error: { message: 'TypeError: Network request failed', code: '' }, status: 0 }
+
+// RN's AppState mock records listeners only (the first, index.js's, needs a real client)
+const backOnline = (rpc) => {
+	client.rpc = rpc
+	return act(async () => {
+		for (const [event, listener] of AppState.addEventListener.mock.calls.slice(1))
+			if (event == 'change') listener('active')
+	})
+}
+
+it('saves a shared link offline, and sends it once back online', async () => {
+	// Signed in on an earlier share; the phone keeps the session
+	await renderShare()
+	await screen.findByText('Save')
+	await act(() => new Promise((resolve) => setTimeout(resolve, 100)))
+	await screen.unmount()
+	const online = client.rpc
+	client.rpc = async () => noAnswer
+	try {
+		await renderShare()
+		await fireEvent.press(await screen.findByText('Save'))
+
+		await waitFor(() => expect(ShareViewController.close).toHaveBeenCalled())
+		expect(saved).toEqual([])
+
+		await backOnline(online)
+
+		await waitFor(() => expect(saved).toMatchObject([{ url: 'https://youtu.be/cats', title: 'Cats' }]))
+	} finally {
+		client.rpc = online
+	}
 })

@@ -11,6 +11,7 @@ import {
 	dropCoverIfUnused,
 	clear,
 } from './store'
+import { queue, queueable, sending } from './queue'
 
 export const OFFLINE_DOWNLOAD = 'OFFLINE_DOWNLOAD'
 
@@ -110,12 +111,24 @@ function toBase64(buffer) {
 
 // Answers a request the server never got an answer to from the downloads: a Bookmark, or a space's downloaded
 // Bookmarks. A search with a filter (`type:`, `reminder:`) is not answered, so it fails as it would without downloads.
-export async function standIn(method, url, error) {
+// A change to Bookmarks is queued, to be sent once back online (./queue).
+export async function standIn(method, url, error, data) {
 	setOffline(true)
 	const [path, query] = url.split('?')
 	const params = new URLSearchParams(query)
 
+	if (!sending && queueable(method, path)) return queue(method, url, data)
+
 	if (method == 'GET') {
+		// The share sheet's duplicate check: a downloaded Bookmark with the link
+		if (path == 'import/url/exists')
+			return {
+				result: true,
+				ids: allBookmarks()
+					.filter((b) => b.link == params.get('url'))
+					.map((b) => b._id),
+			}
+
 		const single = path.match(/^raindrop\/(\d+)$/)
 		if (single) {
 			const item = getBookmark(single[1])

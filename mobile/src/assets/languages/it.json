@@ -439,5 +439,8 @@
 	"offlineNoConnection": "Nessuna connessione. Riprova quando sei online.",
 	"offlineList": "Offline: solo segnalibri scaricati",
 	"offlineBookmarks": "Segnalibri offline",
-	"offlineRemoveAll": "Rimuovere tutti i segnalibri scaricati da questo telefono?"
+	"offlineRemoveAll": "Rimuovere tutti i segnalibri scaricati da questo telefono?",
+	"offlineChanges": "Modifiche fatte offline",
+	"offlineChangesCount": "{0} modifiche in attesa",
+	"offlineChangesFailed": "{0} modifiche fatte offline non sono state salvate"
 }
