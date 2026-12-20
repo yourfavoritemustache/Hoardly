@@ -16,7 +16,16 @@ export default function CollectionMerge({ _id, title, navigation }) {
 	const merge = (to) => {
 		dispatch(unselectAll())
 		dispatch(selectOne(_id, false))
-		dispatch(mergeSelected(to, () => navigation.popToTop(), showError))
+		dispatch(
+			mergeSelected(
+				to,
+				() => navigation.popToTop(),
+				(error) => {
+					dispatch(unselectAll())
+					showError(error)
+				},
+			),
+		)
 	}
 
 	const onSelect = (to) => {
