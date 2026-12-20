@@ -1,6 +1,6 @@
 import React from 'react'
 import { parseDate } from './parse'
-import dateFnsFormat from 'date-fns/format'
+import { format as dateFnsFormat } from 'date-fns'
 
 let _format
 function getFormat() {

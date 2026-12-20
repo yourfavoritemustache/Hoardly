@@ -1,7 +1,5 @@
 import React from 'react'
-import isToday from 'date-fns/isToday'
-import isThisYear from 'date-fns/isThisYear'
-import dateFnsFormat from 'date-fns/format'
+import { isToday, isThisYear, format as dateFnsFormat } from 'date-fns'
 import { parseDate } from './parse'
 
 let _formats = {}

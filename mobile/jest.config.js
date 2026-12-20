@@ -2,7 +2,7 @@ const path = require('path')
 
 module.exports = {
 	preset: '@react-native/jest-preset',
-	// The shared reminders test also runs here: the phone has date-fns 4, the web date-fns 2
+	// The shared reminders test also runs here, on the phone's own packages
 	roots: ['<rootDir>/src', '<rootDir>/../src/data/helpers'],
 	// The root src/data is outside this folder: its packages must still come from mobile/node_modules, as in metro.config.js
 	moduleNameMapper: {
