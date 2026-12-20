@@ -52,7 +52,7 @@ function* sendQueued() {
 	}
 	const failed = takeFailed()
 	if (failed.length)
-		Alert.alert(t.format('offlineChangesFailed', failed.length), failed.map((f) => f.message).join('\n'))
+		Alert.alert(t.plural('offlineChangesFailed', failed.length), failed.map((f) => f.message).join('\n'))
 }
 
 const foreground = () =>
@@ -70,7 +70,7 @@ function* download({ ids, spaceId, collectionIds, groupId }) {
 			: yield call(fetchAll, spaceId, collectionIds, groupId, yield select())
 
 		yield call(save, items)
-		Alert.alert(t.format('offlineDownloaded', items.length))
+		Alert.alert(t.plural('offlineDownloaded', items.length))
 	} catch (error) {
 		Alert.alert(t.s('offlineDownloadFailed'), error.offline ? t.s('offlineNoConnection') : error.message)
 	} finally {

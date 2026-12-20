@@ -31,6 +31,11 @@ const translate = {
 		return formatted
 	},
 
+	// `<key>One` for a count of one (English and Italian have no other singular)
+	plural(key, count) {
+		return this.format(count == 1 && this.strings.en[key + 'One'] ? key + 'One' : key, count)
+	},
+
 	has(key) {
 		return this.strings[this.locale] && this.strings[this.locale][key] ? true : false
 	},

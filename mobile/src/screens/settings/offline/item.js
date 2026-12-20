@@ -33,7 +33,7 @@ export default function OfflineItem({ navigation, last }) {
 				icon='download-cloud-2'
 				color='asphalt'
 				label={t.s('offlineBookmarks')}
-				subLabel={t.format('bookmarksCount', count)}
+				subLabel={t.plural('bookmarksCount', count)}
 				action={count ? 'delete-bin' : ''}
 				onPress={count ? onPress : undefined}
 			/>
@@ -44,7 +44,7 @@ export default function OfflineItem({ navigation, last }) {
 					icon='upload-cloud-2'
 					color='asphalt'
 					label={t.s('offlineChanges')}
-					subLabel={pending == 1 ? t.s('offlineChangesCountOne') : t.format('offlineChangesCount', pending)}
+					subLabel={t.plural('offlineChangesCount', pending)}
 					action=''
 				/>
 			) : null}

@@ -15,7 +15,7 @@ export default function SelectModeActions({ spaceId, navigation }) {
 	const { all, ids } = useSelector((state) => getSelectMode(state, spaceId))
 	const count = ids.length
 
-	const countLabel = t.format('bookmarksCount', all ? t.s('all') : count)
+	const countLabel = all ? t.format('bookmarksCount', t.s('all')) : t.plural('bookmarksCount', count)
 
 	const onRemove = () =>
 		Alert.alert(`${t.s('remove')} ${countLabel}?`, '', [
