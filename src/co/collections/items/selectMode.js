@@ -1,29 +1,42 @@
 import s from './selectMode.module.styl'
 import React from 'react'
 import t from '~t'
+import { connect } from 'react-redux'
 
 import { Confirm } from '~co/overlay/dialog'
 import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 import Preloader from '~co/common/preloader'
+import Popover, { Menu, MenuItem, MenuSection } from '~co/overlay/popover'
+import { SectionTitle } from '~co/common/list'
+import { mergeTargets } from '~data/helpers/collections'
 
-export default class CollectionsSelectMode extends React.Component {
+class CollectionsSelectMode extends React.Component {
 	onSelectAll = () => this.props.actions.selectAll()
 
 	onCancel = () => this.props.actions.unselectAll()
 
-	onMergeSelected = async () => {
+	state = { merge: false }
+
+	mergePin = React.createRef()
+
+	onMergeClick = () => this.setState({ merge: true })
+
+	onMergeClose = () => this.setState({ merge: false })
+
+	onMergeInto = async (to) => {
 		const {
 			selectMode: { ids },
+			items,
 			actions: { mergeSelected },
 		} = this.props
 
 		if (
 			await Confirm(
-				`${t.s('areYouSure')}\n${t.s('merge')} ${ids.length} ${t.s('collectionsCount')}.\n${t.s('mergeCollectionsConfirm')}`,
+				`${t.s('areYouSure')}\n${t.s('merge')} ${ids.length} ${t.s('collectionsCount')} → ${items[to]?.title}.\n${t.s('mergeCollectionsConfirm')}`,
 			)
 		)
-			mergeSelected()
+			mergeSelected(to)
 	}
 
 	onRemoveSelected = async () => {
@@ -39,6 +52,7 @@ export default class CollectionsSelectMode extends React.Component {
 	render() {
 		const {
 			selectMode: { enabled, ids, working },
+			items,
 		} = this.props
 
 		if (!enabled) return null
@@ -66,12 +80,27 @@ export default class CollectionsSelectMode extends React.Component {
 
 							<div className={s.actions}>
 								{ids.length > 1 ? (
-									<Button variant='link' onClick={this.onMergeSelected}>
+									<Button ref={this.mergePin} variant='link' onClick={this.onMergeClick}>
 										<Icon name='duplicates' />
 
 										<span className='hide-on-small-body'>{t.s('merge')}</span>
 									</Button>
 								) : null}
+
+								{this.state.merge && (
+									<Popover pin={this.mergePin} onClose={this.onMergeClose}>
+										<Menu>
+											<MenuSection>
+												<SectionTitle>{t.s('mergeInto')}</SectionTitle>
+											</MenuSection>
+											{mergeTargets(items, ids).map((_id) => (
+												<MenuItem key={_id} onClick={() => this.onMergeInto(_id)}>
+													{items[_id]?.title}
+												</MenuItem>
+											))}
+										</Menu>
+									</Popover>
+								)}
 
 								<Button variant='link' onClick={this.onRemoveSelected}>
 									<Icon name='trash' />
@@ -86,3 +115,5 @@ export default class CollectionsSelectMode extends React.Component {
 		)
 	}
 }
+
+export default connect((state) => ({ items: state.collections.items }))(CollectionsSelectMode)

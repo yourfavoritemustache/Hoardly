@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import Immutable from 'seamless-immutable'
-import { normalizeCollections } from './collections'
+import { normalizeCollections, mergeTargets } from './collections'
+
+describe('mergeTargets', () => {
+	// 1 > 2 > 3, and 4 at the root
+	const items = { 1: { _id: 1 }, 2: { _id: 2, parentId: 1 }, 3: { _id: 3, parentId: 2 }, 4: { _id: 4 } }
+
+	it('offers the selected Collections not nested in another selected one', () => {
+		expect(mergeTargets(items, [1, 2, 3, 4])).toEqual([1, 4])
+	})
+
+	it('offers a nested Collection when its parent is not selected', () => {
+		expect(mergeTargets(items, [3, 4])).toEqual([3, 4])
+	})
+})
 
 describe('normalizeCollections', () => {
 	// The signed-in user's Groups reach it already Immutable, from the persisted user state

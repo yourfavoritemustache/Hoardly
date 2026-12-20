@@ -200,8 +200,11 @@ export const unselectAll = () => ({
 	type: COLLECTIONS_UNSELECT_ALL,
 })
 
-export const mergeSelected = () => ({
+export const mergeSelected = (to, onSuccess, onFail) => ({
 	type: COLLECTIONS_SELECTED_MERGE,
+	to: parseInt(to),
+	onSuccess: wrapFunc(onSuccess),
+	onFail: wrapFunc(onFail),
 })
 
 export const removeSelected = () => ({

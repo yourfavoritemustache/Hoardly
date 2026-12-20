@@ -33,20 +33,9 @@ export const findParentIds = (items, findId) => {
 	return parents
 }
 
-export const findOutermost = (items, ids) => {
-	let to = null,
-		lowest = -1
-
-	for (const id of ids) {
-		const levels = findParentIds(items, id).length
-		if (levels < lowest || lowest == -1) {
-			to = id
-			lowest = levels
-		}
-	}
-
-	return to
-}
+// The selected Collections the others can merge into: none nested in another selected one (the server refuses that)
+export const mergeTargets = (items, ids) =>
+	ids.filter((id) => !findParentIds(items, id).some((parentId) => ids.includes(parentId)))
 
 export const getPath = (allCollections, allGroups, objectId, options = {}) => {
 	var parents = []

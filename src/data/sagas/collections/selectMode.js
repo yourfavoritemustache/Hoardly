@@ -2,7 +2,6 @@ import { call, put, takeEvery, select, all } from 'redux-saga/effects'
 import _ from 'lodash-es'
 import Api from '../../modules/api'
 import ApiError from '../../modules/error'
-import { findOutermost } from '../../helpers/collections'
 
 import {
 	COLLECTIONS_SELECTED_MERGE,
@@ -42,7 +41,7 @@ function* remove({ onSuccess, onFail }) {
 
 		yield all([put({ type: COLLECTIONS_UNSELECT_ALL }), put({ type: COLLECTIONS_REFRESH_REQ })])
 
-		onSuccess && onFail(onSuccess)
+		onSuccess && onSuccess()
 	} catch (error) {
 		onFail && onFail(error)
 
@@ -53,17 +52,16 @@ function* remove({ onSuccess, onFail }) {
 	}
 }
 
-function* merge({ onSuccess, onFail }) {
+// Merges the selected Collections into `to`, the one the person picked
+export function* merge({ to, onSuccess, onFail }) {
 	try {
 		const {
-			collections: { selectMode, items },
+			collections: { selectMode },
 		} = yield select()
 
 		//fail when nothing selected
 		if (!selectMode.ids.length) throw new ApiError({ status: 400, error: 'ids', errorMessage: 'nothing selected' })
-
-		//find outermost collection, where we merge all other ones
-		const to = findOutermost(items, selectMode.ids)
+		if (!(to > 0)) throw new ApiError({ status: 400, error: 'to', errorMessage: 'no Collection to merge into' })
 
 		//split by 20 items
 		for (const ids of _.chunk(_.without(selectMode.ids, to), 20)) {
@@ -72,7 +70,8 @@ function* merge({ onSuccess, onFail }) {
 			if (result)
 				yield put({
 					type: COLLECTION_REMOVE_SUCCESS,
-					_id: ids,
+					// a copy: the reducers push nested Collections into it
+					_id: [...ids],
 				})
 		}
 
@@ -82,7 +81,7 @@ function* merge({ onSuccess, onFail }) {
 			put({ type: SPACE_REFRESH_REQ, spaceId: String(to) }),
 		])
 
-		onSuccess && onFail(onSuccess)
+		onSuccess && onSuccess()
 	} catch (error) {
 		onFail && onFail(error)
 
