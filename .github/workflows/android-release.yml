@@ -1,11 +1,22 @@
 name: android-release
 
 # Run by hand (Actions → android-release → Run workflow); the signed APK is the run's artifact. Setup: docs/android.md
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      architectures:
+        description: Processor types the APK runs on (64-bit ARM is nearly every current phone; all adds 32-bit ARM and x86)
+        type: choice
+        default: arm64-v8a
+        options:
+          - arm64-v8a
+          - armeabi-v7a,arm64-v8a,x86,x86_64
 
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      CCACHE_DIR: /home/runner/.ccache
     defaults:
       run:
         working-directory: mobile
@@ -20,7 +31,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # Keeps Gradle's downloads and build cache (org.gradle.caching) between runs, from any branch
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      # The C++ of React Native and its libraries, most of the build time: compiled through ccache, kept between runs
+      - name: ccache
+        working-directory: .
+        run: sudo apt-get install -y ccache
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-${{ inputs.architectures }}-${{ hashFiles('mobile/package-lock.json') }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-${{ inputs.architectures }}-${{ hashFiles('mobile/package-lock.json') }}-
+            ccache-${{ inputs.architectures }}-
       - name: .env
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
@@ -42,12 +67,21 @@ jobs:
             || { echo "::error::Set the ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD secrets"; exit 1; }
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
       - run: npm ci
-      - run: npm run build
+      - run: npm run build -- -PreactNativeArchitectures=${{ inputs.architectures }}
         env:
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          # Hits across runs even though the checkout's path and the files' times differ
+          CCACHE_BASEDIR: ${{ github.workspace }}
+          CCACHE_COMPILERCHECK: content
+          CCACHE_SLOPPINESS: file_macro,time_macros,include_file_mtime,include_file_ctime
+          CCACHE_MAXSIZE: 2G
           ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_FILE: ${{ runner.temp }}/release.keystore
           ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: ccache hits
+        run: ccache --show-stats
       - uses: actions/upload-artifact@v4
         with:
           name: hoardly-${{ github.run_number }}
