@@ -4,7 +4,7 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
-## Release versioning for agents (commit, 2026-12-20)
+## Release versioning for agents (#138, 2026-12-20)
 
 New `docs/agents/releases.md`, linked from `CLAUDE.md`: tags are `vMAJOR.MINOR.PATCH`, one version for the web app, extension and Android app, when to bump major, minor or patch, the release commit (a `NEWS.md` entry, `package.json` and `mobile/package.json` versions, through a pull request, the annotated tag on the squash-merged commit, after the hosted migrations), and the Android build's version. The `android-release` workflow is unchanged: running it on a tag is noted as the target. No app code changed.
 
