@@ -145,7 +145,7 @@ it('sets a Reminder from a preset, keeping the time of day', async () => {
 
 	const before = new Date()
 	await fireEvent.press(await screen.findByText('Reminders'))
-	for (const preset of ['Tomorrow', 'Next week', 'In 1 month', 'Custom date'])
+	for (const preset of ['Tonight', 'Tomorrow', 'Next week', 'In 1 month', 'Custom date'])
 		expect(screen.getByText(preset)).toBeTruthy()
 	await fireEvent.press(screen.getByText('Tomorrow'))
 	expect(screen.queryByText('Next week')).toBeNull()

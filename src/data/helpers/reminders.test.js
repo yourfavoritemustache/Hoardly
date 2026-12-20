@@ -9,6 +9,7 @@ describe('reminderPresets', () => {
 
 	it('lists presets in menu order', () => {
 		expect(reminderPresets(wed).map(([key]) => key)).toEqual([
+			'reminderTonight',
 			'reminderTomorrow',
 			'reminderThisWeekend',
 			'reminderNextWeek',
@@ -23,10 +24,18 @@ describe('reminderPresets', () => {
 		expect(at(wed).reminderInMonth).toEqual(new Date(2026, 0, 10, 14, 30))
 	})
 
+	it('tonight is 21:00 today, or 21:00 tomorrow from 21:00 on', () => {
+		expect(at(wed).reminderTonight).toEqual(new Date(2025, 11, 10, 21, 0))
+		expect(at(new Date(2025, 11, 10, 20, 59)).reminderTonight).toEqual(new Date(2025, 11, 10, 21, 0))
+		expect(at(new Date(2025, 11, 10, 21, 0)).reminderTonight).toEqual(new Date(2025, 11, 11, 21, 0))
+		expect(at(new Date(2025, 11, 31, 23, 30)).reminderTonight).toEqual(new Date(2026, 0, 1, 21, 0))
+	})
+
 	it('has no this weekend on Saturday or Sunday', () => {
 		for (const day of [13, 14]) {
 			const now = new Date(2025, 11, day, 9, 0)
 			expect(reminderPresets(now).map(([key]) => key)).toEqual([
+				'reminderTonight',
 				'reminderTomorrow',
 				'reminderNextWeek',
 				'reminderInMonth',

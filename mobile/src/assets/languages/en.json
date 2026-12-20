@@ -457,6 +457,7 @@
 	"personalTokenShownOnce": "Copy it now: it is not shown again.",
 	"personalTokenDates": "Created {0} · Last change {1}",
 	"never": "never",
+	"reminderTonight": "Tonight",
 	"reminderTomorrow": "Tomorrow",
 	"reminderThisWeekend": "This weekend",
 	"reminderNextWeek": "Next week",
