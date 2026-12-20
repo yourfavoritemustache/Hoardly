@@ -3,12 +3,6 @@ const path = require('path')
 
 const folder = path.resolve(__dirname, '../../../assets/languages')
 const _strings = {}
-//browsers look up exact locale, then language only: pt covers pt_PT
-const localeCodes = {
-	pt_BR: ['pt_BR', 'pt'],
-	'zh-Hans': ['zh_CN'],
-	'zh-Hant': ['zh_TW'],
-}
 
 function s(lang, key) {
 	for (const load of ['en', lang])
@@ -69,6 +63,6 @@ module.exports = ({ emitFile }) => {
 			2,
 		)
 
-		for (const code of localeCodes[lang] || [lang]) emitFile(`_locales/${code}/messages.json`, messages)
+		emitFile(`_locales/${lang}/messages.json`, messages)
 	}
 }

@@ -1,0 +1,2 @@
+# Bash fails on CRLF ($'\r': command not found), and Windows checkouts default to it
+*.sh text eol=lf

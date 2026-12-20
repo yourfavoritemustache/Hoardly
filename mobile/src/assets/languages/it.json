@@ -431,5 +431,13 @@
 	"selected": "Selected",
 	"automatically": "Automatically",
 	"shareExtension": "Estensione per \"Condividi\"",
-	"changeLaterInSettings": "You can change these options later in settings"
+	"changeLaterInSettings": "You can change these options later in settings",
+	"offline": "Offline",
+	"downloadOffline": "Scarica per l'uso offline",
+	"offlineDownloaded": "{0} segnalibri scaricati per l'uso offline",
+	"offlineDownloadFailed": "Download non riuscito",
+	"offlineNoConnection": "Nessuna connessione. Riprova quando sei online.",
+	"offlineList": "Offline: solo segnalibri scaricati",
+	"offlineBookmarks": "Segnalibri offline",
+	"offlineRemoveAll": "Rimuovere tutti i segnalibri scaricati da questo telefono?"
 }

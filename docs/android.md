@@ -8,7 +8,7 @@ Needs Node, Android Studio (its SDK and an emulator or a phone with USB debuggin
 
 1. In `mobile/`: copy `.env.example` to `.env`. Empty `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` talk to a local `supabase start` from the emulator; for the hosted project fill in its URL and publishable key (Supabase → Settings → API)
 2. `npm ci`
-3. `npm start` in one terminal, `npm run local` in another: builds a debug app and opens it
+3. `npm start` in one terminal, `npm run local` in another (`mobile/scripts/run-android.sh`, in Bash: Git Bash on Windows). It boots the first emulator if no device is attached (`AVD=<name>` picks another), builds the debug app for that device's architecture only, installs it, points it at Metro on `localhost:8081` through `adb reverse`, and opens it. It finds the SDK and Android Studio's JDK unless `ANDROID_HOME` and `JAVA_HOME` are set
 4. `npm test` runs the Jest tests (CI runs them too), `npm run lint` the linter
 
 After changing `.env`: `npm start -- --reset-cache`.
