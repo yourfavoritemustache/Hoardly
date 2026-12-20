@@ -482,7 +482,8 @@
 	"offlineList": "Offline: downloaded bookmarks only",
 	"offlineBookmarks": "Offline bookmarks",
 	"offlineRemoveAll": "Remove all downloaded bookmarks from this phone?",
-	"offlineChanges": "Changes made offline",
+	"offlineChanges": "Offline changes",
 	"offlineChangesCount": "{0} changes waiting",
+	"offlineChangesCountOne": "1 change waiting",
 	"offlineChangesFailed": "{0} changes made offline could not be saved"
 }

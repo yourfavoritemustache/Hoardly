@@ -44,7 +44,8 @@ export default function OfflineItem({ navigation, last }) {
 					icon='upload-cloud-2'
 					color='asphalt'
 					label={t.s('offlineChanges')}
-					subLabel={t.format('offlineChangesCount', pending)}
+					subLabel={pending == 1 ? t.s('offlineChangesCountOne') : t.format('offlineChangesCount', pending)}
+					action=''
 				/>
 			) : null}
 		</>

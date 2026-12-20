@@ -104,6 +104,7 @@ it('shows in Settings how many changes wait for the network, kept when the app r
 	await fireEvent.press(await screen.findByLabelText('Settings'))
 
 	expect(await screen.findByText('2 changes waiting')).toBeTruthy()
+	expect(screen.getByText('Offline changes')).toBeTruthy()
 })
 
 // Moves the first Bookmark to Drafts from its swipe button
@@ -227,7 +228,7 @@ it('drops the queued changes on signing out', async () => {
 	await screen.unmount()
 	await renderApp()
 	await fireEvent.press(await screen.findByLabelText('Settings'))
-	expect(await screen.findByText('1 changes waiting')).toBeTruthy()
+	expect(await screen.findByText('1 change waiting')).toBeTruthy()
 
 	await fireEvent.press(screen.getByText('Log out'))
 	client.rpc = onlineRpc
@@ -238,6 +239,6 @@ it('drops the queued changes on signing out', async () => {
 	await fireEvent.press(await screen.findByLabelText('Settings'))
 
 	expect(await screen.findByText('Offline bookmarks')).toBeTruthy()
-	expect(screen.queryByText('1 changes waiting')).toBeNull()
+	expect(screen.queryByText('1 change waiting')).toBeNull()
 	expect(sent).toEqual([])
 })
