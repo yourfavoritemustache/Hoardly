@@ -61,7 +61,7 @@ class BookmarkItem extends React.Component {
 
 		onDoubleClick: (e) => {
 			e.preventDefault()
-			this.handlers.onAccess()
+			// No access of its own: its first click recorded one
 			openTab(this.props.item.link)
 		},
 
