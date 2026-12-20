@@ -129,7 +129,7 @@ export async function standIn(method, url, error, data) {
 					.map((b) => b._id),
 			}
 
-		const single = path.match(/^raindrop\/(\d+)$/)
+		const single = path.match(/^raindrop\/(-?\d+)$/)
 		if (single) {
 			const item = getBookmark(single[1])
 			if (item) return { result: true, item, offline: true }

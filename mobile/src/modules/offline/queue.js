@@ -60,7 +60,8 @@ function domainOf(link) {
 	}
 }
 
-// A change made before a Bookmark saved offline was sent names it by its temporary id
+// A change made before a Bookmark saved offline was sent names it by its temporary id (6+ digits, never a system
+// space such as -1 or -99)
 function withIds({ method, url, data }, ids) {
 	const real = (id) => ids[id] ?? id
 	return {
@@ -73,8 +74,9 @@ function withIds({ method, url, data }, ids) {
 const send = { PUT: Api._put, POST: Api._post, DELETE: Api._del }
 
 // While sending, a request without an answer stays queued: it is not queued again (index.js standIn).
-// shortcut: a change the owner makes during those seconds, if the network drops, fails instead of queuing; tag the
-// queue's own requests if that bites
+// shortcut: during those seconds a change the owner makes fails if the network drops, and one sent online lands
+// before older queued ones; tag the queue's own requests if a lost or overwritten change is reported.
+// shortcut: a crash between a save's answer and its removal from the queue sends it again (a Duplicate)
 export let sending = false
 
 // Sends the queued changes in order until one gets no answer (still offline) or no session. One the server refuses is
@@ -100,8 +102,10 @@ async function sendAll() {
 				})
 				write('ids', ids)
 			} catch (error) {
-				// No answer, or no session yet (signing out clears the queue): sent next time
-				if (error?.status === 0 || error?.status == 401) break
+				// No answer, no session yet (signing out clears the queue) or a server error: sent next time
+				if (error?.status === 0 || error?.status == 401 || error?.status >= 500) break
+				// A save refused: offline lists no longer show it
+				;(change.tempIds || []).forEach(removeBookmark)
 				write('failed', [...read('failed'), { method, url, message: error?.message || String(error) }])
 			}
 			write('changes', read('changes').slice(1))

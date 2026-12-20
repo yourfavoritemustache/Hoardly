@@ -182,9 +182,9 @@ function* updateBookmark({ _id, set = {}, ignore = false, onSuccess, onFail }) {
 	try {
 		const res = yield call(Api.put, 'raindrop/' + _id, set)
 		// Queued offline (Android): the answer is the change only, applied to the Bookmark as held here
-		const state = res.offline ? yield select() : null
+		const { bookmarks } = res.offline ? yield select() : {}
 		const item = res.offline
-			? { ...state.bookmarks.elements[_id], ...state.bookmarks.meta[_id], ...res.item }
+			? { ...getBookmark(bookmarks, _id), ...getMeta(bookmarks, _id), ...res.item }
 			: res.item || {}
 
 		yield put({
