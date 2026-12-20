@@ -44,7 +44,7 @@ export default function BookmarksHeader({ spaceId, navigation }) {
 		else title = `${t.s('defaultCollection-0')} ${t.s('bookmarks')}…`
 	}
 	// Offline, the Collection's count is the server's: count what the phone holds
-	else title = `${offline ? foundCount : count} ${t.s('bookmarks')}`
+	else title = t.plural('bookmarksCount', offline ? foundCount : count)
 
 	return (
 		<>

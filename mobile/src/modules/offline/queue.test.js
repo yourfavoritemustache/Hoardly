@@ -140,7 +140,7 @@ it('reports a change the server refuses once back online, and drops it', async (
 	await backOnline()
 
 	await waitFor(() =>
-		expect(Alert.alert).toHaveBeenCalledWith('1 changes made offline could not be saved', expect.any(String)),
+		expect(Alert.alert).toHaveBeenCalledWith('1 change made offline could not be saved', expect.any(String)),
 	)
 	expect(sent).toEqual([['update', 11, expect.anything()]])
 })

@@ -346,6 +346,7 @@
 	"hideAll": "Nascondi tutto",
 	"bookmarksFound": "{0} segnalibri trovati",
 	"bookmarksCount": "{0} segnalibri",
+	"bookmarksCountOne": "1 segnalibro",
 	"highlightsCount": "{0} evidenziazioni",
 	"searchEverywhere": "Cerca ovunque",
 	"searchIcon": "Cerca icona...",
@@ -435,6 +436,7 @@
 	"offline": "Offline",
 	"downloadOffline": "Scarica per l'uso offline",
 	"offlineDownloaded": "{0} segnalibri scaricati per l'uso offline",
+	"offlineDownloadedOne": "1 segnalibro scaricato per l'uso offline",
 	"offlineDownloadFailed": "Download non riuscito",
 	"offlineNoConnection": "Nessuna connessione. Riprova quando sei online.",
 	"offlineList": "Offline: solo segnalibri scaricati",
@@ -443,5 +445,6 @@
 	"offlineChanges": "Modifiche offline",
 	"offlineChangesCount": "{0} modifiche in attesa",
 	"offlineChangesCountOne": "1 modifica in attesa",
-	"offlineChangesFailed": "{0} modifiche fatte offline non sono state salvate"
+	"offlineChangesFailed": "{0} modifiche fatte offline non sono state salvate",
+	"offlineChangesFailedOne": "1 modifica fatta offline non è stata salvata"
 }

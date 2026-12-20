@@ -57,7 +57,7 @@ it('downloads the selected Bookmarks, and shows them offline', async () => {
 	await screen.findByText('1 selected')
 
 	await fireEvent.press(screen.getByText('Offline'))
-	await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('1 bookmarks downloaded for offline use'))
+	await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('1 bookmark downloaded for offline use'))
 
 	goOffline()
 	await refresh()
@@ -198,14 +198,14 @@ it('says a download needs the network', async () => {
 it('downloads one Bookmark from its swipe button', async () => {
 	await fireEvent.press(await screen.findByText('Projects'))
 	await fireEvent.press(await screen.findByLabelText('Download for offline use Second page'))
-	await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('1 bookmarks downloaded for offline use'))
+	await waitFor(() => expect(Alert.alert).toHaveBeenCalledWith('1 bookmark downloaded for offline use'))
 
 	goOffline()
 	await refresh()
 
 	expect(await screen.findByText('Second page')).toBeTruthy()
 	expect(screen.queryByText('First page')).toBeNull()
-	expect(screen.getByText('1 bookmarks')).toBeTruthy()
+	expect(screen.getByText('1 bookmark')).toBeTruthy()
 })
 
 it('lists every download under Offline bookmarks on the home screen, only while offline', async () => {
