@@ -6,7 +6,7 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ## Web: date-fns 4, same as the Android app (#113, 2026-12-20)
 
-The web app moves from date-fns 2 to 4.4, the version the Android app uses, so the shared Reminder presets (`src/data/helpers/reminders.js`) run on one version. date-fns 4 drops default exports from its subpaths (`date-fns/format`), so the web's date formatters, the date-time field and the clipper header now use named imports from `date-fns`. The phone's Jest no longer maps `date-fns` to its own copy for the shared reminders test: both copies are the same version. New Vitest test: ISO dates parse and format in the short, long and month formats.
+The web app moves from date-fns 2 to 4.4, the version the Android app uses, so the shared Reminder presets (`src/data/helpers/reminders.js`) run on one version. date-fns 4 drops default exports from its subpaths (`date-fns/format`), so the web's date formatters, the date-time field and the clipper header now use named imports from `date-fns`. The phone's Jest still runs the shared reminders test on the phone's own copy of date-fns. New Vitest test: ISO dates parse and format in the short, long and month formats.
 
 ## Android: download Bookmarks for offline use (#112, 2026-12-19)
 

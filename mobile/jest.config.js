@@ -10,6 +10,7 @@ module.exports = {
 			path.join(__dirname, 'node_modules/$1$2'),
 		// Shared tests import from vitest; Jest has the same globals
 		'^vitest$': '<rootDir>/src/test/vitest.js',
+		'^date-fns$': path.join(__dirname, 'node_modules/date-fns'),
 	},
 	// Any other package the root src/data needs (@babel/runtime): from here too, CI installs no root node_modules
 	moduleDirectories: ['node_modules', path.join(__dirname, 'node_modules')],
