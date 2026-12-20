@@ -6,7 +6,7 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ## Android: singular forms for counts of one (#135, 2026-12-20)
 
-A count of one now reads in the singular, in English and Italian: "1 bookmark" ("1 segnalibro") in Settings → Offline bookmarks, the Bookmarks list header and selection mode's Remove; "1 bookmark downloaded for offline use"; "1 change made offline could not be saved". New `t.plural(key, count)` in `modules/translate` uses the `<key>One` string for one; the Settings row for offline changes uses it too. Not changed: the Move button and the import summary, which build the count from the plain word. New Jest test for `t.plural`; offline tests updated. Not run on the emulator.
+A count of one now reads in the singular, in English and Italian: "1 bookmark" ("1 segnalibro") in Settings → Offline bookmarks, the Bookmarks list header and selection mode's Remove; "1 bookmark downloaded for offline use"; "1 change made offline could not be saved". New `t.plural(key, count)` in `modules/translate` uses the `<key>One` string for one; the Settings row for offline changes uses it too. Not changed: the search header ("N bookmarks found"), the Move button and the import summary, which build the count from the plain word. New Jest test for `t.plural`; offline tests updated. Not run on the emulator.
 
 ## Android: Settings row for offline changes, polished (#133, 2026-12-20)
 
