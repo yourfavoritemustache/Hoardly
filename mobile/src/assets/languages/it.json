@@ -440,7 +440,8 @@
 	"offlineList": "Offline: solo segnalibri scaricati",
 	"offlineBookmarks": "Segnalibri offline",
 	"offlineRemoveAll": "Rimuovere tutti i segnalibri scaricati da questo telefono?",
-	"offlineChanges": "Modifiche fatte offline",
+	"offlineChanges": "Modifiche offline",
 	"offlineChangesCount": "{0} modifiche in attesa",
+	"offlineChangesCountOne": "1 modifica in attesa",
 	"offlineChangesFailed": "{0} modifiche fatte offline non sono state salvate"
 }
