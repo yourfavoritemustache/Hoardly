@@ -12,8 +12,7 @@ import Toggle from 'co/form/toggle'
 import { getOptions as getViews } from 'screens/collection/view/options'
 import { getLabel as getSortLabel } from 'screens/collection/sort/options'
 
-// As the web's Settings › App: the default view and sort are the server's settings, Tags sort and search by
-// relevance stay on the device, as they stay in the browser
+// As the web's Settings › App: all four are the server's settings, shared with the web
 const sorts = ['-created', 'created', 'title', 'domain', 'sort'].map((id) => ({ id, label: getSortLabel(id) }))
 const tagSorts = [
 	{ id: '_id', label: t.s('byName') },

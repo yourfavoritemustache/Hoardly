@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(28);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -11,8 +11,9 @@ set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"
 
 -- Settings
 select results_eq(
-	$$select view, sort, last_collection, collection_id, theme, buttons, spaces, reminder_email from api.get_settings()$$,
-	$$values ('list', 'newest', true, null::bigint, null::text, '{preview,edit,remove}'::text[], '{}'::jsonb, true)$$,
+	$$select view, sort, last_collection, collection_id, theme, buttons, spaces, reminder_email, tags_sort, search_by_relevance
+	from api.get_settings()$$,
+	$$values ('list', 'newest', true, null::bigint, null::text, '{preview,edit,remove}'::text[], '{}'::jsonb, true, 'name', true)$$,
 	'get_settings makes the settings with their defaults'
 );
 select is((select count(*) from public.settings), 1::bigint, 'once');
@@ -20,18 +21,20 @@ select is((select count(*) from public.settings), 1::bigint, 'once');
 create temp table c as select id from api.save_collection('{"name": "Work"}');
 select results_eq(
 	format(
-		'select view, sort, last_collection, collection_id, theme, buttons, reminder_email from api.update_settings(%L)',
+		'select view, sort, last_collection, collection_id, theme, buttons, reminder_email, tags_sort, search_by_relevance
+		from api.update_settings(%L)',
 		jsonb_build_object(
 			'view', 'grid', 'sort', 'manual', 'last_collection', false, 'collection_id', (select id from c),
-			'theme', 'night', 'buttons', '{edit,important}'::text[], 'reminder_email', false
+			'theme', 'night', 'buttons', '{edit,important}'::text[], 'reminder_email', false,
+			'tags_sort', 'count', 'search_by_relevance', false
 		)
 	),
-	$$select 'grid', 'manual', false, id, 'night', '{edit,important}'::text[], false from c$$,
-	'update_settings changes view, sort, default Collection, theme, buttons and Reminder emails'
+	$$select 'grid', 'manual', false, id, 'night', '{edit,important}'::text[], false, 'count', false from c$$,
+	'update_settings changes view, sort, default Collection, theme, buttons, Reminder emails, Tags sort and relevance'
 );
 select results_eq(
-	$$select view, theme, reminder_email from api.update_settings('{"sort": "name"}')$$,
-	$$values ('grid', 'night', false)$$,
+	$$select view, theme, reminder_email, tags_sort, search_by_relevance from api.update_settings('{"sort": "name"}')$$,
+	$$values ('grid', 'night', false, 'count', false)$$,
 	'and keeps the settings it is not given'
 );
 select is(
@@ -51,6 +54,7 @@ select throws_ok($$select api.update_settings('{"view": "table"}')$$, '23514', n
 select throws_ok($$select api.update_settings('{"sort": "random"}')$$, '23514', null, 'an unknown sort is refused');
 select throws_ok($$select api.update_settings('{"theme": "sunset"}')$$, '23514', null, 'an unknown theme is refused');
 select throws_ok($$select api.update_settings('{"buttons": ["launch"]}')$$, '23514', null, 'an unknown button is refused');
+select throws_ok($$select api.update_settings('{"tags_sort": "random"}')$$, '23514', null, 'an unknown Tags sort is refused');
 select throws_ok($$select api.update_settings('{"spaces": {"favorites": {}}}')$$, '23514', null, 'an unknown space is refused');
 select throws_ok($$select api.update_settings('{"spaces": {"trash": {"sort": "random"}}}')$$, '23514', null, 'a space refuses an unknown sort');
 

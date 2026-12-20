@@ -231,14 +231,16 @@ describe('Views and sorts', () => {
 		await waitFor(() => expect(patches).toEqual([{ sort: 'name' }]))
 	})
 
-	it('sorts Tags by count, kept on the phone', async () => {
+	it('sorts Tags by count, kept in the settings', async () => {
 		const sorts = []
 		data.list_tags = ({ sort }) => (sorts.push(sort), [])
 		await openDefaults()
 		await fireEvent.press(await screen.findByText('By number of bookmarks'))
-		await act(() => new Promise((resolve) => setTimeout(resolve, 500)))
+		await waitFor(() => expect(patches).toEqual([{ tags_sort: 'count' }]))
 		await screen.unmount()
 		sorts.length = 0
+		// Another device sorted by count: the phone takes the settings' sort
+		data.get_settings = [{ ...original.get_settings[0], tags_sort: 'count' }]
 
 		await renderApp()
 		await screen.findByText('Projects')
@@ -254,6 +256,7 @@ describe('Views and sorts', () => {
 
 		await fireEvent(toggle, 'valueChange', false)
 
+		await waitFor(() => expect(patches).toEqual([{ search_by_relevance: false }]))
 		expect(screen.getByLabelText('Sort by relevance').props.value).toBe(false)
 	})
 })

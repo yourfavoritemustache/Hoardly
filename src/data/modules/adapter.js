@@ -396,8 +396,10 @@ const fileTypes = {
 const maxFileSize = 50 * 1024 * 1024
 
 const invert = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k]))
+const tagSorts = { _id: 'name', '-count': 'count' }
 const appViews = invert(views)
 const appSorts = invert(sorts)
+const appTagSorts = invert(tagSorts)
 
 // Raindrop collection id and query → { space, search } of list_bookmarks; the search's operators and filters are parsed in SQL
 function toSpace(id, params) {
@@ -530,6 +532,8 @@ function toSettings(config) {
 	if ('raindrops_buttons' in config) s.buttons = config.raindrops_buttons
 	if ('theme' in config) s.theme = { day: 'light', night: 'night' }[config.theme]
 	if ('reminder_email' in config) s.reminder_email = Boolean(config.reminder_email)
+	if ('tags_sort' in config) s.tags_sort = tagSorts[config.tags_sort]
+	if ('raindrops_search_by_score' in config) s.search_by_relevance = Boolean(config.raindrops_search_by_score)
 	return s
 }
 
@@ -545,6 +549,8 @@ async function userWithSettings(auth, s) {
 			raindrops_buttons: s.buttons,
 			// Hoardly's own: off, Reminders reach the owner only as Android notifications
 			reminder_email: s.reminder_email,
+			tags_sort: appTagSorts[s.tags_sort],
+			raindrops_search_by_score: s.search_by_relevance,
 			// No theme: the app follows the device
 			...(s.theme && { theme: s.theme == 'night' ? 'night' : 'day' }),
 		},
