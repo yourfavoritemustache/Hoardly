@@ -31,7 +31,7 @@
 	"dependencies": {
 		"@juggle/resize-observer": "^3.3.0",
 		"@supabase/supabase-js": "^2.120.0",
-		"date-fns": "^2.28.0",
+		"date-fns": "4.4.x",
 		"dompurify": "^2.2.0",
 		"downshift": "^6.1.0",
 		"form-request-submit-polyfill": "^2.0.0",

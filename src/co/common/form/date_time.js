@@ -1,7 +1,6 @@
 import s from './date_time.module.styl'
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
-import { format } from 'date-fns'
-import parseISO from 'date-fns/parseISO'
+import { format, parseISO } from 'date-fns'
 
 export function DateTime({ className = '', left, right, value, min, onChange, onFocus, onDoubleClick, ...etc }) {
 	const convert = useCallback((date) => {
