@@ -20,6 +20,7 @@ import reminders from 'modules/reminders/saga'
 import { syncReminders } from 'modules/reminders'
 import offline from 'modules/offline/saga'
 import { standIn } from 'modules/offline'
+import { flush } from 'modules/offline/queue'
 
 //styles
 import Appearance from 'modules/appearance'
@@ -75,5 +76,6 @@ AppRegistry.registerComponent('app', () => Bootstrap(require('./app').default))
 
 AppRegistry.registerComponent('extension', () => Bootstrap(require('./extension').default))
 
-//the periodic background sync (reminders/ReminderSyncJob.kt), on the session kept in MMKV
-AppRegistry.registerHeadlessTask('ReminderSync', () => syncReminders)
+//the periodic background sync (reminders/ReminderSyncJob.kt), on the session kept in MMKV: changes made offline are
+//sent first, so the Reminders they set are scheduled
+AppRegistry.registerHeadlessTask('ReminderSync', () => () => flush().then(syncReminders))

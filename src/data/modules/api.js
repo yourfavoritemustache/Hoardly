@@ -7,7 +7,8 @@ import supabase from './supabase'
 const adapt = adapter(supabase)
 
 // A target can answer requests the server never got an answer to (error status 0, no network): standIn(method, url,
-// error) resolves with what the target holds, or rejects with the error. The Android app answers from its downloads.
+// error, data) resolves with what the target holds, or rejects with the error. The Android app answers from its
+// downloads and queues changes.
 let standIn
 export const setStandIn = (fn) => (standIn = fn)
 
@@ -17,7 +18,7 @@ function route(method, url, data) {
 	if (!standIn) return adapted
 	return adapted.catch((error) => {
 		if (error?.status !== 0) throw error
-		return standIn(method, url, error)
+		return standIn(method, url, error, data)
 	})
 }
 

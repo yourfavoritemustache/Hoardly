@@ -1,10 +1,12 @@
-import { Alert } from 'react-native'
-import { call, put, select, takeEvery } from 'redux-saga/effects'
+import { Alert, AppState } from 'react-native'
+import { eventChannel } from 'redux-saga'
+import { call, put, select, takeEvery, takeLeading } from 'redux-saga/effects'
 import t from 't'
 import {
 	SPACE_LOAD_SUCCESS,
 	SPACE_NEXTPAGE_SUCCESS,
 	BOOKMARK_LOAD_SUCCESS,
+	BOOKMARK_CREATE_SUCCESS,
 	BOOKMARK_UPDATE_SUCCESS,
 	BOOKMARK_DRAFT_LOAD_SUCCESS,
 	BOOKMARK_REMOVE_SUCCESS,
@@ -14,19 +16,50 @@ import { USER_NOT_AUTHORIZED } from 'data/constants/user'
 import { COLLECTIONS_LOAD_SUCCESS } from 'data/constants/collections'
 import { getChildrens } from 'data/helpers/collections'
 import { OFFLINE_DOWNLOAD, fetchSpace, save, refresh, remove, removeDownloads, setOffline } from '.'
+import { flush, takeFailed, clearQueue } from './queue'
+
+const FLUSH = 'OFFLINE_FLUSH'
 
 // Downloads Bookmarks for offline use and keeps the downloaded ones in step with what the server sends: new details
-// when one is loaded or changed, gone when one is Trashed or deleted. Signing out removes them all.
+// when one is loaded or changed, gone when one is Trashed or deleted. Changes made offline are sent at start, back in
+// the foreground and when the server answers again. Signing out removes the downloads and the queued changes.
 export default function* offline() {
 	yield takeEvery(OFFLINE_DOWNLOAD, download)
 	yield takeEvery([SPACE_LOAD_SUCCESS, SPACE_NEXTPAGE_SUCCESS], ({ items, offline }) => !offline && refresh(items))
-	yield takeEvery([SPACE_LOAD_SUCCESS, COLLECTIONS_LOAD_SUCCESS], ({ offline }) => !offline && setOffline(false))
+	yield takeEvery([SPACE_LOAD_SUCCESS, COLLECTIONS_LOAD_SUCCESS], function* ({ offline }) {
+		if (offline) return
+		setOffline(false)
+		yield put({ type: FLUSH })
+	})
 	yield takeEvery([BOOKMARK_LOAD_SUCCESS, BOOKMARK_UPDATE_SUCCESS, BOOKMARK_DRAFT_LOAD_SUCCESS], ({ item }) =>
 		refresh([].concat(item)),
 	)
 	yield takeEvery(BOOKMARK_REMOVE_SUCCESS, ({ _id }) => remove([].concat(_id)))
-	yield takeEvery(USER_NOT_AUTHORIZED, () => removeDownloads())
+	yield takeEvery(USER_NOT_AUTHORIZED, () => (removeDownloads(), clearQueue()))
+	yield takeLeading(FLUSH, sendQueued)
+	yield takeEvery(foreground(), function* () {
+		yield put({ type: FLUSH })
+	})
+	yield put({ type: FLUSH })
 }
+
+// A Bookmark saved offline takes the id the server gave it; a refused change is reported
+function* sendQueued() {
+	const created = yield call(flush)
+	for (const [temp, item] of created) {
+		yield put({ type: BOOKMARK_REMOVE_SUCCESS, _id: temp })
+		yield put({ type: BOOKMARK_CREATE_SUCCESS, _id: item._id, item })
+	}
+	const failed = takeFailed()
+	if (failed.length)
+		Alert.alert(t.format('offlineChangesFailed', failed.length), failed.map((f) => f.message).join('\n'))
+}
+
+const foreground = () =>
+	eventChannel((emit) => {
+		const subscription = AppState.addEventListener('change', (state) => state == 'active' && emit(state))
+		return () => subscription.remove()
+	})
 
 function* download({ ids, spaceId, collectionIds, groupId }) {
 	try {
