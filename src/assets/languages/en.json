@@ -194,6 +194,7 @@
 	"broken": "Broken",
 	"found": "Found",
 	"merge": "Merge",
+	"mergeInto": "Merge into…",
 	"byRelevance": "By relevance",
 	"subscription": "Subscription",
 	"monthly": "Monthly",

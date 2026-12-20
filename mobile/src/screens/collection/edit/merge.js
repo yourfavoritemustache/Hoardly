@@ -1,26 +1,32 @@
 import t from 't'
 import { Alert } from 'react-native'
 import { useDispatch, useStore } from 'react-redux'
-import Api from 'data/modules/api'
-import { refresh } from 'data/actions/collections'
-import { refresh as refreshSpace } from 'data/actions/bookmarks'
+import { unselectAll, selectOne, mergeSelected } from 'data/actions/collections'
 
 import Goto from 'co/goto'
 
 const showError = (error) => Alert.alert(t.s('error'), error?.message)
 
-// The web merges the Collections selected into the outermost one; on the phone, this one into the one picked.
-// Same endpoint (api.merge_collections): its Bookmarks and nested Collections move there, then it is deleted.
+// The same merge of the selected Collections as the web, with this one alone selected:
+// its Bookmarks and nested Collections move into the one picked, then it is deleted
 export default function CollectionMerge({ _id, title, navigation }) {
 	const dispatch = useDispatch()
 	const store = useStore()
 
-	const merge = (to) =>
-		Api._put('collections/merge', { ids: [_id], to }).then(() => {
-			dispatch(refresh())
-			dispatch(refreshSpace(String(to)))
-			navigation.popToTop()
-		}, showError)
+	const merge = (to) => {
+		dispatch(unselectAll())
+		dispatch(selectOne(_id, false))
+		dispatch(
+			mergeSelected(
+				to,
+				() => navigation.popToTop(),
+				(error) => {
+					dispatch(unselectAll())
+					showError(error)
+				},
+			),
+		)
+	}
 
 	const onSelect = (to) => {
 		// A Group is no Collection to merge into

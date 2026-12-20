@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Merge selected Collections into the one picked, on web and phone (#114, 2026-12-20)
+
+The shared selection saga for merging Collections (`mergeSelected(to, onSuccess, onFail)`) now takes the Collection to merge into, instead of picking the outermost selected one. On the web, the Merge button in Collections selection mode opens a "Merge into…" menu of the selected Collections, those nested in another selected one left out (the server refuses merging into one), then asks to confirm, naming the target. The Android app's "Merge into…" goes through the same saga, with that Collection alone selected, instead of calling `collections/merge` itself. The saga's success callback for merging and deleting selected Collections now runs (it called the failure callback with it). `findOutermost` is replaced by `mergeTargets`. New text in English and Italian. New Vitest tests: the saga merges the others into the one picked and fails without one; the menu offers only Collections not nested in another selected one. Not run in a browser or on the emulator.
+
 ## Web: date-fns 4, same as the Android app (#113, 2026-12-20)
 
 The web app moves from date-fns 2 to 4.4, the version the Android app uses, so the shared Reminder presets (`src/data/helpers/reminders.js`) run on one version. The web's date formatters, the date-time field and the clipper header now use named imports from `date-fns`, as the Android app does: date-fns 4 keeps default exports on its subpaths (`date-fns/format`) only in its ES module build, not in the CommonJS build Android's bundler uses. The phone's Jest still runs the shared reminders test on the phone's own copy of date-fns. New Vitest test: ISO dates parse and format in the short, long and month formats.
