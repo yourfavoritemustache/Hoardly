@@ -20,7 +20,7 @@ Every pull request carries one label naming its bump: `release:major`, `release:
 The `release` workflow (`.github/workflows/release.yml`, logic in `scripts/release.mjs`) runs on each push to `main`:
 
 - It keeps one open PR, `Release X.Y.Z`, on branch `release/next`, rebuilt from `main` each time: the largest bump among the PRs since the last `vX.Y.Z` tag, ``## Release X.Y.Z (tag `vX.Y.Z`, date)`` at the top of `NEWS.md` listing them (and commits merged without a PR), `version` in `package.json` (the extension manifest reads it) and `mobile/package.json`, both lockfiles. No PR while every PR since the tag is `release:none`. Its body lists the migrations added since the tag.
-- When `package.json` names a version with no tag yet (the release PR was just merged), it tags that commit `vX.Y.Z` (`Hoardly X.Y.Z`) and starts `android-release` on the tag.
+- When `package.json` names a version with no tag yet (the release PR was just merged), it tags that commit `vX.Y.Z` (`Hoardly X.Y.Z`) and starts `android-release` on the tag. If the start failed after the tag was pushed, start it by hand: `gh workflow run android-release.yml --ref vX.Y.Z`.
 
 The maintainer decides when to release by squash-merging the release PR; merging it means its migrations are applied to the hosted project. Edit its version or entry just before merging: the next merge to `main` rebuilds the branch. Release a coherent batch of work (an epic such as Android parity, offline or backups), not each PR. Never change `version` in another PR: it would be tagged.
 

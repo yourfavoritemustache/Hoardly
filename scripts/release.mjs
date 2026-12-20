@@ -10,9 +10,10 @@ const BUMPS = ['none', 'patch', 'minor', 'major']
 export function applyRelease(news, { version, date, changes }) {
 	const list = changes.map((c) => (c.pr ? `${c.title} (#${c.pr})` : `${c.title} (commit \`${c.sha}\`)`)).join('; ')
 	const entry = `## Release ${version} (tag \`v${version}\`, ${date})\n\nHoardly ${version} holds: ${list}.\n\n`
-	const at = news.indexOf('---\n\n')
+	const rule = '---\n\n'
+	const at = news.indexOf(rule)
 	if (at < 0) throw new Error('NEWS.md has no --- line')
-	return news.slice(0, at + 5) + entry + news.slice(at + 5)
+	return news.slice(0, at + rule.length) + entry + news.slice(at + rule.length)
 }
 
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8' }).trim()
@@ -31,9 +32,14 @@ function main(bodyFile) {
 			const [sha, subject] = line.split('\t')
 			const m = subject.match(/^(.*) \(#(\d+)\)$/)
 			if (!m) return { sha, title: subject }
-			// An unlabelled PR (merged before the labels) counts as release:none
-			const labels = run('gh', ['pr', 'view', m[2], '--json', 'labels', '-q', '.labels[].name']).split('\n')
-			for (const l of labels) bump = Math.max(bump, BUMPS.indexOf(l.replace(/^release:/, '')))
+			let labels
+			try {
+				labels = run('gh', ['pr', 'view', m[2], '--json', 'labels', '-q', '.labels[].name']).split('\n')
+			} catch {
+				return { sha, title: subject } // (#N) names an issue: a commit pushed without a PR
+			}
+			// A PR with no release: label counts as none
+			for (const l of labels) if (l.startsWith('release:')) bump = Math.max(bump, BUMPS.indexOf(l.slice(8)))
 			return { pr: Number(m[2]), title: m[1] }
 		})
 	if (!bump) return
