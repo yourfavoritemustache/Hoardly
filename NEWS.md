@@ -4,7 +4,7 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
-## Faster Android release builds (2026-12-20)
+## Faster Android release builds (#128, 2026-12-20)
 
 The `android-release` workflow builds for 64-bit ARM phones only (`arm64-v8a`) unless the run picks all four processor types (new `architectures` input): React Native's C++ is compiled once instead of four times. The C++ goes through ccache, its cache kept between runs with `actions/cache`. `org.gradle.caching=true` in `mobile/android/gradle.properties` turns on Gradle's build cache, and `setup-gradle` now saves its cache from any branch, not only `main`. A run's log ends with ccache's hit counts. `docs/android.md` says so. App code unchanged. An APK built this way doesn't install on 32-bit ARM phones or x86 emulators.
 
