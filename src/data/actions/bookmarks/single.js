@@ -12,7 +12,11 @@ import {
 	BOOKMARK_REPARSE,
 	BOOKMARK_MOVE,
 	BOOKMARK_REORDER,
+	BOOKMARK_ACCESS,
 } from '../../constants/bookmarks'
+
+// One access: its link, the reader or its edit view opened. The time is taken now: offline, it is sent later.
+export const oneAccess = (_id) => ({ type: BOOKMARK_ACCESS, _id: parseInt(_id), at: new Date().toISOString() })
 
 //High level API
 export const oneLoad = (_id, onSuccess, onFail) => ({

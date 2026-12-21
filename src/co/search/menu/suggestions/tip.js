@@ -8,6 +8,8 @@ export default function SearchMenuSuggestionsTip({ suggestions, value }) {
 
 	if (suggestions[0].query?.startsWith('created')) return <Section className={s.tip}>{t.s('dateSearchD')}</Section>
 
+	if (suggestions[0].query?.startsWith('accessed')) return <Section className={s.tip}>{t.s('accessedSearchD')}</Section>
+
 	if (suggestions[0]._id != 'current') return <Section>{value ? t.s('narrowSearch') : t.s('suggested')}</Section>
 
 	return null

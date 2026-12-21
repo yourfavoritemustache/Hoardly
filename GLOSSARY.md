@@ -44,6 +44,10 @@ _Avoid_: Copy, double
 Problems Hoardly hit while working on a Bookmark (such as a dead link or a page that timed out), each with its reason and time. It clears itself once Hoardly succeeds.
 _Avoid_: Error log, broken link, warnings
 
+**Access**:
+One opening of a Bookmark: its link, or its edit view once it is saved. Saving it is no Access. Each Bookmark keeps the time of its last Access and how many there were.
+_Avoid_: Visit, view, open, hit
+
 **Personal token**:
 A secret the user creates so their own scripts can use Hoardly without signing in. It can be revoked at any time.
 _Avoid_: API key, access token, password

@@ -90,6 +90,21 @@ it('sends to Trash offline at once, and sends the change once back online', asyn
 	await waitFor(() => expect(sent).toEqual([['delete', [11]]]))
 })
 
+it('counts a Bookmark opened offline once back online, at the time it was opened', async () => {
+	data.record_access = ({ id, at }) => (sent.push(['access', id, at]), null)
+	await openProjects()
+	goOffline()
+	const before = new Date().toISOString()
+
+	await fireEvent.press(screen.getByText('Second page'))
+	expect(sent).toEqual([])
+
+	await backOnline()
+
+	await waitFor(() => expect(sent).toEqual([['access', 12, expect.any(String)]]))
+	expect(sent[0][2] >= before && sent[0][2] <= new Date().toISOString()).toBe(true)
+})
+
 it('shows in Settings how many changes wait for the network, kept when the app restarts', async () => {
 	await openProjects()
 	goOffline()

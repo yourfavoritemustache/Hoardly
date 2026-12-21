@@ -1,7 +1,7 @@
 import React from 'react'
 import t from '~t'
 import { connect } from 'react-redux'
-import { refresh } from '~data/actions/bookmarks'
+import { refresh, oneAccess } from '~data/actions/bookmarks'
 import { makeSpaceElements, makeSelectMode, status } from '~data/selectors/bookmarks'
 import { target, openTab } from '~target'
 import localStorage from '~modules/localStorage'
@@ -30,18 +30,19 @@ class BookmarkOpenAll extends React.Component {
 	}
 
 	open = () => {
-		const { onClose, bookmarks, selectMode, selected } = this.props
+		const { onClose, bookmarks, selectMode, selected, oneAccess } = this.props
 
-		const links = Object.entries(bookmarks)
+		const opened = Object.entries(bookmarks)
 			//only selected in selectMode
 			.filter(([_, { _id }]) => {
 				if (selected && !selectMode.all) return selectMode.ids.includes(_id)
 
 				return true
 			})
-			.map(([_, { link }]) => link)
+		const links = opened.map(([_, { link }]) => link)
 
 		//open links
+		opened.forEach(([_, { _id }]) => oneAccess(_id))
 		openTab(links)
 
 		//just close dialog when bookmarks less=1, or warning already showen
@@ -97,5 +98,5 @@ export default connect(
 			status: status(state, spaceId),
 		})
 	},
-	{ refresh },
+	{ refresh, oneAccess },
 )(BookmarkOpenAll)

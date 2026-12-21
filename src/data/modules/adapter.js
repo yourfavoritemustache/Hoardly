@@ -1,6 +1,7 @@
 import ApiError from './error'
 import { iconUrl, iconOf } from './icons'
 import { parseImport } from './import'
+import { accessedSuggestions } from '../helpers/access'
 
 // Raindrop endpoints answered by Hoardly's `api` functions and Supabase Auth. Each handler returns Raindrop's JSON shape.
 const routes = {
@@ -267,6 +268,12 @@ const routes = {
 		return { result: true, item: toItem((await withFileCovers(storage, [row]))[0]) }
 	},
 
+	// One access (link, reader or edit view opened); at: when it happened, as the Android app sends offline ones later
+	'PUT raindrop/:id/access': async ({ rpc }, { at }, params, id) => {
+		await rpc('record_access', { id, at })
+		return { result: true }
+	},
+
 	// To Trash; from Trash, forever
 	'DELETE raindrop/:id': async ({ rpc }, data, params, id) => {
 		await rpc('delete_bookmarks', { selection: { ids: [id] } })
@@ -316,6 +323,7 @@ const routes = {
 			note: { count: counts.note },
 			reminder: { count: counts.reminder },
 			duplicate: { count: counts.duplicates },
+			accessed: accessedSuggestions.map(({ value }) => ({ _id: value, count: counts.accessed[value] })),
 			types: counts.types.map((t) => ({ _id: t.type, count: t.count })),
 			created: counts.months.map((m) => ({ _id: m.month, count: m.count })),
 		}
@@ -454,6 +462,9 @@ function toItem(row) {
 		tags: row.tags,
 		// Issue log, newest first: [{ reason, retry_at, created_at }]
 		issues: row.issues || [],
+		// null when never accessed
+		lastAccess: row.accessed_at,
+		accessCount: row.access_count,
 	}
 }
 

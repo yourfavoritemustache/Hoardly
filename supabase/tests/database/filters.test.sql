@@ -55,6 +55,7 @@ select results_eq($$select pg_temp.found('❤️', (select id::text from c))$$, 
 select is(
 	api.bookmark_filters('all'),
 	jsonb_build_object('favorites', 3, 'notag', 4, 'note', 1, 'reminder', 1, 'duplicates', 1,
+		'accessed', '{"never": 5, "<24h": 0, "<7d": 0, ">30d": 0}'::jsonb,
 		'types', '[{"type": "link", "count": 4}, {"type": "video", "count": 1}]'::jsonb,
 		'months', jsonb_build_array(jsonb_build_object('month', to_char(now(), 'YYYY-MM'), 'count', 3), '{"month": "2026-11", "count": 2}'::jsonb)),
 	'bookmark_filters counts each filter over the space'
@@ -62,6 +63,7 @@ select is(
 select is(
 	api.bookmark_filters('all', 'python'),
 	jsonb_build_object('favorites', 2, 'notag', 1, 'note', 0, 'reminder', 0, 'duplicates', 0,
+		'accessed', '{"never": 2, "<24h": 0, "<7d": 0, ">30d": 0}'::jsonb,
 		'types', '[{"type": "link", "count": 1}, {"type": "video", "count": 1}]'::jsonb,
 		'months', jsonb_build_array(jsonb_build_object('month', to_char(now(), 'YYYY-MM'), 'count', 2))),
 	'bookmark_filters counts only the Bookmarks found'

@@ -11,8 +11,9 @@ export default function PageMySpaceHeaderAdd({ cId, search }) {
 	const { access } = useSelector((state) => getCollection(state, cId))
 
 	const onEdit = useCallback(
-		([item]) => {
-			navigate(`/my/${cId == 0 ? cId : item.collectionId}/item/${item._id}/edit`)
+		// saved: the Bookmark was just saved, so its edit view opening is no access
+		([item], { saved = false } = {}) => {
+			navigate(`/my/${cId == 0 ? cId : item.collectionId}/item/${item._id}/edit`, { state: { saved } })
 		},
 		[cId],
 	)

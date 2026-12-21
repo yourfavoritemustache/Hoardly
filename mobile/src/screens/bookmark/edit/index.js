@@ -29,8 +29,8 @@ function EditBookmarkContainer({ route: { params = {} }, ...etc }) {
 	const unsaved = useSelector((state) => getDraftUnsaved(state, params._id))
 
 	useEffect(() => {
-		dispatch(draftLoad(params._id, params.new || {}))
-	}, [dispatch, params._id, params.new])
+		dispatch(draftLoad(params._id, params.new || {}, { access: !params.saved }))
+	}, [dispatch, params._id, params.new, params.saved])
 
 	const prevStatus = useRef(status)
 	useEffect(() => {

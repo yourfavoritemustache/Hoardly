@@ -15,6 +15,7 @@ class EditBookmarkContainer extends React.Component {
 	static defaultProps = {
 		_id: undefined, //_id or link
 		new: {}, //optional, { item: {}, autoCreate: true, preventDuplicate: true }
+		saved: false, //just saved: opening its edit view is no access
 		autoFocus: '',
 		autoWindowClose: false,
 		buttons: undefined, //component
@@ -67,7 +68,7 @@ class EditBookmarkContainer extends React.Component {
 	handlers = {
 		onLoad: () => {
 			const { draftLoad, _id } = this.props
-			draftLoad(_id, this.props.new)
+			draftLoad(_id, this.props.new, { access: !this.props.saved })
 		},
 
 		onChange: (obj) => {

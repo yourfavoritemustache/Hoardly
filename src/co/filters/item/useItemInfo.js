@@ -4,6 +4,7 @@ import t from '~t'
 import { monthDate } from '~modules/format/date'
 import { compact } from '~modules/format/number'
 import CollectionIcon from '~co/collections/item/icon'
+import { accessedTitle } from '~data/helpers/access'
 
 const r = /^-?([\w.]+):|(#|❤️)/
 
@@ -21,6 +22,11 @@ export default function useItemInfo({ _id, query = '', count, top, ...other }) {
 			icon = 'calendar'
 			if (top) title = t.s('createdDate')
 			else title = monthDate(_id)
+			break
+
+		case 'accessed':
+			icon = 'history'
+			title = t.s(top ? 'lastAccessed' : accessedTitle(_id))
 			break
 
 		case '#':
