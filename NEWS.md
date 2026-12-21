@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Collection choices for scripts (#156, 2026-12-21)
+
+New `api.collection_choices()` for scripts that pick where a Bookmark goes, such as an iPhone shortcut sending a personal token: every Collection, in sidebar order (Groups, then Collections and their nested ones depth first, by position), as `{id, label}`, the label naming its Group and the Collections above it, each Collection with its icon ("My Collections › 🎨 Design › Logos"). Groups have no icon and hold no Bookmarks, so none is a row of its own; hidden Groups are included. New migration `20261221215516_collection_choices` (additive), applied to the hosted project. New pgTAP test `collection_choices.test.sql`, run against the hosted project inside a rolled-back transaction, not with `supabase test db`.
+
 ## Import a Raindrop CSV alone (#153, 2026-12-21)
 
 Fixes "No bookmarks" when importing a CSV. A CSV was only read for excerpts next to a bookmarks HTML file, so a CSV alone gave nothing (web and Android); Android's picker also took only one HTML file. Now a CSV with a `url` column (Raindrop's export) imports on its own: one Collection per `folder` value (a nested `Parent/Child` folder becomes one Collection of that title), links with no folder in an untitled bucket, and title, Note, excerpt, Tags, cover, Favorite and created date. HTML import, and HTML with CSV together, are unchanged. Android picks HTML and CSV files, several at once. Format hint updated (web en/it, Android "HTML, CSV"). Vitest test added; checked on the hosted web app (HTML works, CSV failed before the fix) and on the emulator (HTML works; CSV imported after the fix).
