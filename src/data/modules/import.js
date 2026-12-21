@@ -67,10 +67,7 @@ function parseHtml(html) {
 				title,
 				excerpt: '',
 				note: '',
-				tags: (attrs.tags || '')
-					.split(',')
-					.map((t) => t.trim())
-					.filter(Boolean),
+				tags: splitTags(attrs.tags || ''),
 				cover: attrs['data-cover'] || '',
 				important: attrs['data-important'] == 'true',
 				created: date(attrs.add_date),
@@ -99,18 +96,15 @@ function csvBookmarks(csv) {
 			title: get('title'),
 			excerpt: get('excerpt'),
 			note: get('note'),
-			tags: get('tags')
-				.split(',')
-				.map((t) => t.trim())
-				.filter(Boolean),
+			tags: splitTags(get('tags')),
 			cover: get('cover'),
-			important: get('favorite') == 'true',
+			important: get('favorite').toLowerCase() == 'true',
 			created: isoDate(get('created')),
 			lastUpdate: undefined,
 		}))
 }
 
-// shortcut: a nested Raindrop folder ("Parent/Child") becomes one folder of that title, until nesting is asked for
+// shortcut: a nested Raindrop folder ("Parent/Child") becomes one folder of that title; upgrade when users need nested Collections from a CSV
 function csvTree(bookmarks) {
 	const root = { title: '', folders: [], bookmarks: [] }
 	for (const { folder: title, ...b } of bookmarks) {
@@ -155,6 +149,13 @@ function attributes(s) {
 // Unix seconds → ISO date
 const date = (s) => (Number(s) > 0 ? new Date(Number(s) * 1000).toISOString() : undefined)
 
+const splitTags = (s) =>
+	s
+		.split(',')
+		.map((t) => t.trim())
+		.filter(Boolean)
+
+// Date text (Raindrop CSV's ISO dates) → ISO date
 const isoDate = (s) => (s && !isNaN(Date.parse(s)) ? new Date(s).toISOString() : undefined)
 
 const text = (s) => decode(s.replace(/<[^>]*>/g, '')).trim()
