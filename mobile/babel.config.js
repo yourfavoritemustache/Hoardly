@@ -13,6 +13,10 @@ module.exports = {
 		production: {
 			plugins: ['lodash', 'transform-remove-console', '@babel/transform-react-constant-elements'],
 		},
+		// Jest runs import() only as require(); Metro bundles it itself
+		test: {
+			plugins: ['@babel/plugin-transform-dynamic-import'],
+		},
 	},
 	plugins: [
 		['babel-plugin-react-compiler', { target: '19' }],

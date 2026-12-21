@@ -1,21 +1,6 @@
 // Hoardly's icon set for Collections: emoji drawn as SVG images, so an icon shows wherever a cover image does
 // (Android's Image can't draw SVG, so the mobile app draws the emoji itself, found by iconOf).
-// Each entry is the emoji followed by the words it is found by.
-const sets = {
-	Work: '💼 work job briefcase|📁 folder|📂 folder open|🗂️ files index|📊 chart stats|📈 growth chart|📝 note memo write|📌 pin|📎 clip attachment|💡 idea light|🔧 tool wrench fix|🧰 toolbox tools|💻 laptop computer code|🖥️ desktop computer|📱 phone mobile|⌨️ keyboard|🔬 science research|🧪 lab test|🗓️ calendar plan|✉️ mail email',
-	Learning:
-		'📚 books library read|📖 book read|🎓 study school education|✏️ pencil write|🧠 brain mind|🔍 search find|🧮 math abacus|🌐 web internet globe|🗺️ map travel|🔖 bookmark',
-	Life: '🏠 home house|🍳 cooking food recipe|🍕 food pizza|☕ coffee|🛒 shopping cart|💰 money finance|💳 card payment|🏋️ fitness gym|🧘 health yoga|💊 health medicine|🌱 plant garden|🐾 pets animal|👶 kids baby family|🎁 gift|✈️ travel plane|🚗 car|🚲 bike',
-	Fun: '🎮 games gaming|🎬 movies film|📺 tv shows|🎵 music|🎧 podcasts audio|📷 photo camera|🎨 art design|🎲 games dice|⚽ sports football|🎉 party fun|😂 funny humor|❤️ love heart|⭐ star favorite|🔥 hot fire|🚀 rocket launch|🌙 night moon',
-}
-
-const all = Object.entries(sets).map(([title, list]) => ({
-	title,
-	icons: list.split('|').map((entry) => {
-		const [emoji, ...words] = entry.split(' ')
-		return { emoji, words: [title.toLowerCase(), ...words] }
-	}),
-}))
+// The set itself (src/data/modules/emoji.js, written by scripts/icons.mjs) is loaded the first time the picker opens.
 
 export function iconUrl(emoji) {
 	return (
@@ -33,14 +18,29 @@ export function iconOf(url = '') {
 	return decodeURIComponent(url.slice(prefix.length)).match(/<text [^>]*>(.+)<\/text>/)?.[1]
 }
 
-// The icon picker's sections, holding the icons whose words start with the query
-export function findIcons(query = '') {
-	const q = query.trim().toLowerCase()
-	return all
+let sections
+async function loadSections() {
+	if (!sections) {
+		const { default: list } = await import('./emoji')
+		sections = list.map(([title, icons]) => ({
+			title,
+			icons: icons.split('|').map((entry) => {
+				const [emoji, ...words] = entry.split(' ')
+				return { emoji, words }
+			}),
+		}))
+	}
+	return sections
+}
+
+// The icon picker's sections, holding the icons with a word starting with each word of the query
+export async function findIcons(query = '') {
+	const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+	return (await loadSections())
 		.map(({ title, icons }) => ({
 			title,
 			icons: icons
-				.filter(({ words }) => words.some((w) => w.startsWith(q)))
+				.filter(({ words }) => terms.every((term) => words.some((w) => w.startsWith(term))))
 				.map(({ emoji }) => ({ png: iconUrl(emoji) })),
 		}))
 		.filter(({ icons }) => icons.length)
