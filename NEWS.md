@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Release 1.2.0 (tag `v1.2.0`, 2026-12-21)
+
+Hoardly 1.2.0 holds: Android: build the APK for each release tag (commit `7aaa83b`); Reminder preset: Tonight (#140) (#145); Releases through a standing release PR (#146) (#147); Bookmark last accessed and times accessed (#141) (#149).
+
 ## Bookmark last accessed and times accessed (#141, 2026-12-21)
 
 Hoardly now records each Access of a Bookmark: its link opened (web list: click, middle or Ctrl click, the open buttons, the context menu, Open all; a double click counts once; Android: tap, in the reader or a browser) or its edit view opened on a Bookmark already saved (also from the extension popup or share sheet; not right after saving, web or Android, file uploads included). The edit view, web and Android, shows two lines: "Last accessed yyyy-mm-dd hh:mm" in the device's time zone (not fixed CET), or "Never accessed", and "Times accessed N"; the Access of its own opening is recorded before it loads, so it counts. Search filters `accessed:never`, `accessed:<N` and `accessed:>N` with `h`, `d`, `w`, `m` (months) or `y`, N capped at 1000 years, with suggestions (never, last 24 hours, last 7 days, over 30 days ago) and a tip. No search on the count: `accessed:>5` stays a plain word. Android queues Accesses made offline and sends them with the time they happened; on the web a failed one is dropped. New migration `20261221000000_access` (additive: `accessed_at`, `access_count`, `api.record_access`; existing Bookmarks start never accessed); older clients record nothing. Suggestion values and titles in one list, `src/data/helpers/access.js`, with the edit view's lines. "Access" added to `GLOSSARY.md`. New pgTAP test `access.test.sql`; new Vitest test `access.test.js`; adapter, filters, edit screen and offline tests extended. Not run on the emulator.
