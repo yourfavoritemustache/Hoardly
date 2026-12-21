@@ -81,6 +81,7 @@ function Report({ route: { params = {} }, navigation }) {
 			<Form>
 				<Input
 					autoFocus
+					maxLength={200}
 					editable={!busy}
 					value={title}
 					placeholder={t.s('reportTitle')}
@@ -90,6 +91,7 @@ function Report({ route: { params = {} }, navigation }) {
 				<Input
 					last
 					multiline
+					maxLength={5000}
 					editable={!busy}
 					value={description}
 					placeholder={t.s('reportDescription')}

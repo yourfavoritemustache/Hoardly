@@ -23,11 +23,11 @@ export async function handleCreateIssue(req, deps) {
 	} catch {
 		return json(400, { error: 'Invalid JSON' })
 	}
-	const title = text(input?.title, MAX_TITLE)
+	const title = cleanText(input?.title, MAX_TITLE)
 	if (!title) return json(400, { error: 'Title is required' })
 
 	const context = input.context && typeof input.context == 'object' ? input.context : {}
-	const body = buildBody(text(input.description, MAX_TEXT), context, deps.now())
+	const body = buildBody(cleanText(input.description, MAX_TEXT), context, deps.now())
 
 	try {
 		return json(200, await deps.createIssue({ title, body, labels: LABELS }))
@@ -53,8 +53,7 @@ const CONTEXT = [
 ]
 
 // The client's text goes into an issue anyone with the repo can read: coerce, trim and cap it.
-const text = (value, max, fallback = '') =>
-	typeof value == 'string' && value.trim() ? value.trim().slice(0, max) : fallback
+const cleanText = (value, max) => (typeof value == 'string' ? value.trim().slice(0, max) : '')
 
 function buildBody(description, context, reportedAt) {
 	return [
@@ -64,8 +63,8 @@ function buildBody(description, context, reportedAt) {
 		'',
 		'## Context',
 		'',
-		...CONTEXT.filter(([key]) => text(context[key], 1)).map(
-			([key, label]) => `- ${label}: ${text(context[key], 500).replace(/\s+/g, ' ')}`,
+		...CONTEXT.filter(([key]) => cleanText(context[key], 1)).map(
+			([key, label]) => `- ${label}: ${cleanText(context[key], 500).replace(/\s+/g, ' ')}`,
 		),
 		`- Reported at: ${reportedAt.toISOString()}`,
 	].join('\n')

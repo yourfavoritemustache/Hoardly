@@ -8,6 +8,6 @@ export async function submitBugReport(invoke, { title, description = '' }, conte
 	if (!title) throw new Error('Title is required')
 
 	const { data, error } = await invoke('create-issue', { body: { title, description, context } })
-	if (error || !data?.url) throw new Error(error?.message ?? data?.error ?? 'Could not file the report')
+	if (error || !data?.url) throw new Error(error?.message ?? 'Could not file the report')
 	return { number: data.number, url: data.url }
 }
