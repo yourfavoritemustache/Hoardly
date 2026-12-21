@@ -1,7 +1,7 @@
 import t from 't'
 import { Alert } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
-import { pick, errorCodes } from '@react-native-documents/picker'
+import { pick, types, errorCodes } from '@react-native-documents/picker'
 import { upload, parcelSave, cancel } from 'data/actions/import'
 
 import { Form, FormSection, ScrollForm } from 'co/form'
@@ -13,7 +13,7 @@ const showError = (error) => Alert.alert(t.s('error'), error?.message)
 // What the file's status says, above the file button
 const fileStatus = { loading: 'uploadProgress', empty: 'noBookmarks', error: 'fileUploadError' }
 
-// A browser's bookmarks HTML file, saved as on the web: Collections matched by name, Duplicates skipped
+// A browser's bookmarks HTML file or a Raindrop CSV, saved as on the web: Collections matched by name, Duplicates skipped
 function SettingsImport() {
 	const dispatch = useDispatch()
 	const { file, parcel } = useSelector((state) => state.import)
@@ -23,7 +23,8 @@ function SettingsImport() {
 	const onPick = async () => {
 		let files = []
 		try {
-			files = await pick({ type: ['text/html'] })
+			// Several files: a Raindrop HTML and its CSV go together
+			files = await pick({ type: ['text/html', ...types.csv], allowMultiSelection: true })
 		} catch (error) {
 			if (error?.code != errorCodes.OPERATION_CANCELED) showError(error)
 		}
@@ -38,7 +39,7 @@ function SettingsImport() {
 			<ScrollForm>
 				{fileStatus[file.status] ? <Status text={t.s(fileStatus[file.status])} /> : null}
 				<Form>
-					<Goto last icon='upload-2' label={t.s('uploadBookmarksFile')} subLabel='HTML' onPress={onPick} />
+					<Goto last icon='upload-2' label={t.s('uploadBookmarksFile')} subLabel='HTML, CSV' onPress={onPick} />
 				</Form>
 			</ScrollForm>
 		)

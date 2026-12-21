@@ -285,7 +285,7 @@
 	"suggestedCollectionsAndTags": "Raccolte ed etichette suggerite",
 	"emailOrUsername": "Email o nome utente",
 	"orNothingFound": "Oppure nessun risultato",
-	"uploadBookmarksFileFormats": "(html, csv, enex o txt)",
+	"uploadBookmarksFileFormats": "(HTML del browser, CSV di Raindrop, o HTML e CSV di Raindrop insieme)",
 	"uploadFile": "Carica file…",
 	"ofMaxSize": "di {0}",
 	"removeFromTrash": "Rimuovi dal cestino",

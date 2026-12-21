@@ -148,8 +148,35 @@ describe('parseImport', () => {
 		expect(count).toEqual({ folders: 2, bookmarks: 2, tags: 2, duplicates: 0 })
 	})
 
-	it('finds nothing in a CSV alone or a file that is not bookmarks', () => {
-		expect(parseImport([raindropCsv]).items).toEqual([])
+	it('reads a Raindrop CSV alone: a folder per folder column, Notes, excerpts, Tags, dates, cover, Favorite', () => {
+		const csv = raindropCsv + '3,F,,,https://f.test/,,,,,,false\r\n'
+		const { items, count } = parseImport([csv])
+		expect(items).toEqual([
+			{
+				title: 'Reading',
+				folders: [],
+				bookmarks: [
+					{
+						link: 'https://d.test/',
+						title: 'D',
+						excerpt: 'An excerpt, with a comma\nand a "quote"',
+						note: 'My note <3',
+						tags: ['beauty', 'Web'],
+						cover: 'https://d.test/c.jpg',
+						important: true,
+						created: '2022-11-26T15:49:34.000Z',
+						lastUpdate: undefined,
+					},
+					expect.objectContaining({ link: 'https://e.test/', title: 'E', note: '', tags: [], important: false }),
+				],
+			},
+			{ title: '', folders: [], bookmarks: [expect.objectContaining({ link: 'https://f.test/', created: undefined })] },
+		])
+		expect(count).toEqual({ folders: 1, bookmarks: 3, tags: 2, duplicates: 0 })
+	})
+
+	it('finds nothing in a file that is not bookmarks', () => {
 		expect(parseImport(['hello']).items).toEqual([])
+		expect(parseImport(['a,b\n1,2']).items).toEqual([])
 	})
 })
