@@ -21,7 +21,7 @@ export const normalizeItems = ({ tags, duplicate, important, note, notag, types,
 		items.push(...created.map((date) => ({ ...date, query: `created:${date._id} ` })))
 	}
 
-	// never, <24h, <7d, >30d: those that find any
+	// The accessed: suggestions that find any
 	const accessedFound = (accessed || []).filter((a) => a.count)
 	if (accessedFound.length) {
 		items.push({ _id: 'accessed', count: accessedFound.length, query: 'accessed:', top: true })

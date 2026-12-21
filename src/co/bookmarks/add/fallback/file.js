@@ -32,7 +32,7 @@ export default function BookmarksAddFallbackFile({ spaceId, onEdit }) {
 							file,
 						},
 						(items) => {
-							onEdit && onEdit(items)
+							onEdit && onEdit(items, { saved: true })
 							res(items)
 						},
 						rej,

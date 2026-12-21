@@ -51,11 +51,11 @@ afterEach(() => {
 	DateTimePickerAndroid.open.mockReset()
 })
 
-const renderEdit = async () => {
+const renderEdit = async (params = {}) => {
 	const Root = Bootstrap(() => (
 		<NavigationContainer>
 			<Stack.Navigator>
-				<Stack.Screen name='bookmark/edit' component={Edit} initialParams={{ _id: 7 }} />
+				<Stack.Screen name='bookmark/edit' component={Edit} initialParams={{ _id: 7, ...params }} />
 				<Stack.Screen name='bookmark/tags' component={Tags} />
 			</Stack.Navigator>
 		</NavigationContainer>
@@ -79,15 +79,27 @@ it('shows when it was last accessed and how many times, and counts its opening a
 	await renderEdit()
 
 	const local = format(new Date('2026-12-09T08:05:00+00:00'), 'yyyy-MM-dd HH:mm')
-	expect(await screen.findByText(`Last accessed ${local} · Times accessed 3`)).toBeTruthy()
-	await waitFor(() => expect(accesses).toEqual([7]))
+	expect(await screen.findByText(`Last accessed ${local}`)).toBeTruthy()
+	expect(screen.getByText('Times accessed 3')).toBeTruthy()
+	// Recorded before the Bookmark loaded, so the counts shown include this opening
+	expect(accesses).toEqual([7])
 })
 
 it('shows a Bookmark never accessed as such', async () => {
 	data.record_access = null
 	await renderEdit()
 
-	expect(await screen.findByText('Never accessed · Times accessed 0')).toBeTruthy()
+	expect(await screen.findByText('Never accessed')).toBeTruthy()
+	expect(screen.getByText('Times accessed 0')).toBeTruthy()
+})
+
+it('counts no access when it opens right after saving', async () => {
+	const accesses = []
+	data.record_access = ({ id }) => (accesses.push(id), null)
+	await renderEdit({ saved: true })
+
+	expect(await screen.findByText('Times accessed 0')).toBeTruthy()
+	expect(accesses).toEqual([])
 })
 
 it('shows a placeholder where a Bookmark has no cover', async () => {

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -58,10 +58,14 @@ select results_eq($$select pg_temp.found('accessed:<2m')$$, $$values ('Old'), ('
 select results_eq($$select pg_temp.found('accessed:>30d')$$, $$values ('Old')$$,
 	'accessed:>30d keeps those last accessed longer ago, not never accessed ones');
 select results_eq($$select pg_temp.found('-accessed:never')$$, $$values ('Old'), ('Today')$$, 'accessed: negates');
+select results_eq($$select pg_temp.found('accessed:<999999y')$$, $$values ('Old'), ('Today')$$,
+	'accessed: with a huge N finds, not fails');
+select results_eq($$select pg_temp.found('accessed:>999999m')$$, $$select null::text where false$$,
+	'accessed:> with a huge N finds none');
 
 select is(
 	api.bookmark_filters('all') -> 'accessed',
-	'{"never": 1, "day": 1, "week": 1, "month_ago": 1}',
+	'{"never": 1, "<24h": 1, "<7d": 1, ">30d": 1}',
 	'bookmark_filters counts the accessed suggestions'
 );
 

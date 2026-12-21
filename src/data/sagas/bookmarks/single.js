@@ -50,8 +50,8 @@ export default function* () {
 	yield takeEvery(BOOKMARKS_CREATE_REQ, createBookmarks)
 }
 
-// Nothing shows it at once: the counts come with the Bookmark next time it loads. A failed one is not retried.
-function* access({ _id, at }) {
+// The counts come with the Bookmark next time it loads (the edit view waits for this). A failed one is not retried.
+export function* access({ _id, at }) {
 	try {
 		yield call(Api.put, `raindrop/${_id}/access`, { at })
 	} catch (e) {}

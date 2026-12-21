@@ -46,7 +46,7 @@ class BookmarkItem extends React.Component {
 
 			if (e.metaKey || e.ctrlKey || e.nativeEvent.which == 2) {
 				e.preventDefault()
-				this.handlers.onAccess()
+				this.handlers.onAccess(e)
 				return openTab(item.link)
 			}
 
@@ -55,7 +55,10 @@ class BookmarkItem extends React.Component {
 				return this.handlers.onSelectClick(e)
 			}
 
-			if (typeof this.props.events.onBookmarkClick == 'function' && this.props.events.onBookmarkClick(item))
+			if (
+				typeof this.props.events.onBookmarkClick == 'function' &&
+				this.props.events.onBookmarkClick(item, () => this.handlers.onAccess(e))
+			)
 				e.preventDefault()
 		},
 
@@ -65,13 +68,16 @@ class BookmarkItem extends React.Component {
 			openTab(this.props.item.link)
 		},
 
-		onAccess: () => this.props.actions.oneAccess(this.props.item._id),
+		// The second click of a double click opens the same Bookmark again: no new access
+		onAccess: (e) => {
+			if (!(e?.detail > 1)) this.props.actions.oneAccess(this.props.item._id)
+		},
 
 		// Any link to the Bookmark clicked (left or middle) and followed: the title, the open buttons. Clicks whose
 		// default the handlers prevented opened nothing, or recorded their own access.
 		onLinkClick: (e) => {
-			if (!e.defaultPrevented && e.button < 2 && e.target.closest?.('a')?.getAttribute('href') == this.props.item.link)
-				this.handlers.onAccess()
+			const href = e.target.closest?.('a')?.getAttribute('href')
+			if (!e.defaultPrevented && e.button < 2 && href == this.props.item.link) this.handlers.onAccess(e)
 		},
 
 		onSelectClick: (e = {}) =>

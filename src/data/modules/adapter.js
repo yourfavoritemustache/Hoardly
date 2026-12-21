@@ -1,6 +1,7 @@
 import ApiError from './error'
 import { iconUrl, iconOf } from './icons'
 import { parseImport } from './import'
+import { accessedSuggestions } from '../helpers/access'
 
 // Raindrop endpoints answered by Hoardly's `api` functions and Supabase Auth. Each handler returns Raindrop's JSON shape.
 const routes = {
@@ -322,10 +323,7 @@ const routes = {
 			note: { count: counts.note },
 			reminder: { count: counts.reminder },
 			duplicate: { count: counts.duplicates },
-			// The search suggestions' accessed: values
-			accessed: Object.entries({ never: 'never', '<24h': 'day', '<7d': 'week', '>30d': 'month_ago' }).map(
-				([_id, key]) => ({ _id, count: counts.accessed[key] }),
-			),
+			accessed: accessedSuggestions.map(({ value }) => ({ _id: value, count: counts.accessed[value] })),
 			types: counts.types.map((t) => ({ _id: t.type, count: t.count })),
 			created: counts.months.map((m) => ({ _id: m.month, count: m.count })),
 		}

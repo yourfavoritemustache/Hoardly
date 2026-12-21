@@ -4,14 +4,9 @@ import t from '~t'
 import { monthDate } from '~modules/format/date'
 import { compact } from '~modules/format/number'
 import CollectionIcon from '~co/collections/item/icon'
+import { accessedTitle } from '~data/helpers/access'
 
 const r = /^-?([\w.]+):|(#|❤️)/
-const accessedTitles = {
-	never: 'neverAccessed',
-	'<24h': 'accessedDay',
-	'<7d': 'accessedWeek',
-	'>30d': 'accessedMonthAgo',
-}
 
 export default function useItemInfo({ _id, query = '', count, top, ...other }) {
 	const [_q, key, tag] = query.match(r) || []
@@ -31,7 +26,7 @@ export default function useItemInfo({ _id, query = '', count, top, ...other }) {
 
 		case 'accessed':
 			icon = 'history'
-			title = t.s(top ? 'lastAccessed' : accessedTitles[_id])
+			title = t.s(top ? 'lastAccessed' : accessedTitle(_id))
 			break
 
 		case '#':

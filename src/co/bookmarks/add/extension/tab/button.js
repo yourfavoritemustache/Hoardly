@@ -23,7 +23,7 @@ class BookmarksAddSave extends React.Component {
 		if (prev.tab != this.props.tab) this.load({})
 
 		//after successfull save
-		if (prev.status == 'saving' && this.props.status == 'loaded') this.onEditClick()
+		if (prev.status == 'saving' && this.props.status == 'loaded') this.props.onEdit([this.props.item], { saved: true })
 	}
 
 	load = (details = {}) => {

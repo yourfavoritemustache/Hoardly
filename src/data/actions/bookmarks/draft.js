@@ -3,7 +3,7 @@ import { BOOKMARK_DRAFT_LOAD_REQ, BOOKMARK_DRAFT_CHANGE, BOOKMARK_DRAFT_COMMIT }
 
 //Drafts
 // access: an edit view opens it, so a Bookmark already saved records an access (a new one does not)
-export const draftLoad = (_id, newOne = {}, access = false) => ({
+export const draftLoad = (_id, newOne = {}, { access = false } = {}) => ({
 	type: BOOKMARK_DRAFT_LOAD_REQ,
 	_id,
 	newOne, //{ item: {}, autoCreate: true, preventDuplicate: true }

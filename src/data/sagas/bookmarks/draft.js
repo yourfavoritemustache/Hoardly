@@ -2,6 +2,7 @@ import { call, put, takeEvery } from 'redux-saga/effects'
 import Api from '../../modules/api'
 import _ from 'lodash'
 import { oneAccess } from '../../actions/bookmarks/single'
+import { access as recordAccess } from './single'
 
 import {
 	BOOKMARK_UPDATE_REQ,
@@ -45,7 +46,8 @@ function* draftLoad({ newOne, ignore = false, access, ...draft }) {
 
 		//Existing bookmark
 		if (_id) {
-			if (access) yield put(oneAccess(_id))
+			// Recorded before the Bookmark loads, so the counts shown include this opening
+			if (access) yield call(recordAccess, oneAccess(_id))
 			const { item = {} } = yield call(Api.get, 'raindrop/' + _id)
 
 			yield put({

@@ -1,7 +1,7 @@
 import t from 't'
 import { SectionText } from 'co/style/section'
 import { ShortDate, shortDateTime } from 'modules/format/date'
-import { format } from 'date-fns'
+import { accessLines } from 'data/helpers/access'
 
 // The saved date, the last access (in the phone's time zone) and how many, then the Issue log, newest first
 export default function ({ item: { created, issues = [], lastAccess, accessCount }, status }) {
@@ -13,12 +13,11 @@ export default function ({ item: { created, issues = [], lastAccess, accessCount
 				{t.s('saved')} <ShortDate date={created} />
 			</SectionText>
 
-			<SectionText center>
-				{lastAccess
-					? `${t.s('lastAccessed')} ${format(new Date(lastAccess), 'yyyy-MM-dd HH:mm')}`
-					: t.s('neverAccessed')}
-				{` · ${t.s('timesAccessed')} ${accessCount ?? 0}`}
-			</SectionText>
+			{accessLines(t, { lastAccess, accessCount }).map((line) => (
+				<SectionText key={line} center>
+					{line}
+				</SectionText>
+			))}
 
 			{issues.map(({ reason, retry_at, created_at }, i) => (
 				<SectionText key={i} center>

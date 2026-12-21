@@ -87,17 +87,19 @@ language sql immutable as $$
 	from terms
 $$;
 
--- accessed:<N> as an interval: '<7d' is 7 days
+-- accessed:<N or >N as an interval: '<7d' is 7 days. At most 1000 years, as now() less a longer one is out of range.
 create function public.access_interval(term text) returns interval
 language sql immutable as $$
-	select make_interval(
-		years => case when right(term, 1) = 'y' then n else 0 end,
-		months => case when right(term, 1) = 'm' then n else 0 end,
-		weeks => case when right(term, 1) = 'w' then n else 0 end,
-		days => case when right(term, 1) = 'd' then n else 0 end,
-		hours => case when right(term, 1) = 'h' then n else 0 end
+	select least(
+		substring(term from '\d+')::int * case right(term, 1)
+			when 'h' then interval '1 hour'
+			when 'd' then interval '1 day'
+			when 'w' then interval '1 week'
+			when 'm' then interval '1 month'
+			else interval '1 year'
+		end,
+		interval '1000 years'
 	)
-	from (select substring(term from '\d+')::int as n) x
 $$;
 
 -- As in files.sql, plus accessed: (a Bookmark never accessed passes neither <N nor >N)
@@ -131,7 +133,7 @@ $$;
 revoke execute on function public.access_interval from public, anon;
 grant execute on function public.access_interval to authenticated;
 
--- As in filters.sql, plus accessed: {never, day (<24h), week (<7d), month_ago (>30d)}, the search suggestions' counts.
+-- As in filters.sql, plus accessed: the counts of the search suggestions accessed:never, <24h, <7d and >30d.
 create or replace function api.bookmark_filters(space text, search text default '') returns jsonb
 language sql stable as $$
 	with found as (select b from public.space_bookmarks(space, search) b)
@@ -143,9 +145,9 @@ language sql stable as $$
 		'duplicates', count(*) filter (where public.is_duplicate(b)),
 		'accessed', jsonb_build_object(
 			'never', count(*) filter (where (b).accessed_at is null),
-			'day', count(*) filter (where (b).accessed_at > now() - interval '24 hours'),
-			'week', count(*) filter (where (b).accessed_at > now() - interval '7 days'),
-			'month_ago', count(*) filter (where (b).accessed_at <= now() - interval '30 days')
+			'<24h', count(*) filter (where (b).accessed_at > now() - interval '24 hours'),
+			'<7d', count(*) filter (where (b).accessed_at > now() - interval '7 days'),
+			'>30d', count(*) filter (where (b).accessed_at <= now() - interval '30 days')
 		),
 		'types', (
 			select coalesce(jsonb_agg(jsonb_build_object('type', type, 'count', n) order by n desc, type), '[]')

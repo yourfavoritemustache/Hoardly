@@ -856,7 +856,7 @@ describe('adapter Tags', () => {
 								note: 3,
 								reminder: 4,
 								duplicates: 5,
-								accessed: { never: 8, day: 9, week: 10, month_ago: 11 },
+								accessed: { never: 8, '<24h': 9, '<7d': 10, '>30d': 11 },
 								types: [{ type: 'video', count: 6 }],
 								months: [{ month: '2026-11', count: 7 }],
 							}
