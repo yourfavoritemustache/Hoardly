@@ -69,3 +69,25 @@ jest.mock('react-native-mmkv', () => {
 	}
 })
 beforeEach(() => require('react-native-mmkv').__wipe())
+
+// Each app render's Redux store keeps running after it unmounts, and would save its state into the next test's wiped
+// storage. After each test, every store writes what it has pending and saves nothing more.
+jest.mock('redux-persist', () => {
+	const actual = jest.requireActual('redux-persist')
+	const persistors = []
+	return {
+		...actual,
+		persistStore: (...args) => {
+			const persistor = actual.persistStore(...args)
+			persistors.push(persistor)
+			return persistor
+		},
+		__stopAll: async () => {
+			for (const persistor of persistors.splice(0)) {
+				await persistor.flush()
+				persistor.pause()
+			}
+		},
+	}
+})
+afterEach(() => require('redux-persist').__stopAll())
