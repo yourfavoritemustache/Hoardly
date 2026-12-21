@@ -13,7 +13,10 @@ jest.mock('react-native-inappbrowser-reborn', () => {
 	return { __esModule: true, default: InAppBrowser, InAppBrowser }
 })
 jest.mock('react-native-image-picker', () => ({ launchImageLibrary: jest.fn(), launchCamera: jest.fn() }))
-jest.mock('@react-native-documents/picker', () => ({ pick: jest.fn(), types: {} }))
+jest.mock('@react-native-documents/picker', () => ({
+	pick: jest.fn(),
+	types: { csv: ['text/csv', 'text/comma-separated-values'] },
+}))
 jest.mock('@react-native-community/datetimepicker', () => ({
 	__esModule: true,
 	default: () => null,

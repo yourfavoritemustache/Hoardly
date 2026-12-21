@@ -1,12 +1,14 @@
 // Import files, parsed in the browser into the shape the import saga saves: { items, count }, plus every link.
 // items: folders { title, folders, bookmarks } with Raindrop items as bookmarks; links outside every folder go in a
 // last folder with an empty title. A Netscape bookmarks HTML file (Chrome, Firefox, Raindrop) gives the tree; a
-// Raindrop CSV given with it adds the excerpts, matched by URL. Highlights are dropped.
+// Raindrop CSV given with it adds the excerpts, matched by URL. A CSV given alone gives the bookmarks, in a folder
+// per folder column. Highlights are dropped.
 export function parseImport(texts) {
-	const html = texts.find((t) => /^﻿?\s*</.test(t)) ?? ''
-	const excerpts = new Map(texts.filter((t) => t != html).flatMap(csvExcerpts))
+	const html = texts.find((t) => /^﻿?\s*</.test(t))
+	const csv = texts.filter((t) => t != html).flatMap(csvBookmarks)
+	const excerpts = new Map(csv.map((b) => [b.link, b.excerpt]))
 
-	const root = parseHtml(html)
+	const root = html ? parseHtml(html) : csvTree(csv)
 	const count = { folders: 0, bookmarks: 0, tags: 0, duplicates: 0 }
 	const tags = new Set()
 	const links = []
@@ -83,13 +85,40 @@ function parseHtml(html) {
 	return root
 }
 
-// [url, excerpt] pairs of a Raindrop CSV export; none from any other file
-function csvExcerpts(csv) {
+// The links of a CSV with a url column (Raindrop's export), each with its folder title; none from any other file
+function csvBookmarks(csv) {
 	const [header = [], ...rows] = parseCsv(csv.replace(/^﻿/, ''))
-	const url = header.indexOf('url')
-	const excerpt = header.indexOf('excerpt')
-	if (url < 0 || excerpt < 0) return []
-	return rows.filter((r) => r[url]).map((r) => [r[url], r[excerpt] || ''])
+	const col = Object.fromEntries(header.map((h, i) => [h.trim().toLowerCase(), i]))
+	if (col.url == null) return []
+	return rows
+		.map((r) => (k) => (r[col[k]] ?? '').trim())
+		.filter((get) => get('url'))
+		.map((get) => ({
+			folder: get('folder'),
+			link: get('url'),
+			title: get('title'),
+			excerpt: get('excerpt'),
+			note: get('note'),
+			tags: get('tags')
+				.split(',')
+				.map((t) => t.trim())
+				.filter(Boolean),
+			cover: get('cover'),
+			important: get('favorite') == 'true',
+			created: isoDate(get('created')),
+			lastUpdate: undefined,
+		}))
+}
+
+// shortcut: a nested Raindrop folder ("Parent/Child") becomes one folder of that title, until nesting is asked for
+function csvTree(bookmarks) {
+	const root = { title: '', folders: [], bookmarks: [] }
+	for (const { folder: title, ...b } of bookmarks) {
+		let folder = title ? root.folders.find((f) => f.title == title) : root
+		if (!folder) root.folders.push((folder = { title, folders: [], bookmarks: [] }))
+		folder.bookmarks.push(b)
+	}
+	return root
 }
 
 // RFC 4180: quoted fields may hold commas, newlines and doubled quotes
@@ -125,6 +154,8 @@ function attributes(s) {
 
 // Unix seconds → ISO date
 const date = (s) => (Number(s) > 0 ? new Date(Number(s) * 1000).toISOString() : undefined)
+
+const isoDate = (s) => (s && !isNaN(Date.parse(s)) ? new Date(s).toISOString() : undefined)
 
 const text = (s) => decode(s.replace(/<[^>]*>/g, '')).trim()
 
