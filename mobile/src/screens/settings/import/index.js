@@ -3,7 +3,7 @@ import { Alert } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { pick, types, errorCodes } from '@react-native-documents/picker'
 import { upload, parcelSave, cancel, setOption, setFolder } from 'data/actions/import'
-import { folderRows, targetTitle } from 'data/helpers/import'
+import { folderRows, targetTitle, writableCollections, isMergeTarget } from 'data/helpers/import'
 
 import { Form, FormSection, ScrollForm, Input } from 'co/form'
 import Toggle from 'co/form/toggle'
@@ -100,13 +100,22 @@ function Customize({ navigation }) {
 	const { items } = useSelector((state) => state.import.file)
 	const ignoreTags = useSelector((state) => state.import.ignoreTags)
 	const collections = useSelector((state) => state.collections)
+	// the picker offers only Collections the import can save into
+	const writable = writableCollections(collections.items).map(({ _id }) => _id)
+	const readOnlyIds = Object.values(collections.items)
+		.map(({ _id }) => _id)
+		.filter((_id) => _id > 0 && !writable.includes(_id))
 
 	return (
 		<>
 			{folderRows(items, t.s('defaultCollection--1')).map(({ path, folder, label }) => {
 				const set = (fields) => dispatch(setFolder(path, fields))
 				const onTarget = () =>
-					navigation.navigate('collection/path', { parentId: folder.to, onSelect: (to) => set({ to }) })
+					navigation.navigate('collection/path', {
+						parentId: folder.to,
+						hideIds: readOnlyIds,
+						onSelect: (to) => set({ to }),
+					})
 
 				return (
 					<Form key={path.join('.')}>
@@ -118,13 +127,16 @@ function Customize({ navigation }) {
 						/>
 						{folder.exclude || !folder.title ? null : (
 							<>
-								<Input
-									last={path.length > 1}
-									accessibilityLabel={`${t.s('rename')} ${label}`}
-									placeholder={folder.title}
-									value={folder.rename ?? folder.title}
-									onChangeText={(rename) => set({ rename })}
-								/>
+								{/* merged into an existing Collection, the folder's name is not used */}
+								{isMergeTarget(folder.to) ? null : (
+									<Input
+										last={path.length > 1}
+										accessibilityLabel={`${t.s('rename')} ${label}`}
+										placeholder={folder.title}
+										value={folder.rename ?? folder.title}
+										onChangeText={(rename) => set({ rename })}
+									/>
+								)}
 								{path.length == 1 ? (
 									<Goto
 										last
@@ -132,6 +144,11 @@ function Customize({ navigation }) {
 										label={t.s('collection')}
 										subLabel={targetTitle(collections, folder.to) ?? t.s('importTargetAuto')}
 										onPress={onTarget}
+										{...(folder.to && {
+											action: 'close',
+											actionLabel: t.s('importTargetAuto'),
+											onActionPress: () => set({ to: undefined }),
+										})}
 									/>
 								) : null}
 							</>

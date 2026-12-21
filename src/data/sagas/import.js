@@ -4,6 +4,7 @@ import Api from '../modules/api'
 import * as c from '../constants/import'
 import { loadCollections, removeAllCollections } from './collections/items'
 import { createCollection } from './collections/single'
+import { writableCollections, isMergeTarget } from '../helpers/import'
 
 export default function* () {
 	yield takeLatest(c.IMPORT_FILE_UPLOAD_REQ, fileUpload)
@@ -38,6 +39,7 @@ function* parcelSave({ ignore = false, onSuccess, onFail }) {
 
 	try {
 		yield loadCollections({})
+		yield checkTargets()
 		yield from_scratch()
 		yield process()
 
@@ -57,6 +59,16 @@ function* parcelSave({ ignore = false, onSuccess, onFail }) {
 	}
 }
 
+//a folder merged into a collection that is gone or read-only fails the import before anything is saved
+function* checkTargets() {
+	const { import: imp, collections } = yield select()
+	const writable = writableCollections(collections.items)
+	const missing = imp.file.items.find(
+		({ exclude, to }) => !exclude && isMergeTarget(to) && !writable.some(({ _id }) => _id == to),
+	)
+	if (missing) throw new Error(`${missing.title}: its Collection is gone or read-only, pick another`)
+}
+
 //remove all my collections if mode is from_scratch
 function* from_scratch() {
 	const {
@@ -70,8 +82,7 @@ function* from_scratch() {
 function* process(items, parentId) {
 	const state = yield select()
 
-	//get collections user can write to
-	const existingCollections = _.filter(state.collections.items, ({ _id, access: { level } }) => _id > 0 && level >= 3)
+	const existingCollections = writableCollections(state.collections.items)
 
 	//import state
 	let {
@@ -95,14 +106,9 @@ function* process(items, parentId) {
 		}
 
 		//into an existing collection, or a new one in a group, or found by name (and parent) or created
-		const collection =
-			to > 0
-				? existingCollections.find(({ _id }) => _id == to)
-				: yield ensureCollection(
-						mode,
-						{ title: rename?.trim() || title, parentId: to || parentId },
-						existingCollections,
-					)
+		const collection = isMergeTarget(to)
+			? existingCollections.find(({ _id }) => _id == to)
+			: yield ensureCollection(mode, { title: rename?.trim() || title, parentId: to || parentId }, existingCollections)
 
 		if (!collection) throw new Error(`can't create collection ${JSON.stringify({ mode, title, parentId })}`)
 

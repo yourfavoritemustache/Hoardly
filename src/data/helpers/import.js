@@ -12,6 +12,13 @@ export const folderRows = (items, unsorted, parent = { path: [], label: '' }) =>
 		]
 	})
 
+// The Collections an import can save into
+export const writableCollections = (items) =>
+	Object.values(items).filter(({ _id, access }) => _id > 0 && access?.level >= 3)
+
+// A top-level folder's to: a Group's _id ('g1') or, above 0, an existing Collection's (merged into)
+export const isMergeTarget = (to) => to > 0
+
 // The title of a top-level folder's target: a Group or a Collection; undefined when none is chosen
 export const targetTitle = ({ groups, items }, to) =>
 	!to ? undefined : isGroupId(to) ? getGroup(groups, to).title : items[to]?.title

@@ -6,7 +6,7 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ## Import: Import all or Customize (#154, 2026-12-21)
 
-After a file is picked, web and Android ask Import all (as before) or Customize. Customize lists the file's folders ("Parent / Child"): each can be excluded (its subfolders and Bookmarks too) or renamed; a top-level folder goes to a new Collection in a chosen Group, or into an existing Collection, or (default) the Collection of the same name or a new one. Links with no folder go to Unsorted and can be excluded. "Don't import tags" drops every Tag. Duplicates are still skipped. Android integration test added.
+After a file is picked, web and Android ask Import all (as before) or Customize. Customize lists the file's folders ("Parent / Child"): each can be excluded (its subfolders and Bookmarks too) or renamed; a top-level folder goes to a new Collection in a chosen Group, or into an existing Collection (no rename then; one gone or read-only stops the import before anything is saved), or (default) the Collection of the same name or a new one. Links with no folder go to Unsorted and can be excluded. "Don't import tags" drops every Tag. Duplicates are still skipped. Android integration test added.
 
 ## Import a Raindrop CSV alone (#153, 2026-12-21)
 

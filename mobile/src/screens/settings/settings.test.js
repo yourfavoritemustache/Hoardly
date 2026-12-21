@@ -158,10 +158,20 @@ it('imports a customized file: folders excluded, renamed, sent to a Group or an 
 
 	await fireEvent.changeText(screen.getByLabelText('Rename Reading / Old'), 'Archive')
 	await fireEvent.press(screen.getByLabelText('Collection: Reading'))
+	await fireEvent.press(await screen.findByText('Projects'))
+	// Merged into Projects, Reading's name is not asked; the target goes back to the default
+	expect(await screen.findByLabelText('Collection: Reading')).toBeTruthy()
+	expect(screen.queryByLabelText('Rename Reading')).toBeNull()
+	await fireEvent.press(screen.getByLabelText('Same name, or new'))
+	expect(screen.getByLabelText('Rename Reading')).toBeTruthy()
+
+	await fireEvent.press(screen.getByLabelText('Collection: Reading'))
 	await fireEvent.press(await screen.findByText('Work'))
 	expect(await screen.findByText('Work')).toBeTruthy()
 	await fireEvent.press(screen.getByLabelText('Collection: Video'))
 	await fireEvent.press(await screen.findByText('Projects'))
+	expect(await screen.findByText('Projects')).toBeTruthy()
+	expect(screen.queryByLabelText('Rename Video')).toBeNull()
 	await fireEvent(screen.getByLabelText("Don't import tags"), 'valueChange', true)
 	await fireEvent.press(screen.getByText('Start import'))
 

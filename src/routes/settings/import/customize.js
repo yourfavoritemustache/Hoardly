@@ -2,7 +2,7 @@ import React from 'react'
 import t from '~t'
 import { useDispatch, useSelector } from 'react-redux'
 import { setOption, setFolder } from '~data/actions/import'
-import { folderRows } from '~data/helpers/import'
+import { folderRows, writableCollections, isMergeTarget } from '~data/helpers/import'
 
 import { Label, Checkbox, Text } from '~co/common/form'
 import Select from '~co/common/select'
@@ -15,8 +15,7 @@ export default function ImportCustomize() {
 
 	if (!customize || file.status != 'loaded' || parcel.status != 'idle') return null
 
-	// the Collections the import can save into, as the import saga finds them
-	const writable = Object.values(items).filter(({ _id, access }) => _id > 0 && access?.level >= 3)
+	const writable = writableCollections(items)
 
 	return (
 		<>
@@ -33,12 +32,15 @@ export default function ImportCustomize() {
 
 							{folder.exclude || !folder.title ? null : (
 								<>
-									<Text
-										aria-label={`${t.s('rename')} ${label}`}
-										placeholder={folder.title}
-										value={folder.rename ?? folder.title}
-										onChange={(e) => set({ rename: e.target.value })}
-									/>
+									{/* merged into an existing Collection, the folder's name is not used */}
+									{isMergeTarget(folder.to) ? null : (
+										<Text
+											aria-label={`${t.s('rename')} ${label}`}
+											placeholder={folder.title}
+											value={folder.rename ?? folder.title}
+											onChange={(e) => set({ rename: e.target.value })}
+										/>
+									)}
 
 									{path.length == 1 ? (
 										<Select
