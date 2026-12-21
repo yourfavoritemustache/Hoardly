@@ -47,6 +47,7 @@
 	},
 	"devDependencies": {
 		"@babel/core": "7.29.x",
+		"@babel/plugin-transform-dynamic-import": "7.29.x",
 		"@babel/plugin-transform-react-constant-elements": "7.29.x",
 		"@babel/preset-env": "7.29.x",
 		"@babel/runtime": "7.29.x",
