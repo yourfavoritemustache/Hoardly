@@ -447,5 +447,11 @@
 	"selected": "Selezionati",
 	"automatically": "Automaticamente",
 	"shareExtension": "Estensione per \"Condividi\"",
-	"changeLaterInSettings": "Puoi modificare queste opzioni in seguito nelle impostazioni"
+	"changeLaterInSettings": "Puoi modificare queste opzioni in seguito nelle impostazioni",
+	"reportProblem": "Segnala un problema",
+	"reportTitle": "Titolo (obbligatorio)",
+	"reportDescription": "Descrizione (facoltativa)",
+	"send": "Invia",
+	"reportFiled": "Segnalazione inviata: issue #{0}",
+	"reportError": "Impossibile inviare la segnalazione. Riprova."
 }

@@ -15,3 +15,4 @@ Everything that talks to Hoardly (the web app's adapter, the Chrome extension an
 - **No API versioning.** The functions change together with the adapter in the same commit. A script may break; breaking changes are noted in `NEWS.md`.
 - **Scripts sign in with a Personal token** sent in an `X-Hoardly-Token` header and checked by PostgREST's `db_pre_request` function. Only its sha256 hash is stored.
 - Detail: "Hoardly API: shape and personal tokens" (#15).
+- **One exception, which touches no Hoardly data: the Edge Function `create-issue`** (Report a problem). It holds a GitHub token that must never reach a client, which a Postgres function can't call out with and keep secret from the caller as simply. It reads and writes no table; it only files a GitHub issue for a signed-in user.

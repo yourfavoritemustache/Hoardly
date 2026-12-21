@@ -56,6 +56,7 @@ Supabase Cloud, once:
 - Authentication → Users → Add user: the owner's account
 - Integrations → Vault: secret `resend_api_key` (a Resend API key) for Reminder emails; optional `reminder_from`, a sender on a domain verified in Resend (without it, Resend's `onboarding@resend.dev` only mails the Resend account's own address)
 - Integrations → Vault: secrets `project_url` (`https://<project ref>.supabase.co`) and `secret_key` (a secret key, `sb_secret_...`, from Settings → API Keys; not the legacy service_role key), so deleting an uploaded file's Bookmark forever deletes the stored file; without them that delete fails. Automatic backups use the same two secrets to store their files in the private bucket `backups` (made by the migration); without them each backup fails and Settings → Backups shows why
+- Report a problem (web add menu, Android + button) files GitHub issues through the Edge Function `supabase/functions/create-issue`: `supabase secrets set GITHUB_TOKEN=<fine-grained token: Issues read and write, this repo only> GITHUB_REPO=<owner>/<repo>`, then `supabase functions deploy create-issue` (the function checks the session itself: `verify_jwt = false` in `supabase/config.toml`). Without it, Report a problem says the report couldn't be filed
 
 Cloudflare Pages, connected to this repo:
 

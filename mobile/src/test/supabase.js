@@ -156,4 +156,14 @@ const storage = {
 	}),
 }
 
-export const client = { auth, rpc: fakeRpc(data).rpc, storage, calls }
+// Edge Functions: `invoked` collects [name, body]; `functionAnswers[name]` is what invoke resolves with
+export const invoked = []
+export const functionAnswers = {}
+const functions = {
+	invoke: async (name, { body }) => (
+		invoked.push([name, body]),
+		functionAnswers[name] ?? { data: null, error: { message: `${name}: no answer` } }
+	),
+}
+
+export const client = { auth, rpc: fakeRpc(data).rpc, storage, functions, calls }

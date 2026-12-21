@@ -496,5 +496,11 @@
 	"offlineChangesCount": "{0} changes waiting",
 	"offlineChangesCountOne": "1 change waiting",
 	"offlineChangesFailed": "{0} changes made offline could not be saved",
-	"offlineChangesFailedOne": "1 change made offline could not be saved"
+	"offlineChangesFailedOne": "1 change made offline could not be saved",
+	"reportProblem": "Report a problem",
+	"reportTitle": "Title (required)",
+	"reportDescription": "Description (optional)",
+	"send": "Send",
+	"reportFiled": "Report filed: issue #{0}",
+	"reportError": "Couldn't file the report. Try again."
 }

@@ -91,6 +91,8 @@ module.exports = ({ production, filename = '[name].[contenthash]' }, { profile }
 		new webpack.DefinePlugin({
 			'process.env.NODE_ENV': JSON.stringify(production ? 'production' : 'development'),
 			RAINDROP_ENVIRONMENT: JSON.stringify('browser'),
+			// Sent with a Report a problem
+			'process.env.APP_VERSION': JSON.stringify(require('../package.json').version),
 			// Defaults reach the local Supabase started by `supabase start` (its fixed demo anon key).
 			// Cloudflare deploy builds (CF_PAGES / WORKERS_CI) must set them.
 			'process.env.SUPABASE_URL': JSON.stringify(process.env.SUPABASE_URL || 'http://127.0.0.1:54321'),
