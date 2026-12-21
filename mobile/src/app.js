@@ -17,6 +17,7 @@ import Create from 'screens/create'
 import * as Group from 'screens/group'
 import * as Tag from 'screens/tag'
 import * as Settings from 'screens/settings'
+import Report from 'screens/report'
 
 //deep links
 const linking = {
@@ -81,6 +82,9 @@ function Routes({ logged }) {
 
 					{/* Tag */}
 					<Stack.Screen name='tag/edit' component={Tag.Edit} options={Tag.Edit.options} />
+
+					{/* Report a problem */}
+					<Stack.Screen name='report' component={Report} options={Report.options} />
 
 					{/* Settings */}
 					<Stack.Screen name='settings' component={Settings.Menu} options={Settings.Menu.options} />

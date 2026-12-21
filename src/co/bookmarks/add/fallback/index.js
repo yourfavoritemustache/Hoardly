@@ -1,22 +1,36 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { PropTypes } from 'prop-types'
+import t from '~t'
 
 import { ButtonsGroup } from '~co/common/button'
-import { More, Menu } from '~co/overlay/popover'
+import { More, Menu, MenuItem } from '~co/overlay/popover'
+import Icon from '~co/common/icon'
+import BugReport from '~co/bugReport'
 import Link from './link'
 import File from './file'
 
 function BookmarksAdd(props) {
-	return (
-		<ButtonsGroup>
-			<Link {...props} />
+	// Outside the menu, which unmounts as it closes
+	const [report, setReport] = useState(false)
 
-			<More variant='primary'>
-				<Menu>
-					<File {...props} />
-				</Menu>
-			</More>
-		</ButtonsGroup>
+	return (
+		<>
+			<ButtonsGroup>
+				<Link {...props} />
+
+				<More variant='primary'>
+					<Menu>
+						<File {...props} />
+						<MenuItem onClick={() => setReport(true)}>
+							<Icon name='help' />
+							{t.s('reportProblem')}
+						</MenuItem>
+					</Menu>
+				</More>
+			</ButtonsGroup>
+
+			{report && <BugReport onClose={() => setReport(false)} />}
+		</>
 	)
 }
 

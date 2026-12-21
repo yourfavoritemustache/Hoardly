@@ -454,5 +454,11 @@
 	"offlineChangesCount": "{0} modifiche in attesa",
 	"offlineChangesCountOne": "1 modifica in attesa",
 	"offlineChangesFailed": "{0} modifiche fatte offline non sono state salvate",
-	"offlineChangesFailedOne": "1 modifica fatta offline non è stata salvata"
+	"offlineChangesFailedOne": "1 modifica fatta offline non è stata salvata",
+	"reportProblem": "Segnala un problema",
+	"reportTitle": "Titolo (obbligatorio)",
+	"reportDescription": "Descrizione (facoltativa)",
+	"send": "Invia",
+	"reportFiled": "Segnalazione inviata: issue #{0}",
+	"reportError": "Impossibile inviare la segnalazione. Riprova."
 }
