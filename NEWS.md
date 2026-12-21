@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Import: Import all or Customize (#154, 2026-12-21)
+
+After a file is picked, web and Android ask Import all (as before) or Customize. Customize lists the file's folders ("Parent / Child"): each can be excluded (its subfolders and Bookmarks too) or renamed; a top-level folder goes to a new Collection in a chosen Group, or into an existing Collection, or (default) the Collection of the same name or a new one. Links with no folder go to Unsorted and can be excluded. "Don't import tags" drops every Tag. Duplicates are still skipped. Android integration test added.
+
 ## Import a Raindrop CSV alone (#153, 2026-12-21)
 
 Fixes "No bookmarks" when importing a CSV. A CSV was only read for excerpts next to a bookmarks HTML file, so a CSV alone gave nothing (web and Android); Android's picker also took only one HTML file. Now a CSV with a `url` column (Raindrop's export) imports on its own: one Collection per `folder` value (a nested `Parent/Child` folder becomes one Collection of that title), links with no folder in an untitled bucket, and title, Note, excerpt, Tags, cover, Favorite and created date. HTML import, and HTML with CSV together, are unchanged. Android picks HTML and CSV files, several at once. Format hint updated (web en/it, Android "HTML, CSV"). Vitest test added; checked on the hosted web app (HTML works, CSV failed before the fix) and on the emulator (HTML works; CSV imported after the fix).

@@ -20,6 +20,7 @@ const Goto = ({
 
 	onPress,
 	onActionPress,
+	accessibilityLabel,
 }) => {
 	let actionIcon
 	if (action) actionIcon = <Icon name={action} variant={actionVariant} color={actionColor} />
@@ -35,7 +36,7 @@ const Goto = ({
 	}
 
 	return (
-		<Touchable androidRipple={{}} onPress={onPress}>
+		<Touchable androidRipple={{}} onPress={onPress} accessibilityLabel={accessibilityLabel}>
 			<GotoView last={last}>
 				{iconItself ? <ImageView>{iconItself}</ImageView> : null}
 				<GotoTitleText ellipsizeMode={ellipsizeMode} fontFamily={labelFontFamily}>

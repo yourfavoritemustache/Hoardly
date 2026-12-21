@@ -2,9 +2,11 @@ import t from 't'
 import { Alert } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { pick, types, errorCodes } from '@react-native-documents/picker'
-import { upload, parcelSave, cancel } from 'data/actions/import'
+import { upload, parcelSave, cancel, setOption, setFolder } from 'data/actions/import'
+import { folderRows, targetTitle } from 'data/helpers/import'
 
-import { Form, FormSection, ScrollForm } from 'co/form'
+import { Form, FormSection, ScrollForm, Input } from 'co/form'
+import Toggle from 'co/form/toggle'
 import { SectionText } from 'co/style/section'
 import Goto from 'co/goto'
 
@@ -14,9 +16,9 @@ const showError = (error) => Alert.alert(t.s('error'), error?.message)
 const fileStatus = { loading: 'uploadProgress', empty: 'noBookmarks', error: 'fileUploadError' }
 
 // A browser's bookmarks HTML file or a Raindrop CSV, saved as on the web: Collections matched by name, Duplicates skipped
-function SettingsImport() {
+function SettingsImport({ navigation }) {
 	const dispatch = useDispatch()
-	const { file, parcel } = useSelector((state) => state.import)
+	const { file, parcel, customize } = useSelector((state) => state.import)
 	const { count } = file
 	const { progress } = parcel
 
@@ -65,9 +67,20 @@ function SettingsImport() {
 			{parcel.status == 'success' ? <Status text={t.s('importEnd')} /> : null}
 			{parcel.status == 'error' ? <Status text={t.s('fileUploadError')} /> : null}
 
+			{customize && parcel.status == 'idle' ? <Customize navigation={navigation} /> : null}
+
 			{parcel.status != 'loading' ? (
 				<Form>
-					{parcel.status != 'success' ? (
+					{parcel.status == 'idle' && !customize ? (
+						<>
+							<Goto icon='download-2' label={t.s('importAll')} onPress={onStart} />
+							<Goto
+								icon='list-settings'
+								label={t.s('customize')}
+								onPress={() => dispatch(setOption('customize', true))}
+							/>
+						</>
+					) : parcel.status != 'success' ? (
 						<Goto
 							icon='download-2'
 							label={t.s(parcel.status == 'error' ? 'tryAgain' : 'startImport')}
@@ -78,6 +91,63 @@ function SettingsImport() {
 				</Form>
 			) : null}
 		</ScrollForm>
+	)
+}
+
+// The file's folders, each kept or excluded and renamed; a top-level one goes to a Group or an existing Collection
+function Customize({ navigation }) {
+	const dispatch = useDispatch()
+	const { items } = useSelector((state) => state.import.file)
+	const ignoreTags = useSelector((state) => state.import.ignoreTags)
+	const collections = useSelector((state) => state.collections)
+
+	return (
+		<>
+			{folderRows(items, t.s('defaultCollection--1')).map(({ path, folder, label }) => {
+				const set = (fields) => dispatch(setFolder(path, fields))
+				const onTarget = () =>
+					navigation.navigate('collection/path', { parentId: folder.to, onSelect: (to) => set({ to }) })
+
+				return (
+					<Form key={path.join('.')}>
+						<Toggle
+							last={folder.exclude || !folder.title}
+							label={label}
+							value={!folder.exclude}
+							onChange={(on) => set({ exclude: !on })}
+						/>
+						{folder.exclude || !folder.title ? null : (
+							<>
+								<Input
+									last={path.length > 1}
+									accessibilityLabel={`${t.s('rename')} ${label}`}
+									placeholder={folder.title}
+									value={folder.rename ?? folder.title}
+									onChangeText={(rename) => set({ rename })}
+								/>
+								{path.length == 1 ? (
+									<Goto
+										last
+										accessibilityLabel={`${t.s('collection')}: ${label}`}
+										label={t.s('collection')}
+										subLabel={targetTitle(collections, folder.to) ?? t.s('importTargetAuto')}
+										onPress={onTarget}
+									/>
+								) : null}
+							</>
+						)}
+					</Form>
+				)
+			})}
+			<Form>
+				<Toggle
+					last
+					label={t.s('importIgnoreTags')}
+					value={ignoreTags}
+					onChange={(on) => dispatch(setOption('ignoreTags', on))}
+				/>
+			</Form>
+		</>
 	)
 }
 

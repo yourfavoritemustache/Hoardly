@@ -79,15 +79,30 @@ function* process(items, parentId) {
 	} = state
 
 	//process each
-	for (const { title = '', folders = [], bookmarks = [] } of items || file.items) {
+	for (const folder of items || file.items) {
+		const { title = '', folders = [], bookmarks = [], exclude, rename, to } = folder
+
+		//an excluded folder's bookmarks and folders count as done
+		if (exclude) {
+			yield put({ type: c.IMPORT_PARCEL_SAVE_PROGRESS, ...size(folder) })
+			continue
+		}
+
 		//links outside every folder come untitled and go to Unsorted
 		if (!title) {
 			yield processBookmarks(bookmarks, -1)
 			continue
 		}
 
-		//create or find existing collection
-		const collection = yield ensureCollection(mode, { title, parentId }, existingCollections)
+		//into an existing collection, or a new one in a group, or found by name (and parent) or created
+		const collection =
+			to > 0
+				? existingCollections.find(({ _id }) => _id == to)
+				: yield ensureCollection(
+						mode,
+						{ title: rename?.trim() || title, parentId: to || parentId },
+						existingCollections,
+					)
 
 		if (!collection) throw new Error(`can't create collection ${JSON.stringify({ mode, title, parentId })}`)
 
@@ -121,12 +136,22 @@ function* ensureCollection(mode, obj, existingCollections) {
 	})
 }
 
+//a folder's bookmarks and folders, its own included (Unsorted's untitled one is no folder), as progress counts them
+const size = ({ title, folders = [], bookmarks = [] }) =>
+	folders.map(size).reduce((a, b) => ({ folders: a.folders + b.folders, bookmarks: a.bookmarks + b.bookmarks }), {
+		folders: title ? 1 : 0,
+		bookmarks: bookmarks.length,
+	})
+
 //process bookmarks by chunks
 function* processBookmarks(bookmarks, collectionId) {
+	const {
+		import: { ignoreTags },
+	} = yield select()
 	const chunks = _.chunk(bookmarks, 500) //be sure that larger number - larger chance that all of them crash/timeout/etc
 
 	for (const chunk of chunks) {
-		const items = chunk.map((item) => ({ ...item, collectionId }))
+		const items = chunk.map((item) => ({ ...item, collectionId, ...(ignoreTags && { tags: [] }) }))
 
 		//import mode skips Duplicates and keeps the dates; no page details are fetched
 		yield call(Api.post, 'raindrops', { items, import: true }, { timeout: 0 }, 3)

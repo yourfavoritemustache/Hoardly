@@ -2,7 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import t from '~t'
 import { connect } from 'react-redux'
-import { cancel, parcelSave } from '~data/actions/import'
+import { cancel, parcelSave, setOption } from '~data/actions/import'
 
 import { Buttons, Label, Progress } from '~co/common/form'
 import Button from '~co/common/button'
@@ -37,7 +37,7 @@ class ImportParcel extends React.Component {
 	}
 
 	render() {
-		const { status, file, cancel } = this.props
+		const { status, file, customize, cancel, setOption } = this.props
 
 		if (file.status != 'loaded') return null
 
@@ -105,8 +105,15 @@ class ImportParcel extends React.Component {
 					<Buttons>
 						<Button variant='primary' onClick={this.onStartClick}>
 							<Icon name='import_active' />
-							{t.s('startImport')}
+							{t.s(customize ? 'startImport' : 'importAll')}
 						</Button>
+
+						{!customize ? (
+							<Button variant='outline' onClick={() => setOption('customize', true)}>
+								<Icon name='settings' />
+								{t.s('customize')}
+							</Button>
+						) : null}
 
 						<Button variant='outline' onClick={cancel}>
 							<Icon name='refresh' />
@@ -121,9 +128,10 @@ class ImportParcel extends React.Component {
 export default connect(
 	(state) => ({
 		mode: state.import.mode,
+		customize: state.import.customize,
 		file: state.import.file,
 		status: state.import.parcel.status,
 		progress: state.import.parcel.progress,
 	}),
-	{ cancel, parcelSave },
+	{ cancel, parcelSave, setOption },
 )(ImportParcel)
