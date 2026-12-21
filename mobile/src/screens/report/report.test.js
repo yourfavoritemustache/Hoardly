@@ -2,6 +2,8 @@ import { Alert } from 'react-native'
 import { fireEvent, screen, waitFor } from '@testing-library/react-native'
 import { account, functionAnswers, invoked } from '../../test/supabase'
 import { renderApp } from '../../test/render'
+// The release PR bumps it
+import { version } from '../../../package.json'
 
 jest.mock('data/modules/supabase', () => require('../../test/supabase').client)
 
@@ -51,7 +53,7 @@ it('files a report with where it comes from, then links the issue', async () => 
 			{
 				title: 'Cover missing',
 				description: 'Blank cover',
-				context: expect.objectContaining({ platform: 'Android', page: 'space/home', appVersion: '1.1.0' }),
+				context: expect.objectContaining({ platform: 'Android', page: 'space/home', appVersion: version }),
 			},
 		],
 	])
