@@ -31,7 +31,9 @@ export async function handleCreateIssue(req, deps) {
 
 	try {
 		return json(200, await deps.createIssue({ title, body, labels: LABELS }))
-	} catch {
+	} catch (e) {
+		// In the function's logs: GitHub's status and message, never the token
+		console.error('create-issue:', e?.message)
 		return json(502, { error: 'Could not create the issue' })
 	}
 }

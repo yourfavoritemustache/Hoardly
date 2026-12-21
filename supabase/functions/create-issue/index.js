@@ -28,7 +28,10 @@ Deno.serve((req) =>
 				},
 				body: JSON.stringify(issue),
 			})
-			if (!res.ok) throw new Error(`GitHub ${res.status}`)
+			if (!res.ok)
+				throw new Error(
+					`GitHub ${res.status} for repo "${Deno.env.get('GITHUB_REPO')}": ${(await res.text()).slice(0, 300)}`,
+				)
 			const created = await res.json()
 			return { number: created.number, url: created.html_url }
 		},
