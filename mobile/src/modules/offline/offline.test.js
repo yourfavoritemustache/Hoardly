@@ -134,7 +134,9 @@ it("draws Collections' icons, kept on the phone, and an emoji without an image a
 	await fireEvent(image, 'error')
 	expect(await screen.findByText('🇮🇹')).toBeTruthy()
 
-	// Started again, the icon comes from the phone
+	// Started again without a network, once the app has saved its state: the icon comes from the phone
+	await require('redux-persist').__stopAll()
+	goOffline()
 	await renderApp()
 	await waitFor(() => expect(coverSources()).toContain('data:image/png;base64,iVBORw=='))
 })
