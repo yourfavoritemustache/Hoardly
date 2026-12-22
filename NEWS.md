@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Release 1.3.0 (tag `v1.3.0`, 2026-12-22)
+
+Hoardly 1.3.0 holds: Report a problem from the add button (#142) (#150); Import a Raindrop CSV alone (#153) (#155); Collection choices for scripts (#156); Larger Collection icon set (#157) (#159); Collection icons from six Iconify sets (#160) (#162); Import: Import all or Customize (#154) (#161).
+
 ## Import: Import all or Customize (#154, 2026-12-21)
 
 After a file is picked, web and Android ask Import all (as before) or Customize. Customize lists the file's folders ("Parent / Child"): each can be excluded (its subfolders and Bookmarks too) or renamed; a top-level folder goes to a chosen Group (its Collection of the same name, or a new one), or into an existing Collection (no rename then; one gone or read-only stops the import before anything is saved), or (default) the Collection of the same name or a new one. Links with no folder go to Unsorted and can be excluded. "Don't import tags" drops every Tag (the file summary then counts 0). Duplicates are still skipped. On web, Customize shows the folders as a collapsed tree, in two columns (In the file / Imported into), and the buttons and "Don't import tags" stay on top while scrolling. On Android, subfolders are collapsed too: a Folders row under a folder expands them. A Raindrop CSV's nested folder ("Parent/Child") now imports inside its parent instead of as one folder titled "Parent/Child". Android integration test added.
