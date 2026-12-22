@@ -55,3 +55,7 @@ _Avoid_: API key, access token, password
 **Backup**:
 A copy of the whole library that Hoardly makes on its own (daily, weekly or monthly) or when asked, as HTML and CSV files to download. The last 3 are kept.
 _Avoid_: Export, snapshot, archive
+
+**Import folder**:
+A folder in a bookmarks file being imported (a browser's HTML or a Raindrop CSV). On import it becomes a Collection, or its Bookmarks go into an existing one. Only here is "folder" the right word.
+_Avoid_: Collection (before it is imported)

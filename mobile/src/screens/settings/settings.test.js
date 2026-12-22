@@ -190,6 +190,49 @@ it('imports a customized file: folders excluded, renamed, sent to a Group or an 
 	])
 })
 
+describe('Customize import', () => {
+	const saved = { collections: [], bookmarks: [] }
+	beforeEach(async () => {
+		const html =
+			'<DL><p><DT><H3>Projects</H3><DL><p><DT><A HREF="https://a.test/">A</A></DL>' +
+			'<DT><H3>Video</H3><DL><p><DT><A HREF="https://b.test/">B</A></DL></DL>'
+		global.fetch = jest.fn(async () => ({ text: async () => html }))
+		pick.mockResolvedValue([{ uri: 'content://docs/1', name: 'bookmarks.html', type: 'text/html' }])
+		data.find_urls = []
+		saved.collections = []
+		saved.bookmarks = []
+		data.save_collection = ({ item }) => (saved.collections.push(item), [{ ...original.list_collections[0], id: 9 }])
+		data.save_bookmarks = (args) => (saved.bookmarks.push(...args.items), [])
+
+		await fireEvent.press(await screen.findByText('Import bookmarks'))
+		await fireEvent.press(await screen.findByText('Upload bookmarks file'))
+		await fireEvent.press(await screen.findByText('Customize'))
+	})
+
+	it('reuses the Collection of the same name in the chosen Group', async () => {
+		await fireEvent(screen.getByLabelText('Video'), 'valueChange', false)
+		await fireEvent.press(screen.getByLabelText('Collection: Projects'))
+		await fireEvent.press(await screen.findByText('Work'))
+		await fireEvent.press(await screen.findByText('Start import'))
+
+		expect(await screen.findByText('Import completed!')).toBeTruthy()
+		expect(saved.collections).toEqual([])
+		expect(saved.bookmarks).toMatchObject([{ url: 'https://a.test/', collection_id: 1 }])
+	})
+
+	it('saves nothing when a Collection to merge into is gone', async () => {
+		jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+		await fireEvent.press(screen.getByLabelText('Collection: Video'))
+		await fireEvent.press(await screen.findByText('Drafts'))
+		data.list_collections = [original.list_collections[0]]
+		await fireEvent.press(await screen.findByText('Start import'))
+
+		expect(await screen.findByText('Upload error. Try again!')).toBeTruthy()
+		expect(Alert.alert).toHaveBeenCalledWith('Error', 'Video: its Collection is gone or read-only, pick another')
+		expect(saved).toEqual({ collections: [], bookmarks: [] })
+	})
+})
+
 describe('Account', () => {
 	const openAccount = async () => fireEvent.press(await screen.findByText('me@test.local'))
 

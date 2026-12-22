@@ -18,7 +18,7 @@ const fileStatus = { loading: 'uploadProgress', empty: 'noBookmarks', error: 'fi
 // A browser's bookmarks HTML file or a Raindrop CSV, saved as on the web: Collections matched by name, Duplicates skipped
 function SettingsImport({ navigation }) {
 	const dispatch = useDispatch()
-	const { file, parcel, customize } = useSelector((state) => state.import)
+	const { file, parcel, customize, ignoreTags } = useSelector((state) => state.import)
 	const { count } = file
 	const { progress } = parcel
 
@@ -52,8 +52,8 @@ function SettingsImport({ navigation }) {
 				<SectionText>{file.name}</SectionText>
 			</FormSection>
 			<SectionText>
-				{count.folders} {t.s('folders').toLowerCase()}, {count.bookmarks} {t.s('bookmarks')}, {count.tags}{' '}
-				{t.s('tags').toLowerCase()}
+				{count.folders} {t.s('folders').toLowerCase()}, {count.bookmarks} {t.s('bookmarks')},{' '}
+				{ignoreTags ? 0 : count.tags} {t.s('tags').toLowerCase()}
 				{count.duplicates
 					? `. ${count.duplicates} duplicates are skipped: ${count.bookmarks - count.duplicates} will be imported.`
 					: ''}

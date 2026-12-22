@@ -26,6 +26,7 @@ class ImportFile extends React.Component {
 	renderButton = () => {
 		const {
 			file: { status, name, count },
+			ignoreTags,
 			cancel,
 		} = this.props
 
@@ -44,8 +45,8 @@ class ImportFile extends React.Component {
 						<b>{name}</b>
 						<br />
 						<span>
-							{count.folders} {t.s('folders').toLowerCase()}, {count.bookmarks} {t.s('bookmarks')}, {count.tags}{' '}
-							{t.s('tags').toLowerCase()}
+							{count.folders} {t.s('folders').toLowerCase()}, {count.bookmarks} {t.s('bookmarks')},{' '}
+							{ignoreTags ? 0 : count.tags} {t.s('tags').toLowerCase()}
 						</span>
 
 						{count.duplicates ? (
@@ -121,6 +122,7 @@ class ImportFile extends React.Component {
 export default connect(
 	(state) => ({
 		file: state.import.file,
+		ignoreTags: state.import.ignoreTags,
 	}),
 	{ upload, cancel },
 )(ImportFile)

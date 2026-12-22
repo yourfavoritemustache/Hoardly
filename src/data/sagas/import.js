@@ -5,6 +5,9 @@ import * as c from '../constants/import'
 import { loadCollections, removeAllCollections } from './collections/items'
 import { createCollection } from './collections/single'
 import { writableCollections, isMergeTarget } from '../helpers/import'
+import { isGroupId, getGroup } from '../helpers/collections'
+
+const inGroup = (state, groupId, _id) => getGroup(state.collections.groups, groupId).collections?.includes(_id)
 
 export default function* () {
 	yield takeLatest(c.IMPORT_FILE_UPLOAD_REQ, fileUpload)
@@ -108,7 +111,12 @@ function* process(items, parentId) {
 		//into an existing collection, or a new one in a group, or found by name (and parent) or created
 		const collection = isMergeTarget(to)
 			? existingCollections.find(({ _id }) => _id == to)
-			: yield ensureCollection(mode, { title: rename?.trim() || title, parentId: to || parentId }, existingCollections)
+			: yield ensureCollection(
+					mode,
+					{ title: rename?.trim() || title, parentId: to || parentId },
+					// in a chosen group: its top-level collections
+					to ? existingCollections.filter(({ _id }) => inGroup(state, to, _id)) : existingCollections,
+				)
 
 		if (!collection) throw new Error(`can't create collection ${JSON.stringify({ mode, title, parentId })}`)
 
@@ -130,8 +138,9 @@ function* process(items, parentId) {
 function* ensureCollection(mode, obj, existingCollections) {
 	//try to find existing collection with same name and parent
 	if (mode === 'new') {
-		//same parent; == lets a missing parentId match a top-level one's null
-		const found = existingCollections.find(({ title, parentId }) => title === obj.title && parentId == obj.parentId)
+		//same parent; == lets a missing parentId match a top-level one's null; a group's collections are top-level
+		const parent = isGroupId(obj.parentId) ? null : obj.parentId
+		const found = existingCollections.find(({ title, parentId }) => title === obj.title && parentId == parent)
 
 		if (found) return found
 	}
