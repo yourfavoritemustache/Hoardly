@@ -11,16 +11,14 @@ concurrency: release
 jobs:
   release:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-      actions: write
     env:
-      GH_TOKEN: ${{ github.token }}
+      # Not GITHUB_TOKEN: what it pushes or opens starts no workflow, and the release PR's checks wait for approval
+      GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
@@ -35,9 +33,8 @@ jobs:
           if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then exit 0; fi
           # The commit that set the version, not a later one pushed before this run
           git tag -a "$tag" -m "Hoardly ${tag#v}" "$(git log -1 --format=%H -G'"version"' -- package.json)"
+          # The push starts android-release
           git push origin "$tag"
-          # A tag pushed with GITHUB_TOKEN starts no workflow; a dispatch does
-          gh workflow run android-release.yml --ref "$tag"
           echo "tagged=$tag" >> "$GITHUB_OUTPUT"
       - name: Release PR
         if: steps.tag.outputs.tagged == ''
