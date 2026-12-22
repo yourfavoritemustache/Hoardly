@@ -48,17 +48,22 @@ export default function ImportCustomize() {
 											value={folder.to || ''}
 											onChange={(e) => set({ to: e.target.value || undefined })}
 										>
-											<option value=''>{t.s('importTargetAuto')}</option>
-											{groups.map(({ _id, title }) => (
-												<option key={_id} value={_id}>
-													{t.s('group')}: {title}
-												</option>
-											))}
-											{writable.map(({ _id, title }) => (
-												<option key={_id} value={_id}>
-													{t.s('collection')}: {title}
-												</option>
-											))}
+											{/* Select reads only its direct <option> children: one flat list */}
+											{[
+												<option key='' value=''>
+													{t.s('importTargetAuto')}
+												</option>,
+												...groups.map(({ _id, title }) => (
+													<option key={_id} value={_id}>
+														{t.s('group')}: {title}
+													</option>
+												)),
+												...writable.map(({ _id, title }) => (
+													<option key={_id} value={_id}>
+														{t.s('collection')}: {title}
+													</option>
+												)),
+											]}
 										</Select>
 									) : null}
 								</>
