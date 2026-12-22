@@ -1,4 +1,5 @@
 import t from 't'
+import { useState } from 'react'
 import { Alert } from 'react-native'
 import { useSelector, useDispatch } from 'react-redux'
 import { pick, types, errorCodes } from '@react-native-documents/picker'
@@ -105,57 +106,75 @@ function Customize({ navigation }) {
 	const readOnlyIds = Object.values(collections.items)
 		.map(({ _id }) => _id)
 		.filter((_id) => _id > 0 && !writable.includes(_id))
+	// subfolders start collapsed: a row shows when every folder above it is expanded
+	const [expanded, setExpanded] = useState({})
+	const key = (path) => path.join('.')
+	const visible = ({ path }) => path.slice(0, -1).every((_, n) => expanded[key(path.slice(0, n + 1))])
 
 	return (
 		<>
-			{folderRows(items, t.s('defaultCollection--1')).map(({ path, folder, label }) => {
-				const set = (fields) => dispatch(setFolder(path, fields))
-				const onTarget = () =>
-					navigation.navigate('collection/path', {
-						parentId: folder.to,
-						hideIds: readOnlyIds,
-						onSelect: (to) => set({ to }),
-					})
+			{folderRows(items, t.s('defaultCollection--1'))
+				.filter(visible)
+				.map(({ path, folder, label }) => {
+					const set = (fields) => dispatch(setFolder(path, fields))
+					const open = expanded[key(path)]
+					const hasSubfolders = !folder.exclude && folder.folders?.length > 0
+					const onTarget = () =>
+						navigation.navigate('collection/path', {
+							parentId: folder.to,
+							hideIds: readOnlyIds,
+							onSelect: (to) => set({ to }),
+						})
 
-				return (
-					<Form key={path.join('.')}>
-						<Toggle
-							last={folder.exclude || !folder.title}
-							label={label}
-							value={!folder.exclude}
-							onChange={(on) => set({ exclude: !on })}
-						/>
-						{folder.exclude || !folder.title ? null : (
-							<>
-								{/* merged into an existing Collection, the folder's name is not used */}
-								{isMergeTarget(folder.to) ? null : (
-									<Input
-										last={path.length > 1}
-										accessibilityLabel={`${t.s('rename')} ${label}`}
-										placeholder={folder.title}
-										value={folder.rename ?? folder.title}
-										onChangeText={(rename) => set({ rename })}
-									/>
-								)}
-								{path.length == 1 ? (
-									<Goto
-										last
-										accessibilityLabel={`${t.s('collection')}: ${label}`}
-										label={t.s('collection')}
-										subLabel={targetTitle(collections, folder.to) ?? t.s('importTargetAuto')}
-										onPress={onTarget}
-										{...(folder.to && {
-											action: 'close',
-											actionLabel: t.s('importTargetAuto'),
-											onActionPress: () => set({ to: undefined }),
-										})}
-									/>
-								) : null}
-							</>
-						)}
-					</Form>
-				)
-			})}
+					return (
+						<Form key={path.join('.')}>
+							<Toggle
+								last={(folder.exclude || !folder.title) && !hasSubfolders}
+								label={label}
+								value={!folder.exclude}
+								onChange={(on) => set({ exclude: !on })}
+							/>
+							{folder.exclude || !folder.title ? null : (
+								<>
+									{/* merged into an existing Collection, the folder's name is not used */}
+									{isMergeTarget(folder.to) ? null : (
+										<Input
+											last={path.length > 1 && !hasSubfolders}
+											accessibilityLabel={`${t.s('rename')} ${label}`}
+											placeholder={folder.title}
+											value={folder.rename ?? folder.title}
+											onChangeText={(rename) => set({ rename })}
+										/>
+									)}
+									{path.length == 1 ? (
+										<Goto
+											last={!hasSubfolders}
+											accessibilityLabel={`${t.s('collection')}: ${label}`}
+											label={t.s('collection')}
+											subLabel={targetTitle(collections, folder.to) ?? t.s('importTargetAuto')}
+											onPress={onTarget}
+											{...(folder.to && {
+												action: 'close',
+												actionLabel: t.s('importTargetAuto'),
+												onActionPress: () => set({ to: undefined }),
+											})}
+										/>
+									) : null}
+								</>
+							)}
+							{hasSubfolders ? (
+								<Goto
+									last
+									accessibilityLabel={`${t.s(open ? 'collapse' : 'expand')} ${label}`}
+									label={t.s('folders')}
+									subLabel={String(folder.folders.length)}
+									action={open ? 'arrow-up-s' : 'arrow-down-s'}
+									onPress={() => setExpanded({ ...expanded, [key(path)]: !open })}
+								/>
+							) : null}
+						</Form>
+					)
+				})}
 			<Form>
 				<Toggle
 					last

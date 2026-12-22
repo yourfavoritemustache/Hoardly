@@ -151,11 +151,14 @@ it('imports a customized file: folders excluded, renamed, sent to a Group or an 
 	await fireEvent.press(await screen.findByText('Upload bookmarks file'))
 	await fireEvent.press(await screen.findByText('Customize'))
 
-	// An excluded folder hides its subfolders
+	// Subfolders show once their folder is expanded; an excluded folder hides them
+	expect(screen.queryByLabelText('News / Daily')).toBeNull()
+	await fireEvent.press(screen.getByLabelText('Expand News'))
 	expect(screen.getByLabelText('News / Daily')).toBeTruthy()
 	await fireEvent(screen.getByLabelText('News'), 'valueChange', false)
 	expect(screen.queryByLabelText('News / Daily')).toBeNull()
 
+	await fireEvent.press(screen.getByLabelText('Expand Reading'))
 	await fireEvent.changeText(screen.getByLabelText('Rename Reading / Old'), 'Archive')
 	await fireEvent.press(screen.getByLabelText('Collection: Reading'))
 	await fireEvent.press(await screen.findByText('Projects'))
