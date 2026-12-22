@@ -175,6 +175,29 @@ describe('parseImport', () => {
 		expect(count).toEqual({ folders: 1, bookmarks: 3, tags: 2, duplicates: 0 })
 	})
 
+	it('reads a Raindrop CSV nested folder ("Parent/Child") as a folder inside its parent', () => {
+		const csv =
+			'id,title,url,folder\r\n' +
+			'1,A,https://a.test/,Work/Dev\r\n' +
+			'2,B,https://b.test/,Work\r\n' +
+			'3,C,https://c.test/,Work/Dev/JS\r\n'
+		const { items, count } = parseImport([csv])
+		expect(items).toEqual([
+			{
+				title: 'Work',
+				bookmarks: [expect.objectContaining({ link: 'https://b.test/' })],
+				folders: [
+					{
+						title: 'Dev',
+						bookmarks: [expect.objectContaining({ link: 'https://a.test/' })],
+						folders: [{ title: 'JS', folders: [], bookmarks: [expect.objectContaining({ link: 'https://c.test/' })] }],
+					},
+				],
+			},
+		])
+		expect(count).toEqual({ folders: 3, bookmarks: 3, tags: 0, duplicates: 0 })
+	})
+
 	it('finds nothing in a file that is not bookmarks', () => {
 		expect(parseImport(['hello']).items).toEqual([])
 		expect(parseImport(['a,b\n1,2']).items).toEqual([])
