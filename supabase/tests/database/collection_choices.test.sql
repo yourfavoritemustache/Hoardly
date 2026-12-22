@@ -16,7 +16,7 @@ insert into public.groups (name, position) values ('Work', 1), ('Empty', 2);
 
 create temp table c (name text, id bigint);
 insert into c select name, id from api.save_collection('{"name": "Design", "icon": "🎨"}');
-insert into c select name, id from api.save_collection('{"name": "Home", "icon": ""}');
+insert into c select name, id from api.save_collection('{"name": "Home", "icon": "flat-color-icons:home"}');
 insert into c select name, id from api.save_collection(jsonb_build_object('name', 'Clients', 'group_id', (select id from public.groups where name = 'Work')));
 insert into c select name, id from api.save_collection(jsonb_build_object('name', 'Logos', 'icon', '📁', 'parent_id', (select id from c where name = 'Design')));
 insert into c select name, id from api.save_collection(jsonb_build_object('name', 'Old', 'parent_id', (select id from c where name = 'Logos')));
@@ -31,7 +31,7 @@ select results_eq(
 		('My Collections › 🎨 Design › 📁 Logos › Old'),
 		('My Collections › Home'),
 		('Work › Clients')$$,
-	'every Collection, in sidebar order, under its Group and parents, with its icon'
+	'every Collection, in sidebar order, under its Group and parents, with its icon if an emoji'
 );
 select results_eq(
 	$$select id from api.collection_choices() where label = 'Work › Clients'$$,
