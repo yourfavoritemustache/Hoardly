@@ -6,11 +6,17 @@ const common = require('./common')
 const WebpackPwaManifest = require('webpack-pwa-manifest')
 const CopyPlugin = require('copy-webpack-plugin')
 
+const icons = path.resolve(__dirname, '..', 'dist', 'icons')
+
 module.exports = (env = {}, args = {}) =>
 	merge(common(env, args), {
 		output: {
 			path: path.resolve(__dirname, '..', 'dist', 'web', env.production ? 'prod' : 'dev'),
 			publicPath: '/',
+		},
+
+		devServer: {
+			static: { directory: icons, publicPath: '/icons', watch: false },
 		},
 
 		optimization: {
@@ -48,6 +54,9 @@ module.exports = (env = {}, args = {}) =>
 					{ from: 'assets/sw.js', to: 'sw.js' },
 					{ from: 'assets/robots.txt', to: 'robots.txt' },
 					{ from: 'assets/_headers', to: '_headers', toType: 'file' },
+					{ from: 'assets/icon-licences.txt', to: 'icon-licences.txt' },
+					// Collection icons, made by scripts/icons.mjs; the dev server serves them from where they are
+					...(env.production ? [{ from: icons, to: 'icons', info: { minimized: true } }] : []),
 				],
 			}),
 

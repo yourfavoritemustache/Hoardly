@@ -24,6 +24,7 @@ module.exports = {
 			'transform-define',
 			{
 				RAINDROP_ENVIRONMENT: 'react-native',
+				'process.env.APP_TARGET': 'android',
 				// The release PR keeps it in step with the APK's versionName
 				'process.env.APP_VERSION': require('./package.json').version,
 				'process.env.SUPABASE_URL': env.SUPABASE_URL || 'http://10.0.2.2:54321',

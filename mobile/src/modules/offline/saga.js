@@ -15,7 +15,7 @@ import {
 import { USER_NOT_AUTHORIZED } from 'data/constants/user'
 import { COLLECTIONS_LOAD_SUCCESS } from 'data/constants/collections'
 import { getChildrens } from 'data/helpers/collections'
-import { OFFLINE_DOWNLOAD, fetchSpace, save, refresh, remove, removeDownloads, setOffline } from '.'
+import { OFFLINE_DOWNLOAD, fetchSpace, save, saveIcons, refresh, remove, removeDownloads, setOffline } from '.'
 import { flush, takeFailed, clearQueue } from './queue'
 
 const FLUSH = 'OFFLINE_FLUSH'
@@ -31,6 +31,7 @@ export default function* offline() {
 		setOffline(false)
 		yield put({ type: FLUSH })
 	})
+	yield takeEvery(COLLECTIONS_LOAD_SUCCESS, ({ items, offline }) => !offline && saveIcons(items))
 	yield takeEvery([BOOKMARK_LOAD_SUCCESS, BOOKMARK_UPDATE_SUCCESS, BOOKMARK_DRAFT_LOAD_SUCCESS], ({ item }) =>
 		refresh([].concat(item)),
 	)

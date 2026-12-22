@@ -9,6 +9,7 @@ Started as a copy of [raindropio/app](https://github.com/raindropio/app) (MIT), 
 - `npm ci` to install
 - `npm run local` starts the web app at http://localhost:2000
 - `npm run build` builds the web app into `dist/web/prod`
+- `npm run local` and `npm run build` first make the Collection icons in `dist/icons` (SVG and PNG, a few seconds, skipped when unchanged). After upgrading an `@iconify-json/*` package or changing the words icons are found by, run `node scripts/icons.mjs` and commit `src/data/modules/iconIndex.js`
 - `npm run check` checks formatting, runs the tests and builds
 - `npm run check:fast` formats the files changed since its last run
 
@@ -61,6 +62,7 @@ Supabase Cloud, once:
 Cloudflare Pages, connected to this repo:
 
 - Build command `npm run build`, output directory `dist/web/prod`
+- Serves the Collection icons at `/icons` to the web app, the extension and Android alike: deploy the web app before giving out an extension or APK with new icons
 - Environment variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (Supabase → Settings → API). The build fails on Cloudflare without them.
 
 Lost the authenticator app? In Supabase → Authentication → Users → the owner → delete the TOTP factor, then sign in with the password and turn TOTP on again.

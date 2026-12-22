@@ -113,6 +113,32 @@ it('keeps covers up to 1 MB on the phone and shows them offline', async () => {
 	await waitFor(() => expect(coverSources()).toEqual(['data:image/png;base64,iVBORw==', 'https://covers.test/big.png']))
 })
 
+it("draws Collections' icons, kept on the phone, and an emoji without an image as text", async () => {
+	const fetch = jest.spyOn(global, 'fetch').mockImplementation(async (url) => ({
+		ok: true,
+		// The web host answers a missing file with its page
+		headers: { get: () => (url.includes('emoji') ? 'text/html' : 'image/png') },
+		arrayBuffer: async () => new Uint8Array([137, 80, 78, 71]).buffer,
+	}))
+	data.list_collections = original.list_collections.map((c) => ({
+		...c,
+		icon: c.id == 1 ? 'flat-color-icons:folder' : '🇮🇹',
+	}))
+	await renderApp()
+	const icons = 'https://hoardly-app.pages.dev/icons'
+	const flag = `${icons}/emoji/1f1ee-1f1f9.png`
+	await waitFor(() => expect(coverSources()).toContain(flag))
+	expect(fetch.mock.calls.map(([url]) => url)).toContain(`${icons}/flat-color-icons/folder.png`)
+
+	const image = screen.container.queryAll((i) => i.type == 'Image' && i.props.source?.uri == flag)[0]
+	await fireEvent(image, 'error')
+	expect(await screen.findByText('🇮🇹')).toBeTruthy()
+
+	// Started again, the icon comes from the phone
+	await renderApp()
+	await waitFor(() => expect(coverSources()).toContain('data:image/png;base64,iVBORw=='))
+})
+
 it("opens a downloaded Bookmark's edit screen offline, with its Note and Tags", async () => {
 	bookmarks[0].note = 'Read on the plane'
 	bookmarks[0].tags = ['travel']

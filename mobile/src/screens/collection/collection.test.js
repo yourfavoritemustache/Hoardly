@@ -70,6 +70,10 @@ afterEach(() => {
 const confirm = () =>
 	jest.spyOn(Alert, 'alert').mockImplementation((title, message, buttons) => buttons?.at(-1).onPress?.())
 
+const icons = 'https://hoardly-app.pages.dev/icons'
+const iconSources = () => iconImages().map((i) => i.props.source.uri)
+const iconImages = () => screen.container.queryAll((i) => i.type == 'Image' && i.props.source?.uri)
+
 const groupNames = () => settings.groups.map((g) => [g.name, g.collections])
 
 describe('Collections', () => {
@@ -112,11 +116,12 @@ describe('Collections', () => {
 		await fireEvent.press(screen.getByLabelText('Edit Ideas'))
 		await fireEvent.press(await screen.findByText('Icon'))
 		await fireEvent.changeText(await screen.findByPlaceholderText('Search icon...'), 'star')
-		await fireEvent.press(await screen.findByLabelText('⭐'))
+		await fireEvent.press(await screen.findByLabelText('noto:star'))
 
-		await waitFor(() => expect(collections[2].icon).toBe('⭐'))
-		// Drawn as text: Android's Image can't draw the icon's SVG
-		expect(await screen.findByText('⭐')).toBeTruthy()
+		await waitFor(() => expect(collections[2].icon).toBe('noto:star'))
+		// Back on the edit screen, as a PNG: Android's Image can't draw SVG
+		await screen.findByDisplayValue('Ideas')
+		await waitFor(() => expect(iconSources()).toContain(`${icons}/noto/star.png`))
 	})
 
 	it('keeps a new name typed before moving it', async () => {

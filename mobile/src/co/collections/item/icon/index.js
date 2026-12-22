@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { Image, Text } from 'react-native'
-import { iconOf } from 'data/modules/icons'
+import { emojiOf } from 'data/modules/icons'
+import { iconSource } from 'modules/offline'
 import _size from 'modules/appearance/size'
 import Icon from 'co/icon'
 
@@ -29,25 +31,28 @@ const emojiStyle = (size = _size.height.icon) => ({
 const defaultSource = require('./defaultSource.png')
 
 export default ({ collectionId, src, size, color, ...original }) => {
-	// Hoardly's icons are emoji in SVG data URLs, which Android's Image can't draw
-	const emoji = iconOf(src)
-	if (emoji)
-		return (
-			<Text style={[getStyle(size), emojiStyle(size)]} {...original}>
-				{emoji}
-			</Text>
-		)
+	const [failed, setFailed] = useState()
 
-	if (src)
+	if (src && src != failed)
 		return (
 			<Image
-				source={{ uri: src }}
+				source={{ uri: iconSource(src) }}
+				onError={() => setFailed(src)}
 				resizeMethod='resize'
 				// defaultSource={defaultSource}
 				fadeDuration={0}
 				style={getStyle(size)}
 				{...original}
 			/>
+		)
+
+	// The image can't be loaded: the emoji itself, else the default icon
+	const emoji = emojiOf(src)
+	if (emoji)
+		return (
+			<Text style={[getStyle(size), emojiStyle(size)]} {...original}>
+				{emoji}
+			</Text>
 		)
 
 	return (

@@ -521,11 +521,16 @@ const collection = {
 describe('adapter Collections', () => {
 	it('lists Collections in Raindrop shape', async () => {
 		const client = fakeRpc({
-			list_collections: [collectionRow, { ...collectionRow, id: 1, parent_id: null, icon: null, view_settings: {} }],
+			list_collections: [
+				collectionRow,
+				{ ...collectionRow, id: 1, parent_id: null, icon: null, view_settings: {} },
+				{ ...collectionRow, id: 2, icon: 'flat-color-icons:folder' },
+			],
 		})
 		const { items } = await adapter(client)('GET', 'collections/all')
 		expect(items[0]).toEqual(collection)
 		expect(items[1]).toMatchObject({ _id: 1, parentId: null, cover: [], view: 'list' })
+		expect(items[2].cover).toEqual(['https://hoardly-app.pages.dev/icons/flat-color-icons/folder.svg'])
 	})
 
 	it('maps view names, sort and hidden fields', async () => {
@@ -563,6 +568,7 @@ describe('adapter Collections', () => {
 		await call('PUT', 'collection/3', { parentId: 'root' })
 		await call('PUT', 'collection/3', { expanded: false, view: 'list' })
 		await call('PUT', 'collection/3', { cover: [iconUrl('🏠')] })
+		await call('PUT', 'collection/3', { cover: [iconUrl('flat-color-icons:home')] })
 		await call('PUT', 'collection/3', { cover: [''] })
 		await call('PUT', 'collection/3', { view: 'simple', raindropsSort: 'title', raindropsHide: ['simple_tags'] })
 		expect(client.calls.map(([, args]) => args.patch)).toEqual([
@@ -571,6 +577,7 @@ describe('adapter Collections', () => {
 			{ parent_id: null },
 			{ expanded: false, view_settings: { view: 'list' } },
 			{ icon: '🏠' },
+			{ icon: 'flat-color-icons:home' },
 			{ icon: null },
 			{ view_settings: { view: 'headlines', sort: 'name', hide: ['simple_tags'] } },
 		])
