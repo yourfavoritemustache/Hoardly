@@ -96,6 +96,7 @@ export default function ImportCustomize() {
 											{/* merged into an existing Collection, the folder's name is not used */}
 											{isMergeTarget(folder.to) ? null : (
 												<Text
+													className={s.rename}
 													aria-label={`${t.s('rename')} ${label}`}
 													placeholder={folder.title}
 													value={folder.rename ?? folder.title}
