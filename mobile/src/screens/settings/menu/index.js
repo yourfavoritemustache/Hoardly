@@ -1,8 +1,9 @@
-import { Platform } from 'react-native'
+import { Linking, Platform } from 'react-native'
 import t from 't'
 import { useSelector } from 'react-redux'
 import { user as getUser } from 'data/selectors/user'
 import { appVersion } from 'modules/native'
+import { iconLicencesUrl } from 'data/modules/icons'
 
 import { Form, FormSection, ScrollForm } from 'co/form'
 import { SectionText } from 'co/style/section'
@@ -68,6 +69,12 @@ function SettingsMenu(props) {
 					label={email}
 					subLabel={t.s('account')}
 					onPress={() => props.navigation.navigate('settings/account')}
+				/>
+				<Goto
+					icon='information'
+					color='asphalt'
+					label={t.s('iconLicences')}
+					onPress={() => Linking.openURL(iconLicencesUrl)}
 				/>
 				<Logout last {...props} />
 			</Form>

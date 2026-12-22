@@ -13,6 +13,10 @@ module.exports = {
 		production: {
 			plugins: ['lodash', 'transform-remove-console', '@babel/transform-react-constant-elements'],
 		},
+		// Jest runs import() only as require(); Metro bundles it itself
+		test: {
+			plugins: ['@babel/plugin-transform-dynamic-import'],
+		},
 	},
 	plugins: [
 		['babel-plugin-react-compiler', { target: '19' }],
@@ -20,6 +24,7 @@ module.exports = {
 			'transform-define',
 			{
 				RAINDROP_ENVIRONMENT: 'react-native',
+				'process.env.APP_TARGET': 'android',
 				// The release PR keeps it in step with the APK's versionName
 				'process.env.APP_VERSION': require('./package.json').version,
 				'process.env.SUPABASE_URL': env.SUPABASE_URL || 'http://10.0.2.2:54321',

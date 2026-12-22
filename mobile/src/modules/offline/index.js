@@ -9,6 +9,9 @@ import {
 	putCover,
 	removeBookmark,
 	dropCoverIfUnused,
+	getIcon,
+	putIcon,
+	dropIconsExcept,
 	clear,
 } from './store'
 import { queue, queueable, sending } from './queue'
@@ -45,6 +48,9 @@ export const removeDownloads = clear
 
 // The cover saved on the phone, else its address
 export const coverSource = (url) => getCover(url) || url
+
+// The same for a Collection's icon
+export const iconSource = (url) => getIcon(url) || url
 
 const perPage = 200
 // Bigger covers are skipped: the Bookmark is still downloaded, without its cover
@@ -88,17 +94,37 @@ export async function refresh(items) {
 
 export const remove = (ids) => ids.forEach(removeBookmark)
 
+// Keeps the icons of these Collections on the phone, and no others
+export async function saveIcons(collections) {
+	const urls = [...new Set(collections.map(({ cover }) => cover?.[0]).filter(Boolean))]
+	dropIconsExcept(urls)
+	const missing = urls.filter((url) => !getIcon(url))
+	for (let i = 0; i < missing.length; i += 4)
+		await Promise.all(
+			missing.slice(i, i + 4).map(async (url) => {
+				const image = await fetchImage(url)
+				if (image) putIcon(url, image)
+			}),
+		)
+}
+
 async function saveCover(url) {
 	if (!url || getCover(url)) return
+	const image = await fetchImage(url)
+	if (image) putCover(url, image)
+}
+
+// An image as a data URL, or undefined when it can't be reached, is no image or is too big
+async function fetchImage(url) {
 	try {
 		const res = await fetch(url)
 		const type = res.headers.get('content-type') || ''
 		if (!res.ok || !type.startsWith('image/')) return
 		const buffer = await res.arrayBuffer()
 		if (buffer.byteLength > maxCover) return
-		putCover(url, `data:${type};base64,${toBase64(buffer)}`)
+		return `data:${type};base64,${toBase64(buffer)}`
 	} catch {
-		// Unreachable cover: the Bookmark is kept without it
+		// Unreachable: the Bookmark or Collection goes without it
 	}
 }
 

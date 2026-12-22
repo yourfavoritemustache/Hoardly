@@ -1,13 +1,23 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { emojiOf } from '~data/modules/icons'
 
 import { ItemIcon } from '~co/common/list'
 import Icon from '~co/common/icon'
 import Preloader from '~co/common/preloader'
 
 const CollectionIcon = React.memo(({ _id, cover, active, loading }) => {
+	const [failed, setFailed] = useState()
 	if (loading) return <Preloader />
 
-	if (cover && cover[0]) return <img src={cover[0]} alt='★' />
+	const src = cover && cover[0]
+	if (src && src != failed) {
+		// Flags are wider than tall: shown whole, not cropped
+		return <img src={src} alt='★' style={{ objectFit: 'contain' }} onError={() => setFailed(src)} />
+	}
+
+	// The image can't be loaded: the emoji itself, else the default icon
+	const emoji = src && emojiOf(src)
+	if (emoji) return <span style={{ lineHeight: 1 }}>{emoji}</span>
 
 	var name = '',
 		prefix = active ? '_active' : ''
