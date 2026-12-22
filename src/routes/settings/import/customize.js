@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import t from '~t'
 import { useDispatch, useSelector } from 'react-redux'
 import { setOption, setFolder } from '~data/actions/import'
+import { load } from '~data/actions/collections'
 import { folderRows, writableCollections, isMergeTarget } from '~data/helpers/import'
 
 import { Label, Checkbox, Text } from '~co/common/form'
@@ -12,6 +13,10 @@ export default function ImportCustomize() {
 	const dispatch = useDispatch()
 	const { customize, ignoreTags, file, parcel } = useSelector((state) => state.import)
 	const { groups, items } = useSelector((state) => state.collections)
+	// Settings has no sidebar, which is what loads the Collections and Groups elsewhere
+	useEffect(() => {
+		dispatch(load())
+	}, [])
 
 	if (!customize || file.status != 'loaded' || parcel.status != 'idle') return null
 
