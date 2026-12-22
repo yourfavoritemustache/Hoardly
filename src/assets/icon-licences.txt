@@ -5,7 +5,7 @@ Under the MIT License (below):
 - Flat Color Icons, by Icons8, which states no copyright line and offers them "under either MIT or the Good Boy License". https://github.com/icons8/flat-color-icons
 - Meteocons. Copyright (c) 2020-2021 Bas Milius. https://github.com/basmilius/weather-icons
   Changed: the animations are removed, and the parts they fade in are always shown.
-- Iconito. Copyright (c) Iconito. https://github.com/iconi-to/free-food
+- Iconito. Copyright (c) 2026 Iconito (https://iconi.to). https://github.com/iconi-to/free-food
 - Glyphs Poly. Copyright (c) 2018 Goran Spasojevic. https://github.com/gorango/glyphs
 - Flagpack. Copyright (c) 2021 Yummygum. https://github.com/Yummygum/flagpack-core
 
