@@ -48,8 +48,8 @@ export default function Import() {
 
 				<File />
 				{/* <Mode /> */}
-				<Customize />
 				<Parcel />
+				<Customize />
 			</Layout>
 		</>
 	)

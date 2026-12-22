@@ -269,6 +269,8 @@
 	"customize": "Customize",
 	"importIgnoreTags": "Don't import tags",
 	"importTargetAuto": "Same name, or new",
+	"importSource": "In the file",
+	"importDestination": "Imported into",
 	"importOnlyNew": "Only new folders and bookmarks",
 	"addToFavorites": "Add to favorites",
 	"removeFromFavorites": "Remove from favorites",
