@@ -113,6 +113,7 @@ describe('Collections', () => {
 	})
 
 	it('changes its icon', async () => {
+		const fetch = jest.spyOn(global, 'fetch').mockResolvedValue({ ok: false, headers: { get: () => '' } })
 		await fireEvent.press(screen.getByLabelText('Edit Ideas'))
 		await fireEvent.press(await screen.findByText('Icon'))
 		await fireEvent.changeText(await screen.findByPlaceholderText('Search icon...'), 'star')
@@ -122,6 +123,8 @@ describe('Collections', () => {
 		// Back on the edit screen, as a PNG: Android's Image can't draw SVG
 		await screen.findByDisplayValue('Ideas')
 		await waitFor(() => expect(iconSources()).toContain(`${icons}/noto/star.png`))
+		// Fetched to be kept on the phone
+		await waitFor(() => expect(fetch).toHaveBeenCalledWith(`${icons}/noto/star.png`))
 	})
 
 	it('keeps a new name typed before moving it', async () => {

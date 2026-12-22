@@ -75,6 +75,7 @@ const flagWords = {
 const packages = new URL('../node_modules/', import.meta.url)
 const read = (file) => JSON.parse(readFileSync(new URL(file, packages)))
 const bare = (emoji) => emoji.replace(/\uFE0F/g, '')
+// As iconUrl in src/data/modules/icons.js names an emoji's image
 const codePoints = (emoji) => [...emoji].map((c) => c.codePointAt(0).toString(16)).join('-')
 const wordsOf = (...texts) => [
 	...new Set(
@@ -98,7 +99,14 @@ const namesOf = (prefix) => Object.keys(sets[prefix].icons).filter((name) => !se
 const { groups } = read('emojibase-data/en/messages.json')
 const emojibase = read('emojibase-data/en/data.json')
 const notoNames = Object.fromEntries(
-	Object.entries(read('@iconify-json/noto/chars.json')).map(([code, name]) => [code.replace(/-fe0f/g, ''), name]),
+	Object.entries(read('@iconify-json/noto/chars.json')).map(([code, name]) => [
+		code
+			.replace(/-fe0f/g, '')
+			.split('-')
+			.map((c) => c.replace(/^0+/, ''))
+			.join('-'),
+		name,
+	]),
 )
 const notoEmoji = emojibase
 	.map((e) => ({ ...e, name: notoNames[codePoints(bare(e.emoji))] }))
@@ -166,8 +174,13 @@ export function iconFiles() {
 		const { body, left = 0, top = 0, width = set.width ?? 16, height = set.height ?? 16 } = set.icons[name]
 		// Meteocons are animated: without the animation their first frame stays, and with it what the animation would
 		// fade in (rain, snow, smoke), hidden until then
-		let still = body.replace(/<(animate\w*|set)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g, '')
-		if (still != body) still = still.replaceAll(' opacity="0"', '')
+		// A shape given only by its animation takes the first one
+		const shaped = body.replace(
+			/<path\b((?![^>]* d=)[^>]*)>(?=<animate\b[^>]* attributeName="d"[^>]* values="([^;"]+))/g,
+			'<path$1 d="$2">',
+		)
+		let still = shaped.replace(/<(animate\w*|set)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g, '')
+		if (still != shaped) still = still.replaceAll(' opacity="0"', '')
 		return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="${left} ${top} ${width} ${height}">${still}</svg>`
 	}
 	for (const [, icons] of iconIndex())

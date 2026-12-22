@@ -57,6 +57,10 @@ describe('icon files', () => {
 		expect([...files].filter(([, svg]) => /<(animate|set\b)/.test(svg)).map(([name]) => name)).toEqual([])
 	})
 
+	it('keeps the shapes given only by their animation, such as the water of a tide', () => {
+		expect([...files].filter(([, svg]) => /<path(?![^>]* d=)/.test(svg)).map(([name]) => name)).toEqual([])
+	})
+
 	it('shows the parts an animation would fade in, such as raindrops', () => {
 		expect(files.get('meteocons/rain-fill')).not.toContain('opacity="0"')
 		expect(files.get('meteocons/rain-fill')).not.toBe(files.get('meteocons/cloudy-fill'))
@@ -66,6 +70,9 @@ describe('icon files', () => {
 		expect(files.get('emoji/1f4da')).toBe(files.get('noto/books'))
 		// The emoji as stored has its variation selector
 		expect(files.get('emoji/1f5c2-fe0f')).toBe(files.get('noto/card-index-dividers'))
+		// Noto pads short code points with zeros, Hoardly's addresses don't
+		expect(files.get('emoji/31-fe0f-20e3')).toMatch(/^<svg/)
+		expect(files.get('emoji/a9-fe0f')).toMatch(/^<svg/)
 		// Noto has no country flags
 		expect(files.has('emoji/1f1ee-1f1f9')).toBe(false)
 	})

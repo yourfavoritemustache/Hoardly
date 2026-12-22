@@ -5,7 +5,7 @@ import { APP_BASE_URL } from '../constants/app'
 
 // The web app has the icons on its own host; the extension and Android use the hosted ones. Android's Image can't draw SVG.
 const base = `${process.env.APP_TARGET == 'web' ? '' : APP_BASE_URL}/icons/`
-const extension = process.env.APP_TARGET == 'android' ? '.png' : '.svg'
+const suffix = process.env.APP_TARGET == 'android' ? '.png' : '.svg'
 
 // The licence notices of the sets, served by the web host too
 export const iconLicencesUrl = `${APP_BASE_URL}/icon-licences.txt`
@@ -15,13 +15,13 @@ export function iconUrl(icon) {
 	const path = /^[a-z0-9-]+:[a-z0-9-]+$/.test(icon)
 		? icon.replace(':', '/')
 		: `emoji/${[...icon].map((c) => c.codePointAt(0).toString(16)).join('-')}`
-	return base + path + extension
+	return base + path + suffix
 }
 
 // The icon an iconUrl shows, or undefined for any other URL
 export function iconOf(url = '') {
-	if (!url.startsWith(base) || !url.endsWith(extension)) return
-	const [set, name] = url.slice(base.length, -extension.length).split('/')
+	if (!url.startsWith(base) || !url.endsWith(suffix)) return
+	const [set, name] = url.slice(base.length, -suffix.length).split('/')
 	if (set != 'emoji') return `${set}:${name}`
 	return String.fromCodePoint(...name.split('-').map((code) => parseInt(code, 16)))
 }

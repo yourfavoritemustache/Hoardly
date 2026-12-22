@@ -13,7 +13,7 @@ import {
 	SELECT_MODE_DISABLE,
 } from 'data/constants/bookmarks'
 import { USER_NOT_AUTHORIZED } from 'data/constants/user'
-import { COLLECTIONS_LOAD_SUCCESS } from 'data/constants/collections'
+import { COLLECTIONS_LOAD_SUCCESS, COLLECTION_UPDATE_SUCCESS } from 'data/constants/collections'
 import { getChildrens } from 'data/helpers/collections'
 import { OFFLINE_DOWNLOAD, fetchSpace, save, saveIcons, refresh, remove, removeDownloads, setOffline } from '.'
 import { flush, takeFailed, clearQueue } from './queue'
@@ -31,7 +31,9 @@ export default function* offline() {
 		setOffline(false)
 		yield put({ type: FLUSH })
 	})
-	yield takeEvery(COLLECTIONS_LOAD_SUCCESS, ({ items, offline }) => !offline && saveIcons(items))
+	yield takeEvery([COLLECTIONS_LOAD_SUCCESS, COLLECTION_UPDATE_SUCCESS], function* ({ offline }) {
+		if (!offline) yield call(saveIcons, Object.values(yield select(({ collections }) => collections.items)))
+	})
 	yield takeEvery([BOOKMARK_LOAD_SUCCESS, BOOKMARK_UPDATE_SUCCESS, BOOKMARK_DRAFT_LOAD_SUCCESS], ({ item }) =>
 		refresh([].concat(item)),
 	)

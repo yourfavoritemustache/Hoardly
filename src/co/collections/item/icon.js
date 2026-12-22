@@ -10,7 +10,10 @@ const CollectionIcon = React.memo(({ _id, cover, active, loading }) => {
 	if (loading) return <Preloader />
 
 	const src = cover && cover[0]
-	if (src && src != failed) return <img src={src} alt='★' onError={() => setFailed(src)} />
+	if (src && src != failed) {
+		// Flags are wider than tall: shown whole, not cropped
+		return <img src={src} alt='★' style={{ objectFit: 'contain' }} onError={() => setFailed(src)} />
+	}
 
 	// The image can't be loaded: the emoji itself, else the default icon
 	const emoji = src && emojiOf(src)
