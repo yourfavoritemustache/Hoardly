@@ -6,7 +6,7 @@ Under the MIT License (below):
 - Meteocons. Copyright (c) 2020-2021 Bas Milius. https://github.com/basmilius/weather-icons
   Changed: the animations are removed, and the parts they fade in are always shown.
 - Iconito. Copyright (c) Iconito. https://github.com/iconi-to/free-food
-- Glyphs Poly. Copyright (c) Goran Spasojevic. https://github.com/gorango/glyphs
+- Glyphs Poly. Copyright (c) 2018 Goran Spasojevic. https://github.com/gorango/glyphs
 - Flagpack. Copyright (c) 2021 Yummygum. https://github.com/Yummygum/flagpack-core
 
 Under the Apache License, Version 2.0 (below):
