@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Release workflow pushes with a personal access token (#163, 2026-12-22)
+
+The `release` workflow pushes `release/next`, opens or edits the release PR and pushes the tag with the repository secret `RELEASE_TOKEN` (a fine-grained personal access token) instead of `GITHUB_TOKEN`. The release PR's `check` and `release-label` now run without waiting for approval, and the tag push itself starts `android-release` (the workflow no longer dispatches it). Setup in `docs/agents/releases.md`. Not run yet: it needs the secret.
+
 ## Release 1.3.0 (tag `v1.3.0`, 2026-12-22)
 
 Hoardly 1.3.0 holds: Report a problem from the add button (#142) (#150); Import a Raindrop CSV alone (#153) (#155); Collection choices for scripts (#156); Larger Collection icon set (#157) (#159); Collection icons from six Iconify sets (#160) (#162); Import: Import all or Customize (#154) (#161).
