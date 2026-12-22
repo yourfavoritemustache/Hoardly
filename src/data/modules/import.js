@@ -104,12 +104,20 @@ function csvBookmarks(csv) {
 		}))
 }
 
-// shortcut: a nested Raindrop folder ("Parent/Child") becomes one folder of that title; upgrade when users need nested Collections from a CSV
+// A nested Raindrop folder ("Parent/Child") goes inside its parent.
+// shortcut: a Collection whose own title holds "/" is split too; upgrade if the CSV ever escapes it
 function csvTree(bookmarks) {
 	const root = { title: '', folders: [], bookmarks: [] }
-	for (const { folder: title, ...b } of bookmarks) {
-		let folder = title ? root.folders.find((f) => f.title == title) : root
-		if (!folder) root.folders.push((folder = { title, folders: [], bookmarks: [] }))
+	for (const { folder: path, ...b } of bookmarks) {
+		let folder = root
+		for (const title of path
+			.split('/')
+			.map((s) => s.trim())
+			.filter(Boolean)) {
+			let child = folder.folders.find((f) => f.title == title)
+			if (!child) folder.folders.push((child = { title, folders: [], bookmarks: [] }))
+			folder = child
+		}
 		folder.bookmarks.push(b)
 	}
 	return root

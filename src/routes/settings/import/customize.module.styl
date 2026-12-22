@@ -1,0 +1,42 @@
+.tree {
+    grid-column: 1 / -1
+    display: grid
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr)
+    gap: var(--padding-small) var(--padding-medium)
+    align-items: center
+
+    > b {
+        color: var(--secondary-text-color)
+    }
+}
+
+.source {
+    display: flex
+    align-items: center
+    gap: var(--padding-mini)
+    min-width: 0
+}
+
+// the expand arrow, or its empty place on a folder with no subfolders
+.source > [role='button'], .space {
+    width: .6rem
+    min-width: 0
+    padding: 0
+    flex-shrink: 0
+    background: none
+}
+
+.collapsed > :first-child {
+    transform: rotate(-90deg)
+}
+
+// target menu, then rename box: the rename box stays in its column when there is no menu
+.destination {
+    display: grid
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+    gap: var(--padding-small)
+}
+
+.rename {
+    grid-column: 2
+}

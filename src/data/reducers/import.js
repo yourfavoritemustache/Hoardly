@@ -55,6 +55,15 @@ export default function (state = initialState, action) {
 			return state.set('mode', action.mode)
 		}
 
+		case c.IMPORT_SET_OPTION: {
+			return state.set(action.key, action.value)
+		}
+
+		case c.IMPORT_FOLDER_SET: {
+			const path = action.path.flatMap((i, n) => (n ? ['folders', i] : [i]))
+			return state.updateIn(['file', 'items', ...path], (folder) => folder.merge(action.set))
+		}
+
 		case c.IMPORT_PARCEL_SAVE_REQ: {
 			if (state.file.status != 'loaded') {
 				action.ignore = true
@@ -106,6 +115,8 @@ export default function (state = initialState, action) {
 
 const initialState = Immutable({
 	mode: 'new', //all|new|from_scratch
+	customize: false, //the folder tree is shown, its folders' exclude, rename and to used
+	ignoreTags: false,
 	file: {
 		status: 'idle', //idle|empty|loading|error|loaded
 		name: '',

@@ -1,10 +1,11 @@
+import s from './parcel.module.styl'
 import React from 'react'
 import { Link } from 'react-router-dom'
 import t from '~t'
 import { connect } from 'react-redux'
-import { cancel, parcelSave } from '~data/actions/import'
+import { cancel, parcelSave, setOption } from '~data/actions/import'
 
-import { Buttons, Label, Progress } from '~co/common/form'
+import { Buttons, Label, Progress, Checkbox } from '~co/common/form'
 import Button from '~co/common/button'
 import Icon from '~co/common/icon'
 import { Error, Confirm } from '~co/overlay/dialog'
@@ -37,7 +38,7 @@ class ImportParcel extends React.Component {
 	}
 
 	render() {
-		const { status, file, cancel } = this.props
+		const { status, file, customize, ignoreTags, cancel, setOption } = this.props
 
 		if (file.status != 'loaded') return null
 
@@ -101,12 +102,30 @@ class ImportParcel extends React.Component {
 				)
 
 			default:
+				// stays on top while scrolling a long Customize list
 				return (
-					<Buttons>
+					<Buttons className={s.sticky}>
+						{customize ? (
+							<Checkbox
+								className={s.tags}
+								checked={ignoreTags}
+								onChange={(e) => setOption('ignoreTags', e.target.checked)}
+							>
+								{t.s('importIgnoreTags')}
+							</Checkbox>
+						) : null}
+
 						<Button variant='primary' onClick={this.onStartClick}>
 							<Icon name='import_active' />
-							{t.s('startImport')}
+							{t.s(customize ? 'startImport' : 'importAll')}
 						</Button>
+
+						{!customize ? (
+							<Button variant='outline' onClick={() => setOption('customize', true)}>
+								<Icon name='settings' />
+								{t.s('customize')}
+							</Button>
+						) : null}
 
 						<Button variant='outline' onClick={cancel}>
 							<Icon name='refresh' />
@@ -121,9 +140,11 @@ class ImportParcel extends React.Component {
 export default connect(
 	(state) => ({
 		mode: state.import.mode,
+		customize: state.import.customize,
+		ignoreTags: state.import.ignoreTags,
 		file: state.import.file,
 		status: state.import.parcel.status,
 		progress: state.import.parcel.progress,
 	}),
-	{ cancel, parcelSave },
+	{ cancel, parcelSave, setOption },
 )(ImportParcel)

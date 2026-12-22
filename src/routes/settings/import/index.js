@@ -11,6 +11,7 @@ import { Title } from '~co/common/header'
 
 import File from './file'
 // import Mode from './mode'
+import Customize from './customize'
 import Parcel from './parcel'
 
 export default function Import() {
@@ -48,6 +49,7 @@ export default function Import() {
 				<File />
 				{/* <Mode /> */}
 				<Parcel />
+				<Customize />
 			</Layout>
 		</>
 	)

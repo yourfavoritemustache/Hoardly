@@ -8,9 +8,9 @@ function CollectionPathScreen({ route: { params = {} }, navigation }) {
 	//tree resets its state when options identity changes
 	const treeOptions = useMemo(
 		() => ({
-			hideIds: [params._id, 0, -1, -99],
+			hideIds: [params._id, 0, -1, -99, ...(params.hideIds || [])],
 		}),
-		[params._id],
+		[params._id, params.hideIds],
 	)
 
 	const onItemPress = ({ _id }) => {
@@ -35,6 +35,7 @@ CollectionPathScreen.propTypes = {
 			_id: PropTypes.number,
 			parentId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
 			onSelect: PropTypes.func,
+			hideIds: PropTypes.arrayOf(PropTypes.number),
 		}),
 	}),
 }
