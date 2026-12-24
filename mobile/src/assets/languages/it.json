@@ -463,5 +463,9 @@
 	"reportDescription": "Descrizione (facoltativa)",
 	"send": "Invia",
 	"reportFiled": "Segnalazione inviata: issue #{0}",
-	"reportError": "Impossibile inviare la segnalazione. Riprova."
+	"reportError": "Impossibile inviare la segnalazione. Riprova.",
+	"shuffle": "Casuale",
+	"start": "Inizia",
+	"shuffleAgain": "Mescola di nuovo",
+	"shuffleEnd": "È tutto"
 }

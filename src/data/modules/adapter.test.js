@@ -269,7 +269,7 @@ describe('adapter bookmarks', () => {
 	it('maps every sort', async () => {
 		const client = fakeClient({ data: [], error: null, status: 200 })
 		const call = adapter(client)
-		for (const sort of ['-created', 'created', 'title', 'domain', 'sort', '-deleted', 'score', 'unknown'])
+		for (const sort of ['-created', 'created', 'title', 'domain', 'sort', '-deleted', 'score', 'random', 'unknown'])
 			await call('GET', `raindrops/12?sort=${sort}`)
 		expect(client.calls.map(([, args]) => args.sort)).toEqual([
 			'newest',
@@ -279,6 +279,7 @@ describe('adapter bookmarks', () => {
 			'manual',
 			'deleted',
 			'relevance',
+			'random',
 			'newest',
 		])
 	})

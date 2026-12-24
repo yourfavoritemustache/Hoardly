@@ -378,6 +378,7 @@ const sorts = {
 	sort: 'manual',
 	'-deleted': 'deleted',
 	score: 'relevance',
+	random: 'random',
 }
 // Raindrop's upload types by extension (the browser often gives no type for .md), as the files bucket allows them
 const fileTypes = {
