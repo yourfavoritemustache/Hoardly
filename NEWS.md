@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Release 1.4.0 (tag `v1.4.0`, 2026-12-24)
+
+Hoardly 1.4.0 holds: Release workflow: push with a PAT (#163); Shuffle: random Bookmarks full screen on Android (#164) (#166); Review: random Bookmarks as cards to delete or keep on Android (#165) (#168); Home: tapping an empty Collection expands it on Android (#170) (#171); Sortable lists: pick up the row under the finger on Android (#169) (#176).
+
 ## Holding a row picks up that row (#169, 2026-12-24)
 
 Android: holding a Collection or a Group to move it picks up the one under the finger, also after the list, scrolled near its end, got shorter (a Collection collapsed) and jumped to fit. Before, the list knew its scroll position only from the end of a scroll, which Android doesn't report for this jump, so another row was picked up until the next scroll. The same goes for Bookmarks sorted by hand. Jest Collection test extended; not run on the emulator or a phone.
