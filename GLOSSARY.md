@@ -49,7 +49,7 @@ One opening of a Bookmark: its link, its edit view once it is saved, or its turn
 _Avoid_: Visit, view, open, hit
 
 **Shuffle**:
-Random Bookmarks shown one after the other, each with its page open if it has one. Taken from every Collection, or one and those nested in it, only never accessed ones unless told otherwise.
+Random Bookmarks shown one after the other, each with its page open if it has one. Taken from all Bookmarks, Unsorted, or one Collection and those nested in it, only never accessed ones unless told otherwise.
 _Avoid_: Random mode, reels, feed
 
 **Personal token**:

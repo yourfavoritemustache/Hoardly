@@ -9,9 +9,12 @@ import Goto from 'co/goto'
 import CollectionPath from 'co/collections/path'
 import Header from 'co/navigation/header'
 
-const all = [{ id: 0, label: t.s('allBookmarks') }]
+const spaces = [
+	{ id: 0, label: t.s('allBookmarks') },
+	{ id: -1, label: t.s('defaultCollection--1') },
+]
 
-// What to shuffle: only never accessed Bookmarks or any, from every Collection or one with its nested ones
+// What to shuffle: only never accessed Bookmarks or any, from everywhere, Unsorted, or one Collection with its nested ones
 function ShuffleOptions({ navigation }) {
 	const [neverAccessed, setNeverAccessed] = useState(true)
 	const [collectionId, setCollectionId] = useState(0)
@@ -39,8 +42,8 @@ function ShuffleOptions({ navigation }) {
 				<SectionText>{t.s('collection')}</SectionText>
 			</FormSection>
 			<Form>
-				<PickFlatList options={all} selected={collectionId} onSelect={setCollectionId} />
-				{collectionId ? (
+				<PickFlatList options={spaces} selected={collectionId} onSelect={setCollectionId} />
+				{collectionId > 0 ? (
 					<CollectionPath last _id={collectionId} onPress={pickCollection} />
 				) : (
 					<Goto last icon='folder' label={t.s('selectCollection')} onPress={pickCollection} />

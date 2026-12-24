@@ -80,6 +80,13 @@ it('shuffles accessed Bookmarks too, from one Collection and its nested ones, wh
 	await waitFor(() => expect(listed).toMatchObject([{ space: '2+', search: '', sort: 'random' }]))
 })
 
+it('shuffles Unsorted when chosen', async () => {
+	await fireEvent.press(screen.getAllByText('Unsorted').at(-1))
+	await start()
+
+	await waitFor(() => expect(listed).toMatchObject([{ space: 'unsorted', search: 'accessed:never', sort: 'random' }]))
+})
+
 it('goes through the pages by swipe, an access each, once', async () => {
 	await start()
 	await waitFor(() => expect(page()).toBe('https://example.com/11'))
