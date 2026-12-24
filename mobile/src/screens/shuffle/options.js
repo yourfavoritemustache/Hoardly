@@ -11,7 +11,7 @@ import Header from 'co/navigation/header'
 
 const all = [{ id: 0, label: t.s('allBookmarks') }]
 
-// What to shuffle: only never accessed Bookmarks or any, from every Collection or one (its nested ones not included)
+// What to shuffle: only never accessed Bookmarks or any, from every Collection or one with its nested ones
 function ShuffleOptions({ navigation }) {
 	const [neverAccessed, setNeverAccessed] = useState(true)
 	const [collectionId, setCollectionId] = useState(0)

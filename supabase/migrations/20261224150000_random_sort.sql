@@ -1,3 +1,37 @@
+-- As in filters.sql, plus a Collection's id followed by '+': its Bookmarks and those of the Collections nested in it,
+-- at any depth.
+create or replace function public.space_bookmarks(space text, search text default '') returns setof public.bookmarks
+language plpgsql stable as $$
+declare
+	-- Cast outside the query: the planner may fold a cast inside CASE even when its branch is never taken
+	collection bigint := case when space ~ '^[0-9]+\+?$' then rtrim(space, '+')::bigint end;
+	collections bigint[] := array[collection];
+	q jsonb := public.parse_search(search);
+begin
+	if collection is null and space not in ('unsorted', 'all', 'trash', 'favorites', 'duplicates') then
+		raise exception 'unknown space: %', space using errcode = '22023';
+	end if;
+	if space like '%+' then
+		with recursive tree as (
+			select collection as id
+			union select c.id from public.collections c join tree t on c.parent_id = t.id
+		)
+		select array_agg(tree.id) into collections from tree;
+	end if;
+	return query
+		select * from public.bookmarks b
+		where (b.deleted_at is not null) = (space = 'trash') and case space
+			when 'unsorted' then b.collection_id is null
+			when 'all' then true
+			when 'trash' then true
+			when 'favorites' then b.favorite
+			when 'duplicates' then public.is_duplicate(b)
+			else b.collection_id = any(collections)
+		end
+		and (jsonb_array_length(q -> 'terms') = 0 or public.search_matches(b, q));
+end
+$$;
+
 -- As in access.sql, plus sort 'random': a new order on every call, so pages of it overlap; take one page.
 -- Volatile, as random() is.
 create or replace function api.list_bookmarks(space text, search text default '', sort text default null, page int default 0, per_page int default 50)

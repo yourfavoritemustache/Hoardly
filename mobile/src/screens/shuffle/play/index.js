@@ -37,7 +37,7 @@ function ShufflePlay({ route: { params }, navigation }) {
 	useEffect(() => {
 		let stale = false
 		const search = neverAccessed ? '&search=accessed:never' : ''
-		Api._get(`raindrops/${collectionId}?sort=random&perpage=${perPage}${search}`).then(
+		Api._get(`raindrops/${collectionId}?sort=random&nested=true&perpage=${perPage}${search}`).then(
 			({ items, offline }) => {
 				if (stale) return
 				// Answered from the downloads: not shuffled, and their pages can't load
@@ -147,7 +147,7 @@ function ShufflePlay({ route: { params }, navigation }) {
 ShufflePlay.propTypes = {
 	route: PropTypes.shape({
 		params: PropTypes.shape({
-			collectionId: PropTypes.number, //0 for every Collection
+			collectionId: PropTypes.number, //0 for every Collection; one takes its nested ones in
 			neverAccessed: PropTypes.bool,
 		}),
 	}),

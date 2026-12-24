@@ -411,8 +411,10 @@ const appSorts = invert(sorts)
 const appTagSorts = invert(tagSorts)
 
 // Raindrop collection id and query → { space, search } of list_bookmarks; the search's operators and filters are parsed in SQL
+// nested=true takes in the Bookmarks of the Collections nested in it (`<id>+`)
 function toSpace(id, params) {
-	return { space: spaces[id] || String(id), search: params.get('search') || '' }
+	const nested = params.get('nested') == 'true' ? '+' : ''
+	return { space: spaces[id] || `${id}${nested}`, search: params.get('search') || '' }
 }
 
 function exportBookmarks({ rpc }, params, id, format) {

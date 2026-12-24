@@ -70,14 +70,14 @@ it('shuffles the never accessed Bookmarks of every Collection by default', async
 	expect(listed).toMatchObject([{ space: 'all', search: 'accessed:never', sort: 'random' }])
 })
 
-it('shuffles accessed Bookmarks too, from one Collection, when chosen', async () => {
+it('shuffles accessed Bookmarks too, from one Collection and its nested ones, when chosen', async () => {
 	await fireEvent(screen.getByLabelText('Never accessed'), 'valueChange', false)
 	await fireEvent.press(screen.getByText('Select collection'))
 	await fireEvent.press(await screen.findByText('Drafts'))
 	expect(await screen.findByText(/Drafts/)).toBeTruthy()
 	await start()
 
-	await waitFor(() => expect(listed).toMatchObject([{ space: '2', search: '', sort: 'random' }]))
+	await waitFor(() => expect(listed).toMatchObject([{ space: '2+', search: '', sort: 'random' }]))
 })
 
 it('goes through the pages by swipe, an access each, once', async () => {
