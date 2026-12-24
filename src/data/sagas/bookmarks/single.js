@@ -213,11 +213,12 @@ function* updateBookmark({ _id, set = {}, ignore = false, onSuccess, onFail }) {
 	}
 }
 
-function* removeBookmark({ _id, ignore = false, onSuccess, onFail }) {
+function* removeBookmark({ _id, trashOnly = false, ignore = false, onSuccess, onFail }) {
 	if (ignore || !_id) return
 
 	try {
-		yield call(Api.del, 'raindrop/' + _id)
+		if (trashOnly) yield call(Api.put, 'raindrops/0', { ids: [_id], collectionId: -99 })
+		else yield call(Api.del, 'raindrop/' + _id)
 
 		yield put({
 			type: BOOKMARK_REMOVE_SUCCESS,

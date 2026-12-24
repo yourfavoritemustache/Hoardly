@@ -1,21 +1,17 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { FlatList, useWindowDimensions } from 'react-native'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import t from 't'
-import Api from 'data/modules/api'
-import { BOOKMARK_LOAD_SUCCESS } from 'data/constants/bookmarks'
 import { oneAccess } from 'data/actions/bookmarks'
 
 import Button from 'co/button'
 import { ActivityIndicator } from 'co/native'
 import { EmptyView, EmptyTitle, EmptyViewSpace } from 'co/style/empty'
+import useRandomBookmarks from 'co/bookmarks/random/useRandomBookmarks'
 import { Wrap } from 'screens/browser/internal/style'
 import Item from './item'
 import { Page } from './style'
-
-// One shuffle is one page of the server's random order, its largest; "Shuffle again" asks for another
-const perPage = 200
 
 const end = { _id: 'end' }
 const keyExtractor = (item) => String(item._id)
@@ -23,46 +19,20 @@ const keyExtractor = (item) => String(item._id)
 // Random Bookmarks full screen, one under the other, each with its page open. Only the one shown loads its page, so
 // nothing plays out of sight. Showing one is an access.
 function ShufflePlay({ route: { params }, navigation }) {
-	const { collectionId, neverAccessed } = params
 	const dispatch = useDispatch()
 
-	// The Bookmarks' ids in shuffled order; undefined while loading
-	const [ids, setIds] = useState()
-	const [failed, setFailed] = useState(false)
-	const [round, setRound] = useState(0)
+	const { items, failed, again } = useRandomBookmarks(params)
 	const [active, setActive] = useState(0)
 	// Those shown in this round: going back to one is no new access
 	const accessed = useRef(new Set())
 
-	useEffect(() => {
-		let stale = false
-		const search = neverAccessed ? '&search=accessed:never' : ''
-		Api._get(`raindrops/${collectionId}?sort=random&nested=true&perpage=${perPage}${search}`).then(
-			({ items, offline }) => {
-				if (stale) return
-				// Answered from the downloads: not shuffled, and their pages can't load
-				if (offline) return setFailed(true)
-				// In the store, so an edit or a removal from the edit view shows here
-				for (const item of items) dispatch({ type: BOOKMARK_LOAD_SUCCESS, _id: item._id, item })
-				setIds(items.map(({ _id }) => _id))
-			},
-			() => stale || setFailed(true),
-		)
-		return () => (stale = true)
-	}, [dispatch, collectionId, neverAccessed, round])
-
 	const onAgain = () => {
 		accessed.current.clear()
-		setIds()
-		setFailed(false)
 		setActive(0)
-		setRound(round + 1)
+		again()
 	}
 
-	const elements = useSelector((state) => state.bookmarks.elements)
-	const items = (ids || []).map((id) => elements[id]).filter(Boolean)
-
-	const activeId = items[active]?._id
+	const activeId = items?.[active]?._id
 	useEffect(() => {
 		if (!activeId || accessed.current.has(activeId)) return
 		accessed.current.add(activeId)
@@ -100,7 +70,7 @@ function ShufflePlay({ route: { params }, navigation }) {
 	const renderItem = ({ item, index }) => (
 		<Page style={{ height }}>
 			{item == end ? (
-				message(t.s('shuffleEnd'), t.s('shuffleAgain'))
+				message(t.s('randomEnd'), t.s('shuffleAgain'))
 			) : (
 				<Item
 					item={item}
@@ -116,7 +86,7 @@ function ShufflePlay({ route: { params }, navigation }) {
 
 	const content = () => {
 		if (failed) return message(t.s('server'), t.s('tryAgain'))
-		if (!ids)
+		if (!items)
 			return (
 				<EmptyView>
 					<ActivityIndicator />
