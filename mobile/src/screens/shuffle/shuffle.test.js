@@ -118,11 +118,12 @@ it('offers a new shuffle after the last Bookmark', async () => {
 	await swipe('next', 1)
 	await waitFor(() => expect(page()).toBe('https://example.com/12'))
 	await swipe('next', 2)
-	rows = [bookmarkRow({ id: 13, title: 'Third page', url: 'https://example.com/13' })]
+	rows = [rows[0]]
 	await fireEvent.press(await screen.findByText('Shuffle again'))
 
-	await waitFor(() => expect(page()).toBe('https://example.com/13'))
+	await waitFor(() => expect(page()).toBe('https://example.com/11'))
 	expect(listed).toHaveLength(2)
+	await waitFor(() => expect(accessed).toEqual([11, 12, 11]))
 })
 
 it('opens the edit view of the Bookmark shown', async () => {
@@ -149,6 +150,26 @@ it('says so when nothing matches', async () => {
 	await start()
 
 	expect(await screen.findByText('No bookmarks')).toBeTruthy()
+})
+
+it('leaves from the back arrow, even when the page has a history of its own', async () => {
+	await start()
+	await waitFor(() => expect(page()).toBe('https://example.com/11'))
+	await fireEvent(screen.getByTestId('page'), 'loadProgress', { nativeEvent: { canGoBack: true, progress: 1 } })
+	await fireEvent.press(screen.getAllByLabelText('Back').at(-1))
+
+	expect(await screen.findByLabelText('Start')).toBeTruthy()
+	expect(screen.queryByTestId('page')).toBeNull()
+})
+
+it('needs the server: downloaded Bookmarks are not shuffled', async () => {
+	const online = client.rpc
+	client.rpc = async () => ({ data: null, error: { message: 'Network request failed', code: '' }, status: 0 })
+	await fireEvent(screen.getByLabelText('Never accessed'), 'valueChange', false)
+	await start()
+
+	expect(await screen.findByText('Error, please try again!')).toBeTruthy()
+	client.rpc = online
 })
 
 it('offers to try again when the server gives no answer', async () => {

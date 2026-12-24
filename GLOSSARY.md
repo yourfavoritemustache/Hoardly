@@ -45,11 +45,11 @@ Problems Hoardly hit while working on a Bookmark (such as a dead link or a page 
 _Avoid_: Error log, broken link, warnings
 
 **Access**:
-One opening of a Bookmark: its link, or its edit view once it is saved. Saving it is no Access. Each Bookmark keeps the time of its last Access and how many there were.
+One opening of a Bookmark: its link, its edit view once it is saved, or its turn in a Shuffle. Saving it is no Access. Each Bookmark keeps the time of its last Access and how many there were.
 _Avoid_: Visit, view, open, hit
 
 **Shuffle**:
-Random Bookmarks shown one after the other, each with its page open (an Access). Taken from every Collection or one, only never accessed ones unless told otherwise.
+Random Bookmarks shown one after the other, each with its page open if it has one. Taken from every Collection or one, only never accessed ones unless told otherwise.
 _Avoid_: Random mode, reels, feed
 
 **Personal token**:

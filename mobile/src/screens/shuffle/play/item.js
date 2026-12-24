@@ -6,7 +6,8 @@ import Cover from 'co/bookmarks/item/view/cover'
 import Button from 'co/button'
 import { EmptyView, EmptyTitle } from 'co/style/empty'
 import { ItemTitle, ItemSubinfo } from 'co/style/item'
-import swipeScript from './swipe'
+import { opensInReader } from 'screens/browser/internal/reader'
+import swipeScript, { swipeOf } from './swipe'
 import { Content, Info, Over } from './style'
 
 // Pages a WebView shows. Files, and links to documents, which it would download, stay a card.
@@ -31,9 +32,9 @@ const onError = () => {}
 // dragging there also moves the list, for pages that keep every touch to themselves.
 export default function ShuffleItem({ item, active, navigation, onBack, onNext, onPrev }) {
 	const onMessage = ({ nativeEvent }) => {
-		// Pages may post messages of their own
-		if (nativeEvent.data == '{"swipe":"next"}') onNext()
-		else if (nativeEvent.data == '{"swipe":"prev"}') onPrev()
+		const swipe = swipeOf(nativeEvent.data)
+		if (swipe == 'next') onNext()
+		else if (swipe == 'prev') onPrev()
 	}
 
 	return (
@@ -48,7 +49,7 @@ export default function ShuffleItem({ item, active, navigation, onBack, onNext, 
 					<Over>
 						<WebView
 							bookmark={item}
-							reader={['article', 'book'].includes(item.type)}
+							reader={opensInReader(item)}
 							navigation={navigation}
 							injectedJavaScriptBeforeContentLoaded={swipeScript}
 							onMessage={onMessage}

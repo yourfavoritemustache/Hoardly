@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Wrap } from './style'
 import WebView from './webview'
 import Footer from './footer'
+import { opensInReader } from './reader'
 
 function OpenInternal({ route: { params }, navigation }) {
-	// Articles and books open in reader view
-	const [reader, setReader] = useState(['article', 'book'].includes(params.bookmark.type))
+	const [reader, setReader] = useState(opensInReader(params.bookmark))
 
 	return (
 		<Wrap>

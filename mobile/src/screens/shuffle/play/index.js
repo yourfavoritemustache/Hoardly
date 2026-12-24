@@ -31,13 +31,17 @@ function ShufflePlay({ route: { params }, navigation }) {
 	const [failed, setFailed] = useState(false)
 	const [round, setRound] = useState(0)
 	const [active, setActive] = useState(0)
+	// Those shown in this round: going back to one is no new access
+	const accessed = useRef(new Set())
 
 	useEffect(() => {
 		let stale = false
 		const search = neverAccessed ? '&search=accessed:never' : ''
 		Api._get(`raindrops/${collectionId}?sort=random&perpage=${perPage}${search}`).then(
-			({ items }) => {
+			({ items, offline }) => {
 				if (stale) return
+				// Answered from the downloads: not shuffled, and their pages can't load
+				if (offline) return setFailed(true)
 				// In the store, so an edit or a removal from the edit view shows here
 				for (const item of items) dispatch({ type: BOOKMARK_LOAD_SUCCESS, _id: item._id, item })
 				setIds(items.map(({ _id }) => _id))
@@ -48,6 +52,7 @@ function ShufflePlay({ route: { params }, navigation }) {
 	}, [dispatch, collectionId, neverAccessed, round])
 
 	const onAgain = () => {
+		accessed.current.clear()
 		setIds()
 		setFailed(false)
 		setActive(0)
@@ -57,7 +62,6 @@ function ShufflePlay({ route: { params }, navigation }) {
 	const elements = useSelector((state) => state.bookmarks.elements)
 	const items = (ids || []).map((id) => elements[id]).filter(Boolean)
 
-	const accessed = useRef(new Set())
 	const activeId = items[active]?._id
 	useEffect(() => {
 		if (!activeId || accessed.current.has(activeId)) return
@@ -77,9 +81,14 @@ function ShufflePlay({ route: { params }, navigation }) {
 		list.current?.scrollToOffset({ offset: index * height, animated: true })
 	}
 
-	const onBack = () => navigation.goBack()
+	// An open page takes a back gesture for its own history. The back arrow always leaves: the page closes first.
+	const [leaving, setLeaving] = useState(false)
+	useEffect(() => {
+		if (leaving) navigation.goBack()
+	}, [leaving, navigation])
+	const onBack = () => setLeaving(true)
 
-	const again = (title, button) => (
+	const message = (title, button) => (
 		<EmptyView>
 			<EmptyTitle>{title}</EmptyTitle>
 			<EmptyViewSpace />
@@ -91,11 +100,11 @@ function ShufflePlay({ route: { params }, navigation }) {
 	const renderItem = ({ item, index }) => (
 		<Page style={{ height }}>
 			{item == end ? (
-				again(t.s('shuffleEnd'), t.s('shuffleAgain'))
+				message(t.s('shuffleEnd'), t.s('shuffleAgain'))
 			) : (
 				<Item
 					item={item}
-					active={index == active}
+					active={index == active && !leaving}
 					navigation={navigation}
 					onBack={onBack}
 					onNext={() => go(index + 1)}
@@ -106,14 +115,14 @@ function ShufflePlay({ route: { params }, navigation }) {
 	)
 
 	const content = () => {
-		if (failed) return again(t.s('server'), t.s('tryAgain'))
+		if (failed) return message(t.s('server'), t.s('tryAgain'))
 		if (!ids)
 			return (
 				<EmptyView>
 					<ActivityIndicator />
 				</EmptyView>
 			)
-		if (!items.length) return again(t.s('noBookmarks'), t.s('tryAgain'))
+		if (!items.length) return message(t.s('noBookmarks'), t.s('tryAgain'))
 		return (
 			<FlatList
 				ref={list}

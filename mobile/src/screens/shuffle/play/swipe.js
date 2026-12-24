@@ -1,7 +1,7 @@
 // Runs inside the page, which gets every touch on it: tells the app when a swipe goes past the page's end ("next") or
 // its start ("prev"). A swipe that began where the page, or a scrolling part of it under the finger, could still
 // scroll that way only scrolls. Swipes in a frame from another site (an embedded video) are not seen.
-export default `(function () {
+const swipeScript = `(function () {
 	if (window.hoardlySwipe) return
 	window.hoardlySwipe = true
 	var minimum = 80
@@ -50,3 +50,14 @@ export default `(function () {
 	}, { capture: true, passive: true })
 })();
 true;`
+
+export default swipeScript
+
+// The direction a message from the page tells ("next" or "prev"); undefined for messages of the page's own
+export function swipeOf(message) {
+	try {
+		return JSON.parse(message)?.swipe
+	} catch {
+		return undefined
+	}
+}
