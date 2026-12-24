@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(9);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'a@test.local');
 
@@ -46,6 +46,9 @@ select results_eq($$select pg_temp.listed('Top')$$, $$values ('In Child'), ('In 
 select results_eq($$select pg_temp.listed('Grandchild')$$, $$values ('In Grandchild')$$, 'id+ of a Collection with none nested is its own');
 select results_eq($$select pg_temp.listed('Top', '')$$, $$values ('In Top')$$, 'id alone leaves them out');
 select throws_ok($$select * from api.list_bookmarks('all+')$$, '22023', null, 'only a Collection takes +');
+
+select volatility_is('api', 'list_bookmarks', array['text', 'text', 'text', 'integer', 'integer'], 'stable',
+	'listing is a read: it does not count as a change by a personal token');
 
 select * from finish();
 rollback;
