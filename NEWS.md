@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Tapping an empty Collection expands it (#170, 2026-12-24)
+
+Android: on the home screen, tapping a Collection that has no Bookmarks of its own but holds nested Collections shows those, or hides them again, instead of opening the Collection. Every other Collection opens as before, an empty one with nothing nested in it too. Choosing a Collection elsewhere (moving a Bookmark, a parent Collection) still selects it. Jest Collection test extended; not run on the emulator or a phone.
+
 ## Review Bookmarks (#165, 2026-12-24)
 
 Android: a review button on the home screen shows random Bookmarks one at a time as cards (cover, title, Note or excerpt, Tags, Collection, site, date saved). Swiping a card left sends the Bookmark to Trash, swiping it right keeps it as it is; buttons do the same, and a short swipe puts the card back. An undo button brings back the deleted Bookmarks of this review, the last one first, also after the last card. It first asks where from: all Bookmarks (default), Unsorted, or one Collection with those nested in it. Tapping a card opens the Bookmark in the browser chosen in Settings, an Access; seeing a card is none. One that can't be deleted comes back with the error; one already sent to Trash elsewhere stays there. One review is up to 200 Bookmarks, then "Review again"; kept Bookmarks are not remembered, so they can come up again. Needs a network, as Shuffle does. Shuffle and Review share the choice of where from and the loading. No migration. New Jest test `review.test.js`; not run on the emulator or a phone.

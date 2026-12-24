@@ -61,6 +61,7 @@ export default function CollectionsItemsView(props) {
 		groupSelectable,
 		showEmptyState,
 		showOffline,
+		expandEmpty,
 		snapToOffsets,
 		contentOffset,
 		navigation,
@@ -222,6 +223,7 @@ export default function CollectionsItemsView(props) {
 						{...row}
 						dragState={dragState}
 						selected={selectedId == row.item._id}
+						expandEmpty={expandEmpty}
 						onItemPress={onItemPress}
 						onToggle={onToggle}
 						navigation={navigation}
@@ -317,6 +319,7 @@ CollectionsItemsView.propTypes = {
 	//customization
 	treeProps: PropTypes.object,
 	disableVirtualization: PropTypes.bool,
+	expandEmpty: PropTypes.bool, //tapping a Collection without Bookmarks shows or hides its nested ones
 
 	//additional items in view
 	customRows: PropTypes.array,

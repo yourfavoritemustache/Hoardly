@@ -225,6 +225,35 @@ async function drag(from, to) {
 	await fireEvent(list, 'sortEnd', { from: index(from), to: index(to) })
 }
 
+describe('Collections: tapping on the home screen', () => {
+	it('expands and collapses an empty one that holds others', async () => {
+		await fireEvent.press(screen.getByText('Projects'))
+		await waitFor(() => expect(screen.queryByText('Drafts')).toBeNull())
+		await waitFor(() => expect(collections[0].expanded).toBe(false))
+
+		await fireEvent.press(screen.getByText('Projects'))
+		expect(await screen.findByText('Drafts')).toBeTruthy()
+		// Still on the home screen
+		expect(screen.getByText('Work')).toBeTruthy()
+	})
+
+	it('opens an empty one that holds no others', async () => {
+		await fireEvent.press(screen.getByText('Ideas'))
+
+		expect(await screen.findByText('No bookmarks')).toBeTruthy()
+		expect(screen.queryByText('Work')).toBeNull()
+	})
+
+	it('opens one that holds Bookmarks and others', async () => {
+		collections[0].count = 3
+		await fireEvent(screen.getByText('Projects'), 'refresh')
+		await screen.findByText('3')
+		await fireEvent.press(screen.getByText('Projects'))
+
+		await waitFor(() => expect(screen.queryByText('Work')).toBeNull())
+	})
+})
+
 describe('Collections: dragging', () => {
 	it('reorders one within its Group', async () => {
 		await drag('3', '1')
