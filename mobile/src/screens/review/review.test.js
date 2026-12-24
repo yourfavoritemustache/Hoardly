@@ -8,7 +8,7 @@ import { renderApp } from '../../test/render'
 jest.mock('data/modules/supabase', () => require('../../test/supabase').client)
 
 const original = { ...data }
-let rows, listed, removed, accessed
+let rows, listed, removed, restored, accessed
 beforeEach(async () => {
 	account.level = 'aal1'
 	account.factors = []
@@ -18,6 +18,7 @@ beforeEach(async () => {
 	]
 	listed = []
 	removed = []
+	restored = []
 	accessed = []
 	data.list_bookmarks = (args) => {
 		if (args.sort != 'random') return [{ count: 7 }]
@@ -27,6 +28,8 @@ beforeEach(async () => {
 	data.get_bookmark = ({ id }) => rows.filter((row) => row.id == id)
 	// The bulk edit, which leaves a Bookmark already in Trash there; delete_bookmarks would delete it forever
 	data.update_bookmarks = ({ selection: { ids }, patch }) => (patch.trash && removed.push(...ids), ids.length)
+	data.restore_bookmarks = ({ selection: { ids } }) => (restored.push(...ids), [])
+	data.update_bookmark = ({ id }) => rows.filter((row) => row.id == id)
 	data.delete_bookmarks = () => {
 		throw new Error('deletes forever what is in Trash')
 	}
@@ -130,6 +133,60 @@ it('brings back a Bookmark that could not be deleted', async () => {
 	await swipe(-600)
 
 	await waitFor(() => expect(Alert.alert).toHaveBeenCalled())
+	expect(await screen.findByText('First page')).toBeTruthy()
+})
+
+// Enabled once the server has the last deletion or its undo
+const undo = async () => {
+	await waitFor(() => expect(screen.getByLabelText('Undo delete')).toBeEnabled())
+	await fireEvent.press(screen.getByLabelText('Undo delete'))
+}
+
+it('undoes deletions, the last one first, even after the last card', async () => {
+	await start()
+	await screen.findByText('First page')
+	expect(screen.getByLabelText('Undo delete')).toBeDisabled()
+	await swipe(-600)
+	await screen.findByText('Second page')
+	await swipe(-600)
+	await screen.findByText('Review again')
+	await undo()
+	expect(await screen.findByText('Second page')).toBeTruthy()
+	await undo()
+
+	expect(await screen.findByText('First page')).toBeTruthy()
+	expect(restored).toEqual([12, 11])
+	expect(screen.getByLabelText('Undo delete')).toBeDisabled()
+})
+
+it('undoes the last deletion past Bookmarks kept since', async () => {
+	await start()
+	await screen.findByText('First page')
+	await swipe(-600)
+	await screen.findByText('Second page')
+	await swipe(600)
+	await screen.findByText('Review again')
+	await undo()
+
+	expect(await screen.findByText('First page')).toBeTruthy()
+	expect(restored).toEqual([11])
+})
+
+it('can undo again when the undo fails', async () => {
+	jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+	const restore = data.restore_bookmarks
+	data.restore_bookmarks = () => {
+		throw new Error('boom')
+	}
+	await start()
+	await screen.findByText('First page')
+	await swipe(-600)
+	await undo()
+	await waitFor(() => expect(Alert.alert).toHaveBeenCalled())
+	expect(screen.queryByText('First page')).toBeNull()
+	data.restore_bookmarks = restore
+	await undo()
+
 	expect(await screen.findByText('First page')).toBeTruthy()
 })
 

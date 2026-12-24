@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Alert } from 'react-native'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useStore } from 'react-redux'
 import t from 't'
-import { oneTrash } from 'data/actions/bookmarks'
+import { BOOKMARK_LOAD_SUCCESS } from 'data/constants/bookmarks'
+import { oneTrash, oneUpdate } from 'data/actions/bookmarks'
+import { getBookmark, getMeta } from 'data/helpers/bookmarks'
 
 import Button from 'co/button'
 import { ActivityIndicator } from 'co/native'
@@ -21,6 +23,7 @@ const edges = ['left', 'right', 'bottom']
 // is no access; opening its Bookmark is.
 function ReviewPlay({ route: { params }, navigation }) {
 	const dispatch = useDispatch()
+	const store = useStore()
 	const { items, failed, again } = useRandomBookmarks(params)
 
 	// Ids already swiped. The ref answers at once: a button pressed while the card flies out must not decide twice.
@@ -28,29 +31,75 @@ function ReviewPlay({ route: { params }, navigation }) {
 	const [decidedIds, setDecidedIds] = useState([])
 	const syncDecided = () => setDecidedIds([...decided.current])
 
+	// Bookmarks deleted in this round, the last one last, as they were. `busy` until the server has answered, so an undo
+	// never overtakes its deletion.
+	const [deleted, setDeleted] = useState([])
+	const setBusy = (_id, busy) => setDeleted((all) => all.map((d) => (d.item._id == _id ? { ...d, busy } : d)))
+	const forget = (_id) => setDeleted((all) => all.filter((d) => d.item._id != _id))
+
+	// Its card comes back on top
+	const bringBack = (_id) => {
+		decided.current.delete(_id)
+		syncDecided()
+		forget(_id)
+	}
+
 	const decide = (_id, keep) => {
 		if (decided.current.has(_id)) return
 		decided.current.add(_id)
 		syncDecided()
 
 		if (keep) return
+		const { bookmarks } = store.getState()
+		const item = { ...getBookmark(bookmarks, _id), ...getMeta(bookmarks, _id) }
+		setDeleted((all) => [...all, { item, busy: true }])
 		dispatch(
 			oneTrash(
 				_id,
-				() => {},
+				() => setBusy(_id, false),
 				(error) => {
-					// Still there: its card comes back
-					decided.current.delete(_id)
-					syncDecided()
+					bringBack(_id)
 					Alert.alert(t.s('error'), error?.message)
 				},
 			),
 		)
 	}
 
+	const last = deleted.at(-1)
+	const onUndo = () => {
+		const { item } = last
+		setBusy(item._id, true)
+		// Deleting took it out of the store; an undo queued offline is answered with the change only
+		dispatch({ type: BOOKMARK_LOAD_SUCCESS, _id: item._id, item })
+		dispatch(
+			oneUpdate(
+				item._id,
+				{ removed: false },
+				() => bringBack(item._id),
+				(error) => {
+					setBusy(item._id, false)
+					Alert.alert(t.s('error'), error?.message)
+				},
+			),
+		)
+	}
+	const undoDisabled = !last || last.busy
+	const undoButton = (props) => (
+		<Button
+			{...props}
+			icon='arrow-go-back'
+			color='text.secondary'
+			disabled={undoDisabled}
+			accessibilityState={{ disabled: undoDisabled }}
+			accessibilityLabel={t.s('undoDelete')}
+			onPress={onUndo}
+		/>
+	)
+
 	const onAgain = () => {
 		decided.current.clear()
 		syncDecided()
+		setDeleted([])
 		again()
 	}
 
@@ -59,6 +108,7 @@ function ReviewPlay({ route: { params }, navigation }) {
 			<EmptyTitle>{title}</EmptyTitle>
 			<EmptyViewSpace />
 			<Button icon='stack' title={button} onPress={onAgain} />
+			{last ? undoButton({ title: t.s('undoDelete') }) : null}
 		</EmptyView>
 	)
 
@@ -88,6 +138,7 @@ function ReviewPlay({ route: { params }, navigation }) {
 				</Deck>
 
 				<Toolbar>
+					{undoButton()}
 					<Button
 						icon='delete-bin'
 						color='danger'
