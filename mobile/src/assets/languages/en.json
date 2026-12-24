@@ -509,5 +509,8 @@
 	"shuffle": "Shuffle",
 	"start": "Start",
 	"shuffleAgain": "Shuffle again",
-	"shuffleEnd": "That's all"
+	"shuffleEnd": "That's all",
+	"review": "Review",
+	"reviewAgain": "Review again",
+	"keep": "Keep"
 }

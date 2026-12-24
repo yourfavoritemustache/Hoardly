@@ -42,6 +42,8 @@ HomeScreen.options = ({ navigation }) => ({
 	},
 	headerRight: () => (
 		<>
+			<Header.Button icon='stack' accessibilityLabel={t.s('review')} onPress={() => navigation.navigate('review')} />
+
 			<Header.Button
 				icon='shuffle'
 				accessibilityLabel={t.s('shuffle')}

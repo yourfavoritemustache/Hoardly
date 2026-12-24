@@ -467,5 +467,8 @@
 	"shuffle": "Casuale",
 	"start": "Inizia",
 	"shuffleAgain": "Mescola di nuovo",
-	"shuffleEnd": "È tutto"
+	"shuffleEnd": "È tutto",
+	"review": "Revisione",
+	"reviewAgain": "Rivedi ancora",
+	"keep": "Tieni"
 }

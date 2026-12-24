@@ -52,6 +52,10 @@ _Avoid_: Visit, view, open, hit
 Random Bookmarks shown one after the other, each with its page open if it has one. Taken from all Bookmarks, Unsorted, or one Collection and those nested in it, only never accessed ones unless told otherwise.
 _Avoid_: Random mode, reels, feed
 
+**Review**:
+Random Bookmarks shown one at a time as cards, each sent to Trash or kept as it is. Taken from all Bookmarks, Unsorted, or one Collection and those nested in it. Seeing a card is no Access.
+_Avoid_: Tinder mode, triage, cleanup
+
 **Personal token**:
 A secret the user creates so their own scripts can use Hoardly without signing in. It can be revoked at any time.
 _Avoid_: API key, access token, password

@@ -1,0 +1,156 @@
+import { Alert } from 'react-native'
+import { State } from 'react-native-gesture-handler'
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native'
+import { account, bookmarkRow, data } from '../../test/supabase'
+import { renderApp } from '../../test/render'
+
+jest.mock('data/modules/supabase', () => require('../../test/supabase').client)
+
+const original = { ...data }
+let rows, listed, removed, accessed
+beforeEach(async () => {
+	account.level = 'aal1'
+	account.factors = []
+	rows = [
+		bookmarkRow({ id: 11, title: 'First page', collection_id: 1, url: 'https://example.com/11' }),
+		bookmarkRow({ id: 12, title: 'Second page', collection_id: 2, url: 'https://example.com/12' }),
+	]
+	listed = []
+	removed = []
+	accessed = []
+	data.list_bookmarks = (args) => {
+		if (args.sort != 'random') return [{ count: 7 }]
+		listed.push(args)
+		return rows.map((row) => ({ ...row, count: rows.length }))
+	}
+	data.get_bookmark = ({ id }) => rows.filter((row) => row.id == id)
+	data.delete_bookmarks = ({ selection: { ids } }) => (removed.push(...ids), ids.length)
+	data.record_access = ({ id }) => (accessed.push(id), null)
+	await renderApp()
+	await fireEvent.press(await screen.findByLabelText('Review'))
+	await screen.findByLabelText('Start')
+})
+afterEach(() => {
+	for (const fn in data) if (!(fn in original)) delete data[fn]
+	Object.assign(data, original)
+	jest.restoreAllMocks()
+})
+
+const start = () => fireEvent.press(screen.getByLabelText('Start'))
+// The finger moves the top card by `x` and lets go
+const swipe = (x, end = State.END) =>
+	act(() =>
+		fireGestureHandler(getByGestureTestId('review-card'), [
+			{ state: State.BEGAN, translationX: 0, velocityX: 0 },
+			{ state: State.ACTIVE, translationX: x / 2, velocityX: 0 },
+			{ translationX: x, velocityX: 0 },
+			{ state: end, translationX: x, velocityX: 0 },
+		]),
+	)
+
+it('reviews every Bookmark by default, accessed or not', async () => {
+	await start()
+
+	expect(await screen.findByText('First page')).toBeTruthy()
+	expect(listed).toMatchObject([{ space: 'all', search: '', sort: 'random' }])
+	expect(accessed).toEqual([])
+})
+
+it('reviews one Collection and its nested ones, when chosen', async () => {
+	await fireEvent.press(screen.getByText('Select collection'))
+	await fireEvent.press(await screen.findByText('Drafts'))
+	await screen.findByText(/Drafts/)
+	await start()
+
+	await waitFor(() => expect(listed).toMatchObject([{ space: '2+', search: '' }]))
+})
+
+it('sends a Bookmark swiped left to Trash and shows the next', async () => {
+	await start()
+	await screen.findByText('First page')
+	await swipe(-600)
+
+	expect(await screen.findByText('Second page')).toBeTruthy()
+	expect(screen.queryByText('First page')).toBeNull()
+	await waitFor(() => expect(removed).toEqual([11]))
+})
+
+it('keeps a Bookmark swiped right and shows the next', async () => {
+	await start()
+	await screen.findByText('First page')
+	await swipe(600)
+	expect(await screen.findByText('Second page')).toBeTruthy()
+	await swipe(600)
+
+	expect(await screen.findByText('Review again')).toBeTruthy()
+	expect(removed).toEqual([])
+})
+
+it('leaves the card in place after a short swipe', async () => {
+	await start()
+	await screen.findByText('First page')
+	await swipe(-30)
+
+	expect(screen.getByText('First page')).toBeTruthy()
+	expect(removed).toEqual([])
+})
+
+it('leaves the card in place when the system takes the touch away', async () => {
+	await start()
+	await screen.findByText('First page')
+	await swipe(-600, State.CANCELLED)
+
+	expect(screen.getByText('First page')).toBeTruthy()
+	expect(removed).toEqual([])
+})
+
+it('deletes and keeps from the buttons too', async () => {
+	await start()
+	await screen.findByText('First page')
+	await fireEvent.press(screen.getByLabelText('Delete'))
+	await screen.findByText('Second page')
+	await fireEvent.press(screen.getByLabelText('Keep'))
+
+	expect(await screen.findByText('Review again')).toBeTruthy()
+	await waitFor(() => expect(removed).toEqual([11]))
+})
+
+it('brings back a Bookmark that could not be deleted', async () => {
+	jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+	data.delete_bookmarks = () => {
+		throw new Error('boom')
+	}
+	await start()
+	await screen.findByText('First page')
+	await swipe(-600)
+
+	await waitFor(() => expect(Alert.alert).toHaveBeenCalled())
+	expect(await screen.findByText('First page')).toBeTruthy()
+})
+
+it('starts over with a new order after the last Bookmark', async () => {
+	rows = [rows[0]]
+	await start()
+	await screen.findByText('First page')
+	await swipe(600)
+	await fireEvent.press(await screen.findByText('Review again'))
+
+	expect(await screen.findByText('First page')).toBeTruthy()
+	expect(listed).toHaveLength(2)
+})
+
+it('opens the Bookmark shown, an access', async () => {
+	await start()
+	await screen.findByText('First page')
+	await fireEvent.press(screen.getByLabelText('Open'))
+
+	await waitFor(() => expect(accessed).toEqual([11]))
+})
+
+it('says so when there is nothing to review', async () => {
+	rows = []
+	await start()
+
+	expect(await screen.findByText('No bookmarks')).toBeTruthy()
+})

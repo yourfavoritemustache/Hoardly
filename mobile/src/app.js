@@ -19,6 +19,7 @@ import * as Tag from 'screens/tag'
 import * as Settings from 'screens/settings'
 import Report from 'screens/report'
 import * as Shuffle from 'screens/shuffle'
+import * as Review from 'screens/review'
 
 //deep links
 const linking = {
@@ -90,6 +91,10 @@ function Routes({ logged }) {
 					{/* Shuffle */}
 					<Stack.Screen name='shuffle' component={Shuffle.Options} options={Shuffle.Options.options} />
 					<Stack.Screen name='shuffle/play' component={Shuffle.Play} options={Shuffle.Play.options} />
+
+					{/* Review */}
+					<Stack.Screen name='review' component={Review.Options} options={Review.Options.options} />
+					<Stack.Screen name='review/play' component={Review.Play} options={Review.Play.options} />
 
 					{/* Settings */}
 					<Stack.Screen name='settings' component={Settings.Menu} options={Settings.Menu.options} />
