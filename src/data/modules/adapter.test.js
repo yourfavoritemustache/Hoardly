@@ -266,10 +266,18 @@ describe('adapter bookmarks', () => {
 		expect(client.calls.map(([, args]) => [args.space, args.search, args.sort])).toEqual([['12', '', 'manual']])
 	})
 
+	it('lists a Collection with its nested ones', async () => {
+		const client = fakeClient({ data: [], error: null, status: 200 })
+		const call = adapter(client)
+		await call('GET', 'raindrops/12?nested=true')
+		await call('GET', 'raindrops/0?nested=true')
+		expect(client.calls.map(([, args]) => args.space)).toEqual(['12+', 'all'])
+	})
+
 	it('maps every sort', async () => {
 		const client = fakeClient({ data: [], error: null, status: 200 })
 		const call = adapter(client)
-		for (const sort of ['-created', 'created', 'title', 'domain', 'sort', '-deleted', 'score', 'unknown'])
+		for (const sort of ['-created', 'created', 'title', 'domain', 'sort', '-deleted', 'score', 'random', 'unknown'])
 			await call('GET', `raindrops/12?sort=${sort}`)
 		expect(client.calls.map(([, args]) => args.sort)).toEqual([
 			'newest',
@@ -279,6 +287,7 @@ describe('adapter bookmarks', () => {
 			'manual',
 			'deleted',
 			'relevance',
+			'random',
 			'newest',
 		])
 	})

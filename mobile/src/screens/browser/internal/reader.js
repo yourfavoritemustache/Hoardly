@@ -1,3 +1,6 @@
+// Articles and books open in reader view
+export const opensInReader = ({ type }) => ['article', 'book'].includes(type)
+
 // Reader view, run inside the page: keeps the page's main text (its <article> or <main>, or else the element holding the
 // most paragraph text) under its title, in one readable column, in the app's light or dark colours. Parts the page
 // collapsed (hidden, or hidden by inline style) open up.

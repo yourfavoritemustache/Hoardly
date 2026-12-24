@@ -9,7 +9,7 @@ import useError from './useError'
 
 const transparentStyle = { backgroundColor: 'transparent' }
 
-export default function OpenInternalWebView({ bookmark: { link }, reader, navigation }) {
+export default function OpenInternalWebView({ bookmark: { link }, reader, navigation, ...etc }) {
 	const ref = useRef(null)
 	const { dark } = useTheme()
 
@@ -80,6 +80,8 @@ export default function OpenInternalWebView({ bookmark: { link }, reader, naviga
 			allowsFullscreenVideo
 			allowsInlineMediaPlayback
 			mediaPlaybackRequiresUserAction={false}
+
+			{...etc}
 		/>
 	)
 }

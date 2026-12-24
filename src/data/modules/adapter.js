@@ -378,6 +378,7 @@ const sorts = {
 	sort: 'manual',
 	'-deleted': 'deleted',
 	score: 'relevance',
+	random: 'random',
 }
 // Raindrop's upload types by extension (the browser often gives no type for .md), as the files bucket allows them
 const fileTypes = {
@@ -410,8 +411,10 @@ const appSorts = invert(sorts)
 const appTagSorts = invert(tagSorts)
 
 // Raindrop collection id and query → { space, search } of list_bookmarks; the search's operators and filters are parsed in SQL
+// nested=true takes in the Bookmarks of the Collections nested in it (`<id>+`)
 function toSpace(id, params) {
-	return { space: spaces[id] || String(id), search: params.get('search') || '' }
+	const nested = params.get('nested') == 'true' ? '+' : ''
+	return { space: spaces[id] || `${id}${nested}`, search: params.get('search') || '' }
 }
 
 function exportBookmarks({ rpc }, params, id, format) {

@@ -23,7 +23,7 @@ function CollectionPathScreen({ route: { params = {} }, navigation }) {
 			selectedId={params.parentId}
 			options={treeOptions}
 			searchAutoFocus
-			groupSelectable
+			groupSelectable={params.groupSelectable !== false}
 			onItemPress={onItemPress}
 		/>
 	)
@@ -36,6 +36,7 @@ CollectionPathScreen.propTypes = {
 			parentId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
 			onSelect: PropTypes.func,
 			hideIds: PropTypes.arrayOf(PropTypes.number),
+			groupSelectable: PropTypes.bool, //true by default
 		}),
 	}),
 }

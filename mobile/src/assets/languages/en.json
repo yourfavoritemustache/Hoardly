@@ -505,5 +505,9 @@
 	"reportDescription": "Description (optional)",
 	"send": "Send",
 	"reportFiled": "Report filed: issue #{0}",
-	"reportError": "Couldn't file the report. Try again."
+	"reportError": "Couldn't file the report. Try again.",
+	"shuffle": "Shuffle",
+	"start": "Start",
+	"shuffleAgain": "Shuffle again",
+	"shuffleEnd": "That's all"
 }
