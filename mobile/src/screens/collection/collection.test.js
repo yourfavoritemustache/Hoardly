@@ -1,5 +1,7 @@
 import { Alert } from 'react-native'
-import { fireEvent, screen, waitFor } from '@testing-library/react-native'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native'
+import { State } from 'react-native-gesture-handler'
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils'
 import { account, data } from '../../test/supabase'
 import { renderApp } from '../../test/render'
 
@@ -217,13 +219,17 @@ describe('Collections: tidy up', () => {
 	})
 })
 
-// Drags the row keyed `from` (a Collection's id or a Group's) onto the row keyed `to`, as the sortable list ends it
-async function drag(from, to) {
+function sortableList() {
 	let list = screen.getByText('Projects')
 	while (!list.props.onSortEnd) list = list.parent
-	const index = (key) => list.props.data.findIndex((row) => String(row.item?._id ?? row._id) == key)
-	await fireEvent(list, 'sortEnd', { from: index(from), to: index(to) })
+	return list
 }
+
+// Where the row keyed `key` (a Collection's id or a Group's) is in the sortable list
+const rowIndex = (key) => sortableList().props.data.findIndex((row) => String(row.item?._id ?? row._id) == key)
+
+// Drags the row keyed `from` onto the row keyed `to`, as the sortable list ends it
+const drag = (from, to) => fireEvent(sortableList(), 'sortEnd', { from: rowIndex(from), to: rowIndex(to) })
 
 describe('Collections: tapping on the home screen', () => {
 	it('expands and collapses an empty one that holds others', async () => {
@@ -255,6 +261,31 @@ describe('Collections: tapping on the home screen', () => {
 })
 
 describe('Collections: dragging', () => {
+	it('picks up the one held after the list got shorter and jumped to fit', async () => {
+		const rowHeight = 48
+		const scrolled = 48
+
+		// Android reports this jump as scrolling, without a scroll end
+		await fireEvent.scroll(screen.getByText('Ideas'), {
+			nativeEvent: {
+				contentOffset: { x: 0, y: scrolled },
+				contentSize: { width: 400, height: 2000 },
+				layoutMeasurement: { width: 400, height: 800 },
+			},
+		})
+		const finger = { x: 100, y: rowHeight * rowIndex('3') + rowHeight / 2 - scrolled }
+		await act(() =>
+			fireGestureHandler(getByGestureTestId('sortable-list'), [
+				{ state: State.BEGAN, ...finger },
+				{ state: State.ACTIVE, ...finger },
+			]),
+		)
+
+		// Its own row, and the copy under the finger
+		expect(screen.getAllByText('Ideas')).toHaveLength(2)
+		expect(screen.getAllByText('Drafts')).toHaveLength(1)
+	})
+
 	it('reorders one within its Group', async () => {
 		await drag('3', '1')
 

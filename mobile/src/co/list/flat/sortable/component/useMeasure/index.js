@@ -1,13 +1,15 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import Item from './item'
 
 export default function useMeasure({ active, forwardedRef }, { keyExtractor, getItemLayout, numColumns = 1, data }) {
 	const [layoutMeasures, setMeasures] = useState(() => new Map())
 
-	//flatlist scroll offset
+	//flatlist scroll offset, taken when a drag starts. Followed on every scroll event: Android sends no scroll end
+	//when the content gets shorter (a Collection collapses) and the list jumps to fit
+	const lastOffset = useRef({ x: 0, y: 0 })
 	const [offset, setOffset] = useState({ x: 0, y: 0 })
-	const onScrollEnd = ({ nativeEvent: { contentOffset } }) => {
-		setOffset(contentOffset)
+	const onScroll = ({ nativeEvent: { contentOffset } }) => {
+		lastOffset.current = contentOffset
 	}
 
 	//reset measures
@@ -20,6 +22,7 @@ export default function useMeasure({ active, forwardedRef }, { keyExtractor, get
 	const fastCalc = getItemLayout && numColumns == 1
 	const [headerHeight, setHeaderHeight] = useState(0)
 	const onTouchStart = () => {
+		setOffset(lastOffset.current)
 		setHeaderHeight(forwardedRef?.current?._listRef?._headerLength || 0)
 	}
 
@@ -75,9 +78,7 @@ export default function useMeasure({ active, forwardedRef }, { keyExtractor, get
 		measure,
 		onTouchStart,
 
-		onScrollToTop: onScrollEnd,
-		onScrollEndDrag: onScrollEnd,
-		onMomentumScrollEnd: onScrollEnd,
+		onScroll,
 
 		...(active && !fastCalc
 			? {

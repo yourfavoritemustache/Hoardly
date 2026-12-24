@@ -14,6 +14,7 @@ export default function SortableGesture({
 	windowY,
 }) {
 	const panGesture = Gesture.Pan()
+		.withTestId('sortable-list')
 		.enabled(sortEnabled)
 		.activateAfterLongPress(500)
 		.onStart(({ x, y }) => {

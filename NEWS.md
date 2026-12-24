@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Holding a row picks up that row (#169, 2026-12-24)
+
+Android: holding a Collection or a Group to move it picks up the one under the finger, also after the list, scrolled near its end, got shorter (a Collection collapsed) and jumped to fit. Before, the list knew its scroll position only from the end of a scroll, which Android doesn't report for this jump, so another row was picked up until the next scroll. The same goes for Bookmarks sorted by hand. Jest Collection test extended; not run on the emulator or a phone.
+
 ## Tapping an empty Collection expands it (#170, 2026-12-24)
 
 Android: on the home screen, tapping a Collection that has no Bookmarks of its own but holds nested Collections shows those, or hides them again, instead of opening the Collection. Every other Collection opens as before, an empty one with nothing nested in it too. Choosing a Collection elsewhere (moving a Bookmark, a parent Collection) still selects it. Jest Collection test extended; not run on the emulator or a phone.
