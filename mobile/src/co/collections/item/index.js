@@ -9,15 +9,15 @@ import { downloadOffline } from 'modules/offline'
 import View from './view'
 
 function CollectionItemContainer(props) {
-	const { item, navigation, onItemPress, onToggle } = props
+	const { item, expandable, expandEmpty, navigation, onItemPress, onToggle } = props
 	const dispatch = useDispatch()
-
-	const onPress = () => onItemPress(item)
 
 	const onToggleTap = () => {
 		mediumFade()
 		onToggle(item._id)
 	}
+
+	const onPress = () => (expandEmpty && expandable && !item.count ? onToggleTap() : onItemPress(item))
 
 	const onAddNestedTap = () => navigation.navigate('collection/add', { parentId: item._id })
 
