@@ -70,7 +70,7 @@ function ShufflePlay({ route: { params }, navigation }) {
 	const renderItem = ({ item, index }) => (
 		<Page style={{ height }}>
 			{item == end ? (
-				message(t.s('shuffleEnd'), t.s('shuffleAgain'))
+				message(t.s('randomEnd'), t.s('shuffleAgain'))
 			) : (
 				<Item
 					item={item}

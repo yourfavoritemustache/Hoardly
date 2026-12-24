@@ -33,6 +33,9 @@ export const oneRemove = (_id, onSuccess, onFail) => ({
 	onFail: wrapFunc(onFail),
 })
 
+// To Trash; one already there stays, where oneRemove deletes it forever
+export const oneTrash = (_id, onSuccess, onFail) => ({ ...oneRemove(_id, onSuccess, onFail), trashOnly: true })
+
 export const oneRecover = (_id, onSuccess, onFail) => ({
 	type: BOOKMARK_RECOVER,
 	_id: parseInt(_id),

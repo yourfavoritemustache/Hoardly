@@ -16,15 +16,15 @@ import CardInfo from './info'
 import { CardView, Stamp, StampText } from './style'
 
 // A swipe decides past this share of the screen's width, or when quick enough (points per second)
-const share = 0.3
-const quick = 800
+const decidingShare = 0.3
+const flickVelocity = 800
 
 // One Bookmark's card. The top one follows the finger; let go far or fast enough it flies out and tells `onDecide`
 // whether to keep it (right) or not (left), else it springs back. A tap opens the Bookmark.
 export default function ReviewCard({ item, top = false, onDecide, onOpen }) {
 	const { width, height } = useWindowDimensions()
 	const x = useSharedValue(0)
-	const far = width * share
+	const far = width * decidingShare
 
 	const pan = Gesture.Pan()
 		.withTestId(top ? 'review-card' : 'review-card-next')
@@ -36,7 +36,7 @@ export default function ReviewCard({ item, top = false, onDecide, onOpen }) {
 		.onEnd((e, success) => {
 			const { translationX, velocityX } = e
 			// A quick flick back the other way cancels
-			const flicked = Math.abs(velocityX) > quick
+			const flicked = Math.abs(velocityX) > flickVelocity
 			const right = flicked ? velocityX > 0 : translationX > 0
 			const decided = flicked ? velocityX > 0 == translationX > 0 : Math.abs(translationX) > far
 

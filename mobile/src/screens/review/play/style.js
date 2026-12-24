@@ -31,11 +31,6 @@ export const Title = styled.Text`
 	color: ${({ theme }) => theme.text.regular};
 `
 
-export const Text = styled.Text`
-	font-size: ${({ theme }) => theme.fontSize.primary}px;
-	color: ${({ theme }) => theme.text.regular};
-`
-
 export const Sub = styled.Text`
 	font-size: ${({ theme }) => theme.fontSize.secondary}px;
 	color: ${({ theme }) => theme.text.secondary};

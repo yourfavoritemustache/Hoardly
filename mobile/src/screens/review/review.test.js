@@ -25,7 +25,11 @@ beforeEach(async () => {
 		return rows.map((row) => ({ ...row, count: rows.length }))
 	}
 	data.get_bookmark = ({ id }) => rows.filter((row) => row.id == id)
-	data.delete_bookmarks = ({ selection: { ids } }) => (removed.push(...ids), ids.length)
+	// The bulk edit, which leaves a Bookmark already in Trash there; delete_bookmarks would delete it forever
+	data.update_bookmarks = ({ selection: { ids }, patch }) => (patch.trash && removed.push(...ids), ids.length)
+	data.delete_bookmarks = () => {
+		throw new Error('deletes forever what is in Trash')
+	}
 	data.record_access = ({ id }) => (accessed.push(id), null)
 	await renderApp()
 	await fireEvent.press(await screen.findByLabelText('Review'))
@@ -118,7 +122,7 @@ it('deletes and keeps from the buttons too', async () => {
 
 it('brings back a Bookmark that could not be deleted', async () => {
 	jest.spyOn(Alert, 'alert').mockImplementation(() => {})
-	data.delete_bookmarks = () => {
+	data.update_bookmarks = () => {
 		throw new Error('boom')
 	}
 	await start()

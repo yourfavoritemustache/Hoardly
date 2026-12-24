@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import { Alert } from 'react-native'
 import { useDispatch } from 'react-redux'
 import t from 't'
-import { oneRemove } from 'data/actions/bookmarks'
+import { oneTrash } from 'data/actions/bookmarks'
 
 import Button from 'co/button'
 import { ActivityIndicator } from 'co/native'
@@ -23,8 +23,7 @@ function ReviewPlay({ route: { params }, navigation }) {
 	const dispatch = useDispatch()
 	const { items, failed, again } = useRandomBookmarks(params)
 
-	// Ids already swiped. The ref answers at once: a button pressed while the card flies out must not decide twice, as
-	// deleting a Bookmark in Trash deletes it forever.
+	// Ids already swiped. The ref answers at once: a button pressed while the card flies out must not decide twice.
 	const decided = useRef(new Set())
 	const [decidedIds, setDecidedIds] = useState([])
 	const syncDecided = () => setDecidedIds([...decided.current])
@@ -36,7 +35,7 @@ function ReviewPlay({ route: { params }, navigation }) {
 
 		if (keep) return
 		dispatch(
-			oneRemove(
+			oneTrash(
 				_id,
 				() => {},
 				(error) => {
@@ -75,7 +74,7 @@ function ReviewPlay({ route: { params }, navigation }) {
 		const [current, next] = items.filter(({ _id }) => !decidedIds.includes(_id))
 		if (!current)
 			return decidedIds.length
-				? message(t.s('shuffleEnd'), t.s('reviewAgain'))
+				? message(t.s('randomEnd'), t.s('reviewAgain'))
 				: message(t.s('noBookmarks'), t.s('tryAgain'))
 
 		const onOpen = () => browser.auto({ navigation, bookmark: current })

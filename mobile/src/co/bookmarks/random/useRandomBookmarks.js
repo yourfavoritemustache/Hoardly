@@ -21,7 +21,7 @@ export default function useRandomBookmarks({ collectionId, neverAccessed = false
 		Api._get(`raindrops/${collectionId}?sort=random&nested=true&perpage=${perPage}${search}`).then(
 			({ items, offline }) => {
 				if (stale) return
-				// Answered from the downloads: not in random order, and their pages can't load
+				// Answered from the downloads: not in random order, and Shuffle's pages can't load
 				if (offline) return setFailed(true)
 				// In the store, so an edit or a removal made on another screen shows here
 				for (const item of items) dispatch({ type: BOOKMARK_LOAD_SUCCESS, _id: item._id, item })
