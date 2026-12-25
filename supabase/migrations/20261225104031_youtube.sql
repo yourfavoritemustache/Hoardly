@@ -101,7 +101,8 @@ begin
 end
 $$;
 
--- As in site_rules.sql, plus the Data API's answers. One with no video (unknown, private, key refused, quota used up) is followed by a fetch of the page, read on a later run.
+-- As in site_rules.sql, plus the Data API's answers. One with no video (unknown, private, key refused, quota used up) is
+-- followed by a fetch of the page, read on a later run.
 create or replace function public.fill_details() returns void
 language plpgsql as $$
 declare
