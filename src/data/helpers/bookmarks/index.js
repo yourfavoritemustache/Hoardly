@@ -86,6 +86,9 @@ export const normalizeBookmark = (item = {}, options) => {
 		issues: item.issues || emptyArray,
 		lastAccess: item.lastAccess || null,
 		accessCount: item.accessCount || 0,
+		// Only a new Bookmark's draft has them: what the app read of the page, not typed
+		...(item.pageTitle && { pageTitle: item.pageTitle }),
+		...(item.pageExcerpt && { pageExcerpt: item.pageExcerpt }),
 	}
 
 	if (!options.flat) clean = Object.assign({}, clean, normalizeMeta(item))

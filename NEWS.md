@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Site rules: Instagram, Facebook, LinkedIn and GitHub (#172, 2026-12-25)
+
+Posts on Instagram, Facebook and LinkedIn, and GitHub repos, get a clean title, description and Note, from any app and on Reparse. Instagram: `@handle`, `Name @handle`, the caption. Facebook: `@handle` twice, the caption. LinkedIn: the author's name twice, the post's text; also through `lnkd.in`. GitHub: the repo's name with spaces for dashes and a capital, the username, the About. The Note has no like, view or comment counts, keeps its line breaks, and is filled only when empty; Refresh image never fills it. A piece the page doesn't give is dropped with its separator; an empty title or description gets the page's own. Other pages of these Sites, and all other Sites give the same as before. The web app, extension and Android now send the title and description they read for these links apart from typed ones (`page_title`, `page_description`): what is typed is kept, and what was read is used only when the server can't read the post itself (a private repo, a login page, an error after the last retry), also on a later Reparse, until the Bookmark's URL changes. Nothing read either (a pasted link) leaves the title as the URL or the login page's. Facebook videos and photo pages count as posts. A `lnkd.in` or Facebook share link that leads to another page keeps the text the app was given, else gets that page's own. New migration `20261225101132_site_rules` (additive), applied to the hosted project. New pgTAP test `site_rules.test.sql`, run on a local Postgres with Supabase's parts stubbed; new Vitest test `draft.test.js`; Jest share test extended. Not tried on live pages or a phone.
+
 ## Release 1.4.0 (tag `v1.4.0`, 2026-12-24)
 
 Hoardly 1.4.0 holds: Release workflow: push with a PAT (#163); Shuffle: random Bookmarks full screen on Android (#164) (#166); Review: random Bookmarks as cards to delete or keep on Android (#165) (#168); Home: tapping an empty Collection expands it on Android (#170) (#171); Sortable lists: pick up the row under the finger on Android (#169) (#176).

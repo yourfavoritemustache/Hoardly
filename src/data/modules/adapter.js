@@ -476,6 +476,8 @@ function toRow(item) {
 	const row = {}
 	if ('title' in item) row.title = item.title
 	if ('excerpt' in item) row.description = item.excerpt
+	if ('pageTitle' in item) row.page_title = item.pageTitle
+	if ('pageExcerpt' in item) row.page_description = item.pageExcerpt
 	if ('link' in item) row.url = item.link
 	if ('note' in item) row.note = item.note
 	if ('important' in item) row.favorite = Boolean(item.important)
