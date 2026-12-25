@@ -92,7 +92,8 @@ $$;
 
 -- The Site of a URL whose page has a rule, and the URL's path with its query. site is null for any other page.
 -- short: a link that only redirects, so its path says nothing about the page.
--- The apps leave out the page's title and description for the same URLs (src/data/helpers/bookmarks/siteRules.js).
+-- The apps leave out the page's title and description for the same URLs (src/data/helpers/bookmarks/siteRules.js), but
+-- there GitHub's own pages (github.com/topics/ai) are listed out; here site_details tells them by their title.
 create function public.site_page(url text, out site text, out path text, out short boolean)
 language plpgsql immutable as $$
 declare
@@ -132,7 +133,9 @@ declare
 	pieces jsonb;
 	og_title text;
 	og_description text;
+	handle_path text;
 	handle text;
+	repo text;
 	m text[];
 begin
 	select * into saved from public.site_page(url);
@@ -154,26 +157,27 @@ begin
 			note := coalesce(m[2],
 				-- '12 likes, 3 comments - handle on December 1, 2026: "caption". '
 				(regexp_match(og_description, '^[^"“]*: ["“](.*)["”]\.?$'))[1]);
-			handle := coalesce(
-				(regexp_match(page.path, '^/(?!share/)([\w.]+)/(?:p|reel|reels|tv)/'))[1],
-				(regexp_match(saved.path, '^/(?!share/)([\w.]+)/(?:p|reel|reels|tv)/'))[1]);
+			handle_path := '^/(?!share/)([\w.]+)/(?:p|reel|reels|tv)/';
+			handle := coalesce((regexp_match(page.path, handle_path))[1], (regexp_match(saved.path, handle_path))[1]);
 			pieces := jsonb_build_object(
 				'name', coalesce(m[1], (regexp_match(og_title, '^(.*) on Instagram$'))[1]), 'handle', '@' || handle);
 		when 'facebook' then
-			-- 'views · reactions | caption', the counts in any language; or one count, when the description's start follows it
-			m := regexp_match(og_title, '^([^|\n]*\d[^|\n]*) \| (.*)$');
+			-- 'views · reactions | caption', the counts in any language (Arabic, Persian and Hindi digits too); or one count,
+			-- when what follows it starts as the description does, line breaks aside
+			m := regexp_match(og_title, '^([^|\n]*[\d٠-٩۰-۹०-९][^|\n]*) \| (.*)$');
 			note := case
-				when m[1] ~ '\d.* · .*\d' or starts_with(m[2], left(og_description, 10)) then m[2]
+				when m[1] ~ '[\d٠-٩۰-۹०-९].* · .*[\d٠-٩۰-۹०-९]' or og_description is null
+					or starts_with(regexp_replace(m[2], '\s+', ' ', 'g'), left(regexp_replace(og_description, '\s+', ' ', 'g'), 10))
+				then m[2]
 				else og_description
 			end;
 			-- A number in its place is an id
-			handle := coalesce(
-				(regexp_match(page.path, '^/(?!share/|\d+/)([\w.-]+)/(?:posts|videos|photos)/'))[1],
-				(regexp_match(saved.path, '^/(?!share/|\d+/)([\w.-]+)/(?:posts|videos|photos)/'))[1]);
+			handle_path := '^/(?!share/|\d+/)([\w.-]+)/(?:posts|videos|photos)/';
+			handle := coalesce((regexp_match(page.path, handle_path))[1], (regexp_match(saved.path, handle_path))[1]);
 			pieces := jsonb_build_object('handle', '@' || handle);
 		when 'linkedin' then
-			-- 'First sentence | Name', at times with ' | 12 comments' after it
-			m := regexp_match(regexp_replace(og_title, ' \| [\d.,]+ comments?$', ''), ' \| ([^|\n]+)$');
+			-- 'First sentence | Name', at times with ' | 12 comments' after it, in any language
+			m := regexp_match(regexp_replace(og_title, ' \| [\d.,]+ [^\s|]+$', ''), ' \| ([^|\n]+)$');
 			note := og_description;
 			pieces := jsonb_build_object('name', nullif(m[1], 'LinkedIn'));
 		when 'github' then
@@ -183,8 +187,8 @@ begin
 				return;
 			end if;
 			note := m[3];
-			m[2] := btrim(replace(m[2], '-', ' '));
-			pieces := jsonb_build_object('repo', upper(left(m[2], 1)) || substr(m[2], 2), 'username', m[1]);
+			repo := btrim(replace(m[2], '-', ' '));
+			pieces := jsonb_build_object('repo', upper(left(repo, 1)) || substr(repo, 2), 'username', m[1]);
 	end case;
 
 	note := nullif(btrim(note, E' \n'), '');

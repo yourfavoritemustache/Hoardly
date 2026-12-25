@@ -29,6 +29,7 @@ describe('draftLoad', () => {
 		'https://github.com/a',
 		'https://github.com/a/b/issues/1',
 		'https://github.com/topics/ai',
+		'https://github.com/pulls/assigned',
 		'https://notgithub.com/a/b',
 		'https://example.com/?u=https://github.com/a/b',
 	])('keeps them for %s', (link) => {

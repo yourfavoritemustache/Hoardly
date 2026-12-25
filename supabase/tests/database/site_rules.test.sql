@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(28);
+select plan(31);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'a@test.local');
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"}';
@@ -73,9 +73,21 @@ select is(
 );
 select is(
 	pg_temp.saved('https://www.facebook.com/some.page/posts/124', pg_temp.page(
-		'https://www.facebook.com/some.page/posts/124', '34 reactions | Just reactions&#10;here', 'Just reactions')),
-	array['@some.page', '@some.page', E'Just reactions\nhere'],
+		'https://www.facebook.com/some.page/posts/124', '34 reactions | Just&#10;reactions&#10;here', 'Just reactions')),
+	array['@some.page', '@some.page', E'Just\nreactions\nhere'],
 	'a single count is left out too'
+);
+select is(
+	(pg_temp.saved('https://www.facebook.com/some.page/posts/127', pg_temp.page(
+		'https://www.facebook.com/some.page/posts/127', '34 reactions | Hello everybody')))[3],
+	'Hello everybody',
+	'and with no description to compare with'
+);
+select is(
+	(pg_temp.saved('https://www.facebook.com/some.page/posts/128', pg_temp.page(
+		'https://www.facebook.com/some.page/posts/128', '٣٤ ألف مشاهدة · ١٢ تفاعل | Hello&#10;everybody', 'Hello...')))[3],
+	E'Hello\neverybody',
+	'and counts in Arabic digits'
 );
 select is(
 	pg_temp.saved('https://m.facebook.com/some.page/posts/125', pg_temp.page(
@@ -113,6 +125,12 @@ select is(
 	pg_temp.saved('https://lnkd.in/abc', (select html from post)),
 	array['Jane Doe', 'Jane Doe', E'I learned a | b today.\n\nHere is how'],
 	'a lnkd.in link to a post does too, and keeps its URL'
+);
+select is(
+	(pg_temp.saved('https://it.linkedin.com/posts/jane-doe_2', pg_temp.page(
+		'https://it.linkedin.com/posts/jane-doe_2', 'Hello | Jane Doe | 12 commenti', 'Hello')))[1],
+	'Jane Doe',
+	'a comment count after the author is left out'
 );
 select is(
 	pg_temp.saved('https://lnkd.in/ext', pg_temp.page('https://blog.test/a', 'A blog post | Blog', 'Words')),

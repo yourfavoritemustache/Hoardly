@@ -8,10 +8,10 @@ const SITES = [
 	},
 	{ host: /(^|\.)linkedin\.com$/, path: /^\/(posts|feed\/update)\/[^/?]/ },
 	{ host: /^(www\.)?(lnkd\.in|fb\.watch)$/, path: /^/ },
-	// GitHub's own two-part pages look like user/repo
+	// GitHub's own pages with two parts look like user/repo; the server tells them by their title instead
 	{
 		host: /^(www\.)?github\.com$/,
-		path: /^\/(?!(apps|collections|customer-stories|enterprise|features|login|marketplace|notifications|orgs|organizations|resources|search|security|settings|solutions|sponsors|stars|topics|trending|users)\/)[^/?]+\/[^/?]+\/?(\?|$)/,
+		path: /^\/(?!(apps|codespaces|collections|customer-stories|enterprise|features|login|marketplace|notifications|orgs|organizations|pulls|issues|resources|search|security|settings|site|solutions|sponsors|stars|topics|trending|users)\/)[^/?]+\/[^/?]+\/?(\?|$)/,
 	},
 ]
 
