@@ -1,0 +1,38 @@
+.list {
+    border-radius: var(--border-radius)
+    overflow: hidden
+    overflow: clip
+    box-shadow: 0 0 0 var(--shadow-height) var(--shadow-color)
+    background: var(--background-color)
+
+    > :not(:last-child) {
+        box-shadow: 0 var(--shadow-height) 0 var(--shadow-color)
+    }
+}
+
+.pieces {
+    display: flex
+    flex-wrap: wrap
+    gap: var(--padding-small)
+    margin-top: var(--padding-small)
+}
+
+.error {
+    color: var(--danger-color)
+}
+
+.preview {
+    padding: var(--padding-small) var(--padding-medium)
+    border-radius: var(--border-radius)
+    box-shadow: 0 0 0 var(--shadow-height) var(--shadow-color)
+    background: var(--background-color)
+    overflow-wrap: anywhere
+}
+
+.previewTitle {
+    font-weight: 600
+}
+
+.previewDescription {
+    color: var(--secondary-text-color)
+}

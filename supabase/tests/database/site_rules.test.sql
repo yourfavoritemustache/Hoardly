@@ -270,7 +270,7 @@ select results_eq(
 select is(public.fill_format('By {b}', '{"a": "A"}'), null, 'a format with none of its pieces is empty');
 
 select ok(
-	not has_function_privilege('authenticated', 'public.site_details(text, text)', 'execute'),
+	not has_function_privilege('authenticated', 'public.site_details(uuid, text, text)', 'execute'),
 	'the signed-in role cannot run the rules'
 );
 
