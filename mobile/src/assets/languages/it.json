@@ -471,5 +471,13 @@
 	"review": "Revisione",
 	"reviewAgain": "Rivedi ancora",
 	"keep": "Tieni",
-	"undoDelete": "Annulla eliminazione"
+	"undoDelete": "Annulla eliminazione",
+	"siteRules": "Regole dei siti",
+	"siteRulesInfo": "Come i segnalibri di questi siti ricevono titolo e descrizione. Le modifiche valgono per i nuovi segnalibri, e per uno esistente quando ne aggiorni tutti i campi.",
+	"siteRuleChanged": "Modificata",
+	"siteRuleUnknownPiece": "Impossibile salvare: questo sito non ha l'elemento {1}. I suoi elementi: {0}",
+	"siteRuleEmptyInfo": "Un formato vuoto, o senza elementi, dà il titolo o la descrizione della pagina.",
+	"siteRuleNoteInfo": "La nota non si modifica qui: è sempre il testo del post (su GitHub la descrizione About, su YouTube vuota).",
+	"siteRuleReset": "Ripristina predefinito",
+	"siteRuleNotSaved": "La modifica non è stata salvata"
 }
