@@ -13,7 +13,7 @@ const SITES = [
 		host: /^(www\.)?github\.com$/,
 		path: /^\/(?!(apps|codespaces|collections|customer-stories|enterprise|features|login|marketplace|notifications|orgs|organizations|pulls|issues|resources|search|security|settings|site|solutions|sponsors|stars|topics|trending|users)\/)[^/?]+\/[^/?]+\/?(\?|$)/,
 	},
-	{ host: /^((www|m)\.)?youtube\.com$/, path: /^\/(shorts\/|watch\/?\?(.*&)?v=)[\w-]{11}([/?&]|$)/ },
+	{ host: /^((www|m)\.)?youtube\.com$/, path: /^\/(shorts\/|watch\/?\?(.*&)?v=)[\w-]{11}([/?&]|$)/i },
 	{ host: /^(www\.)?youtu\.be$/, path: /^\/[\w-]{11}([/?&]|$)/ },
 ]
 

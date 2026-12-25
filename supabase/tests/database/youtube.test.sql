@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(32);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'a@test.local');
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"}';
@@ -166,6 +166,28 @@ select results_eq(
 	$$select title, description, cover_url, needs_details from pg_temp.bm('https://youtu.be/typed000001')$$,
 	$$values ('Mine', 'My words', 'https://i.ytimg.com/vi/x/high.jpg', false)$$,
 	'Refresh image takes the thumbnail only'
+);
+
+-- Another URL while an answer is due: the old one's answer is not for it
+select pg_temp.save('https://youtu.be/edited00001', 'https://a.test/edited');
+create temp table due as select b.id, b.details_request from public.bookmarks b where b.url in ('https://youtu.be/edited00001', 'https://a.test/edited');
+select api.update_bookmark((pg_temp.bm('https://youtu.be/edited00001')).id, '{"url": "https://a.test/other"}');
+select api.update_bookmark((pg_temp.bm('https://a.test/edited')).id, '{"url": "https://youtu.be/edited00002"}');
+insert into net._http_response (id, status_code, content_type, content, timed_out)
+	select details_request, 200, 'application/json', pg_temp.video('Old', 'Old', 'high'), false from due;
+select public.fill_details();
+select results_eq(
+	$$select b.title, b.description, b.needs_details, a.url from due join public.bookmarks b on b.id = due.id, pg_temp.asked(b.url) a order by b.url$$,
+	$$values ('https://youtu.be/edited00001', '', true, 'https://a.test/other'),
+		('https://a.test/edited', '', true, 'https://www.googleapis.com/youtube/v3/videos?part=snippet&id=edited00002')$$,
+	'a Bookmark whose URL changes while it waits asks again for the new one'
+);
+select api.update_bookmark((pg_temp.bm('https://a.test/other')).id, '{"url": "mailto:a@b.test"}');
+select is((select b.needs_details from public.bookmarks b join due on due.id = b.id where b.url like 'mailto:%'), false, 'and one changed to a URL that is no page stops waiting');
+
+select ok(
+	not has_function_privilege('authenticated', 'public.ask_details(text)', 'execute'),
+	'the signed-in role cannot run the function that reads the key'
 );
 
 select * from finish();

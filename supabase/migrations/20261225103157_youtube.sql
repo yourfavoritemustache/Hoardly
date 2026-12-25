@@ -64,7 +64,7 @@ declare
 	key text;
 begin
 	if video is not null then
-		key := (select nullif(btrim(decrypted_secret), '') from vault.decrypted_secrets where name = 'youtube_api_key');
+		key := (select nullif(btrim(decrypted_secret, E' \t\r\n'), '') from vault.decrypted_secrets where name = 'youtube_api_key');
 	end if;
 	api := key is not null;
 	request := case
@@ -78,13 +78,17 @@ end
 $$;
 revoke execute on function public.youtube_video, public.youtube_details, public.ask_details from public, anon, authenticated;
 
--- As in site_rules.sql, but through ask_details. Security definer, because the signed-in role can't read the Vault.
+-- As in site_rules.sql, but through ask_details, and another URL asks again if details are still due: an answer to the
+-- old one is not for it. Security definer, because the signed-in role can't read the Vault.
 create or replace function public.request_details() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
 	if tg_op = 'UPDATE' and new.url is distinct from old.url then
 		new.page_title := null;
 		new.page_description := null;
+		new.details_request := null;
+		new.details_retry_at := null;
+		new.details_attempts := 0;
 	end if;
 	if new.needs_details and new.details_request is null and new.details_retry_at is null then
 		if new.url ~* '^https?://' then
@@ -97,8 +101,7 @@ begin
 end
 $$;
 
--- As in site_rules.sql, plus the Data API's answers. One with no video (unknown, private, key missing or refused, quota
--- used up) is followed by a fetch of the page, read on a later run.
+-- As in site_rules.sql, plus the Data API's answers. One with no video (unknown, private, key refused, quota used up) is followed by a fetch of the page, read on a later run.
 create or replace function public.fill_details() returns void
 language plpgsql as $$
 declare
