@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(39);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'a@test.local');
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"}';
@@ -218,6 +218,46 @@ select results_eq(
 	$$values ('Old', 'Old', '')$$,
 	'Refresh image writes no Note'
 );
+
+-- The title and description an app read from the page: used only when the server can't read the post itself
+create function pg_temp.answered(url text, status int) returns void
+language sql as $$
+	insert into net._http_response (id, status_code, content_type, content, timed_out)
+	select b.details_request, answered.status, 'text/html', 'Not Found', false from public.bookmarks b where b.url = answered.url;
+	select public.fill_details();
+$$;
+create function pg_temp.texts(url text) returns text[]
+language sql as $$ select array[b.title, b.description, b.note] from public.bookmarks b where b.url = texts.url $$;
+select api.save_bookmarks((
+	select jsonb_agg(jsonb_build_object('url', u, 'page_title', 'Read title', 'page_description', 'Read words'))
+	from unnest(array['https://github.com/a/public', 'https://github.com/a/private', 'https://www.instagram.com/p/LOGIN/',
+		'https://github.com/a/down', 'https://github.com/a/moved']) u
+));
+select api.save_bookmarks('[
+	{"url": "https://github.com/a/mine", "title": "Mine", "description": "My words", "page_title": "Read title", "page_description": "Read words"},
+	{"url": "https://lnkd.in/shared", "page_title": "Shared title"}
+]');
+select pg_temp.fetched('https://github.com/a/public', pg_temp.page('https://github.com/a/public', 'GitHub - a/public: About'));
+select is(pg_temp.texts('https://github.com/a/public'), array['Public', 'a', 'About'], 'a page the server can read gets the rule, not the app''s text');
+select pg_temp.answered('https://github.com/a/private', 404);
+select is(pg_temp.texts('https://github.com/a/private'), array['Read title', 'Read words', ''], 'a private repo, a 404 for the server, gets the app''s text');
+select pg_temp.fetched('https://www.instagram.com/p/LOGIN/', pg_temp.page('https://www.instagram.com/accounts/login/', 'Instagram', 'Log in'));
+select is(pg_temp.texts('https://www.instagram.com/p/LOGIN/'), array['Read title', 'Read words', ''], 'so does a post behind a login page');
+select pg_temp.answered('https://github.com/a/mine', 404);
+select is(pg_temp.texts('https://github.com/a/mine'), array['Mine', 'My words', ''], 'what the user typed is kept over it');
+select pg_temp.fetched('https://lnkd.in/shared', pg_temp.page('https://blog.test/a', 'A blog post', 'Words'));
+select is(pg_temp.texts('https://lnkd.in/shared'), array['Shared title', 'Words', ''], 'a short link to another Site keeps the shared title, and the page fills the rest');
+
+select pg_temp.answered('https://github.com/a/down', 503);
+select is((pg_temp.texts('https://github.com/a/down'))[1], 'https://github.com/a/down', 'while a retry is due, the title waits for it');
+update public.bookmarks set details_attempts = 3, details_retry_at = now() where url = 'https://github.com/a/down';
+select public.fill_details();
+select pg_temp.answered('https://github.com/a/down', 503);
+select is(pg_temp.texts('https://github.com/a/down'), array['Read title', 'Read words', ''], 'after the last retry it gets the app''s text');
+
+select api.update_bookmark((select id from public.bookmarks where url = 'https://github.com/a/moved'), '{"url": "https://github.com/a/other"}');
+select pg_temp.answered('https://github.com/a/other', 404);
+select is((pg_temp.texts('https://github.com/a/other'))[2], '', 'the text goes when the Bookmark gets another URL');
 
 -- Formats: a missing piece goes with its separator or brackets, wherever it stands
 select results_eq(

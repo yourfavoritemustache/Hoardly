@@ -200,8 +200,81 @@ $$;
 revoke execute on function public.html_decode, public.html_lines, public.meta_lines, public.site_formats,
 	public.fill_format, public.site_page, public.site_details from public, anon, authenticated;
 
+-- What an app read of the page when it saved the Bookmark (the extension in the user's own browser, Android from the
+-- share), as opposed to what the user typed. Stands in when the server can't read the page: a private repo, a login page.
+alter table public.bookmarks
+	add column page_title text,
+	add column page_description text;
+
+-- As in extension.sql, plus page_title and page_description.
+create or replace function api.save_bookmarks(items jsonb, import_mode boolean default false) returns setof public.bookmark_rows
+language plpgsql as $$
+declare
+	item jsonb;
+	i public.bookmarks;
+	bid bigint;
+	ids bigint[] := '{}';
+begin
+	import_mode := coalesce(import_mode, false);
+	for item in select value from jsonb_array_elements(items) loop
+		i := jsonb_populate_record(null::public.bookmarks, item);
+		continue when import_mode and coalesce(i.type, 'link') <> 'file' and public.url_exists(i.url);
+		insert into public.bookmarks (
+			title, description, url, cover_url, favicon_url, note, favorite, type, collection_id, remind_at, needs_details,
+			created_at, updated_at, file_path, file_name, file_size, images, page_title, page_description
+		)
+		values (
+			coalesce(nullif(i.title, ''), i.file_name, i.url), coalesce(i.description, ''), i.url, i.cover_url, i.favicon_url,
+			coalesce(i.note, ''), coalesce(i.favorite, false), coalesce(i.type, 'link'), i.collection_id, i.remind_at,
+			not import_mode,
+			case when import_mode then coalesce(i.created_at, now()) else now() end,
+			case when import_mode then coalesce(i.updated_at, i.created_at, now()) else now() end,
+			i.file_path, i.file_name, i.file_size, public.merge_images(i.images, '{}'),
+			nullif(i.page_title, ''), nullif(i.page_description, '')
+		)
+		returning id into bid;
+		if item ? 'tags' then
+			perform public.set_tags(bid, item -> 'tags');
+		end if;
+		ids := ids || bid;
+	end loop;
+	return query select * from public.bookmark_rows r where r.id = any(ids) order by r.id;
+end
+$$;
+
+-- As in details.sql, plus: another URL is another page, so what an app read of the old one goes.
+create or replace function public.request_details() returns trigger
+language plpgsql as $$
+begin
+	if tg_op = 'UPDATE' and new.url is distinct from old.url then
+		new.page_title := null;
+		new.page_description := null;
+	end if;
+	if new.needs_details and new.details_request is null and new.details_retry_at is null then
+		if new.url ~* '^https?://' then
+			new.details_request := net.http_get(new.url, timeout_milliseconds => 20000);
+		else
+			new.needs_details := false;
+		end if;
+	end if;
+	return new;
+end
+$$;
+
+-- Fills a Bookmark's empty title and description with what an app read of the page.
+create function public.use_page_text(bookmark_id bigint) returns void
+language sql as $$
+	update public.bookmarks b set
+		title = case when b.title in ('', b.url) then coalesce(b.page_title, b.title) else b.title end,
+		description = case when b.description = '' then coalesce(b.page_description, '') else b.description end
+	where b.id = use_page_text.bookmark_id and (b.page_title is not null or b.page_description is not null)
+$$;
+revoke execute on function public.use_page_text from public, anon, authenticated;
+
 -- As in refresh_image.sql, plus the Site rule, whose title and description come before the page's own. The Note is
 -- filled only when empty, and not by Refresh image.
+-- When the rule finds nothing (a login page, a short link to another Site) or the page can't be read, what an app read
+-- of the page comes first.
 create or replace function public.fill_details() returns void
 language plpgsql as $$
 declare
@@ -232,6 +305,9 @@ begin
 				else format('Page answered %s (server error)', x.status_code)
 			end;
 			perform public.log_issue(x.id, reason || case when retry is null then ', gave up after 3 retries' else '' end, retry);
+			if retry is null then
+				perform public.use_page_text(x.id);
+			end if;
 			continue;
 		end if;
 		if x.status_code between 200 and 299 then
@@ -241,6 +317,10 @@ begin
 			end if;
 			select * into p from public.page_details(x.url, x.content_type, x.content);
 			select * into s from public.site_details(x.url, x.content);
+			-- True when all its columns are null
+			if s is null then
+				perform public.use_page_text(x.id);
+			end if;
 			update public.bookmarks b set
 				title = case when b.title in ('', b.url) then coalesce(s.title, p.title, b.title) else b.title end,
 				description = case when b.description = '' then coalesce(s.description, p.description, '') else b.description end,
@@ -263,6 +343,7 @@ begin
 				when x.status_code in (401, 403) then ' (blocked)'
 				else ''
 			end);
+			perform public.use_page_text(x.id);
 		end if;
 		update public.bookmarks b set needs_details = false, details_request = null, details_retry_at = null, replace_cover = false
 		where b.id = x.id;

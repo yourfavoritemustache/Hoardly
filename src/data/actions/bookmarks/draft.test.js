@@ -17,8 +17,8 @@ describe('draftLoad', () => {
 		'https://lnkd.in/abc',
 		'https://github.com/a/b',
 		'https://github.com/a/b/?tab=readme-ov-file#top',
-	])('drops the title and description an app read from %s, and nothing else', (link) => {
-		expect(prefilled(link)).toEqual({ link, cover: 'C', collectionId: 2 })
+	])('sends the title and description an app read from %s apart from typed ones', (link) => {
+		expect(prefilled(link)).toEqual({ link, cover: 'C', collectionId: 2, pageTitle: 'T', pageExcerpt: 'E' })
 	})
 
 	it.each([
