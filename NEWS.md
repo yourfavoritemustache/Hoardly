@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Site rules: Instagram, Facebook, LinkedIn and GitHub (#172, 2026-12-25)
+
+Posts on Instagram, Facebook and LinkedIn, and GitHub repos, get a clean title, description and Note, from any app and on Reparse. Instagram: `@handle`, `Name @handle`, the caption. Facebook: `@handle` twice, the caption. LinkedIn: the author's name twice, the post's text; also through `lnkd.in`. GitHub: the repo's name with spaces for dashes and a capital, the username, the About. The Note has no like, view or comment counts, keeps its line breaks, and is filled only when empty; Refresh image never fills it. A piece the page doesn't give is dropped with its separator; an empty title or description gets the page's own. Other pages of these Sites, a login page in place of the post, and all other Sites give the same as before. The web app, extension and Android no longer send the title and description they read for these links, so what is typed is kept and the rest comes from the server; if the server can't read the page (a private repo or post), the title stays the URL. Facebook videos and photo pages count as posts. A `lnkd.in` link to another Site gets that page's own title and description. New migration `20261225090000_site_rules` (additive), not yet applied to the hosted project: apply it before the apps are deployed. New pgTAP test `site_rules.test.sql`, run on a local Postgres with Supabase's parts stubbed; new Vitest test `draft.test.js`; Jest share test extended. Not tried on live pages or a phone.
+
 ## Release 1.4.0 (tag `v1.4.0`, 2026-12-24)
 
 Hoardly 1.4.0 holds: Release workflow: push with a PAT (#163); Shuffle: random Bookmarks full screen on Android (#164) (#166); Review: random Bookmarks as cards to delete or keep on Android (#165) (#168); Home: tapping an empty Collection expands it on Android (#170) (#171); Sortable lists: pick up the row under the finger on Android (#169) (#176).

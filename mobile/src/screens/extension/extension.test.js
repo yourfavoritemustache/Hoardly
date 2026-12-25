@@ -62,6 +62,16 @@ it('shows the shared title and URL, and saves the Bookmark', async () => {
 	await waitFor(() => expect(ShareViewController.close).toHaveBeenCalled())
 })
 
+it('sends no title for a Site whose title the server writes', async () => {
+	ShareViewController.data.mockResolvedValue({ text: 'https://lnkd.in/abc', subject: 'See this post', files: [] })
+	await renderShare()
+
+	expect(await screen.findByText('Save')).toBeTruthy()
+	expect(screen.queryByDisplayValue('See this post')).toBeNull()
+	await fireEvent.press(screen.getByText('Save'))
+	await waitFor(() => expect(saved).toMatchObject([{ url: 'https://lnkd.in/abc', title: '' }]))
+})
+
 it('opens the existing Bookmark for a link already saved, saving no Duplicate', async () => {
 	data.find_bookmarks = [7]
 	await renderShare()
