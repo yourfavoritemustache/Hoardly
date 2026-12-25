@@ -345,6 +345,19 @@ const routes = {
 	'POST tokens': async ({ rpc }, { name }) => ({ result: true, item: (await rpc('create_token', { name }))[0] }),
 	'DELETE token/:id': async ({ rpc }, data, params, id) => ({ result: (await rpc('revoke_token', { id })) > 0 }),
 
+	// Site rules (Hoardly's own endpoints): items is every Site with a rule, { site, name, title, description, changed,
+	// pieces }. PUT saves a Site's formats, DELETE brings back the shipped ones; preview fills formats from an example.
+	'GET siterules': async ({ rpc }) => ({ result: true, items: await rpc('get_site_rules') }),
+	'PUT siterules': async ({ rpc }, { site, title, description }) => ({
+		result: true,
+		items: await rpc('save_site_rule', { site, title, description }),
+	}),
+	'DELETE siterules': async ({ rpc }, { site }) => ({ result: true, items: await rpc('reset_site_rule', { site }) }),
+	'POST siterules/preview': async ({ rpc }, { site, title, description }) => ({
+		result: true,
+		item: await rpc('preview_site_rule', { site, title, description }),
+	}),
+
 	// Automatic backups (Hoardly's own endpoints): { frequency, items }. PUT changes the frequency, POST backs up now.
 	'GET backups': async ({ rpc }) => ({ result: true, ...(await rpc('get_backups')) }),
 	'PUT backups': async ({ rpc }, { frequency }) => ({

@@ -1142,6 +1142,41 @@ describe('adapter personal tokens', () => {
 	})
 })
 
+describe('adapter Site rules', () => {
+	const formats = { site: 'github', title: '{repo}', description: 'By {username}' }
+	const items = [{ ...formats, name: 'GitHub', changed: true, pieces: ['repo', 'username'] }]
+
+	it('lists the rules, saves and resets a Site’s formats and previews them', async () => {
+		const item = { title: 'Bread recipes', description: 'By jane-doe' }
+		const client = fakeRpc({
+			get_site_rules: items,
+			save_site_rule: items,
+			reset_site_rule: items,
+			preview_site_rule: item,
+		})
+		const call = adapter(client)
+		expect(await call('GET', 'siterules')).toEqual({ result: true, items })
+		expect(await call('PUT', 'siterules', formats)).toEqual({ result: true, items })
+		expect(await call('DELETE', 'siterules', { site: 'github' })).toEqual({ result: true, items })
+		expect(await call('POST', 'siterules/preview', formats)).toEqual({ result: true, item })
+		expect(client.calls).toEqual([
+			['get_site_rules', undefined],
+			['save_site_rule', formats],
+			['reset_site_rule', { site: 'github' }],
+			['preview_site_rule', formats],
+		])
+	})
+
+	it('passes on why the server refuses a format', async () => {
+		const error = { code: '22023', message: '{foo} is not a piece of GitHub. Its pieces: {repo}, {username}' }
+		const call = adapter(fakeClient({ data: null, error, status: 400 }))
+		await expect(call('PUT', 'siterules', { ...formats, title: '{foo}' })).rejects.toMatchObject({
+			status: 400,
+			message: error.message,
+		})
+	})
+})
+
 describe('adapter backups', () => {
 	const done = { id: 4, created_at: '2026-12-16T23:00:00Z', status: 'done', size: 9, error: null, path: 'u1/4' }
 	const page = { frequency: 'weekly', items: [done, { ...done, id: 5, status: 'failed', size: null, error: 'x' }] }
