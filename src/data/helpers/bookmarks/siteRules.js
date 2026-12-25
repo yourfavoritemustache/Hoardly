@@ -22,6 +22,6 @@ export const hasSiteRule = (link) => {
 	return !!host && SITES.some((site) => site.host.test(host.toLowerCase()) && site.path.test(path))
 }
 
-// The first {piece} of a Site rule's format the Site doesn't have; the server (check_format) refuses the same ones
+// The first {piece} of a Site rule's format the Site doesn't have; the server (clean_format) refuses the same ones
 export const unknownPiece = (format, pieces) =>
 	(format.match(/\{[^{}]*\}/g) || []).find((piece) => !pieces.includes(piece.slice(1, -1)))

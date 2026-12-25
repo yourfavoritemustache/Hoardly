@@ -17,7 +17,7 @@ language sql immutable as $$
 		('linkedin', 'LinkedIn', array['name'], '{"name": "Jane Doe"}',
 			'I baked bread today. | Jane Doe', 'I baked bread today.'),
 		('github', 'GitHub', array['repo', 'username'], '{"repo": "Bread recipes", "username": "jane-doe"}',
-			'GitHub - jane-doe/bread-recipes: Recipes for fresh bread', 'Recipes for fresh bread'),
+			'GitHub - jane-doe/bread-recipes: Recipes for fresh bread', 'Recipes for fresh bread - jane-doe/bread-recipes'),
 		('youtube', 'YouTube', array['title', 'channel'], '{"title": "How to bake bread", "channel": "Jane Bakes"}',
 			'How to bake bread', 'Fresh bread in five steps.')
 $$;
@@ -32,13 +32,13 @@ language sql stable as $$
 $$;
 
 -- A format the user typed, on one line; refused when it holds a {piece} the Site doesn't have.
-create function public.check_format(site text, format text) returns text
+create function public.clean_format(site text, format text) returns text
 language plpgsql immutable as $$
 declare
 	rule record;
 	unknown text;
 begin
-	select * into rule from public.site_rules() r where r.site = check_format.site;
+	select * into rule from public.site_rules() r where r.site = clean_format.site;
 	if not found then
 		raise exception 'unknown Site: %', site using errcode = '22023';
 	end if;
@@ -54,8 +54,8 @@ begin
 	return format;
 end
 $$;
-revoke execute on function public.site_rules, public.owner_formats, public.check_format from public, anon;
-grant execute on function public.site_rules, public.owner_formats, public.check_format, public.site_formats, public.fill_format
+revoke execute on function public.site_rules, public.owner_formats, public.clean_format from public, anon;
+grant execute on function public.site_rules, public.owner_formats, public.clean_format, public.site_formats, public.fill_format
 	to authenticated;
 
 -- The Site rules page: [{site, name, title, description, changed, pieces}], every Site with a rule. title and
@@ -75,8 +75,8 @@ $$;
 create function api.save_site_rule(site text, title text, description text) returns jsonb
 language plpgsql as $$
 begin
-	title := public.check_format(site, title);
-	description := public.check_format(site, description);
+	title := public.clean_format(site, title);
+	description := public.clean_format(site, description);
 	perform api.get_settings();
 	update public.settings s set site_formats = case
 		when exists (
@@ -109,8 +109,8 @@ language sql stable as $$
 		'description', coalesce(public.fill_format(f.description, r.example), r.page_description)
 	)
 	from (values (
-		public.check_format(preview_site_rule.site, preview_site_rule.title),
-		public.check_format(preview_site_rule.site, preview_site_rule.description)
+		public.clean_format(preview_site_rule.site, preview_site_rule.title),
+		public.clean_format(preview_site_rule.site, preview_site_rule.description)
 	)) f (title, description)
 	left join public.site_rules() r on r.site = preview_site_rule.site
 $$;
@@ -118,9 +118,13 @@ $$;
 drop function public.site_details(text, text);
 drop function public.youtube_details(text);
 
--- As in site_rules.sql, with the formats of owner: what the page's Site rule gives; all null for a page with no rule. note is the post's own text (GitHub: the About).
+-- As in site_rules.sql, with the formats of owner: what the page's Site rule gives; all null for a page with no rule.
+-- matched: the page has a Note or any piece, whether the formats use it or not. note is the post's own text (GitHub: the
+-- About).
 -- The page's og:url must be a page of the same Site with a rule: a login page in place of the post has another one.
-create function public.site_details(owner uuid, url text, html text, out title text, out description text, out note text)
+create function public.site_details(
+	owner uuid, url text, html text, out title text, out description text, out note text, out matched boolean
+)
 language plpgsql stable as $$
 declare
 	saved record;
@@ -188,6 +192,7 @@ begin
 	end case;
 
 	note := nullif(btrim(note, E' \n'), '');
+	matched := note is not null or exists (select from jsonb_each_text(pieces) e where e.value is not null);
 	select * into formats from public.owner_formats(owner, page.site);
 	title := public.fill_format(formats.title, pieces);
 	description := public.fill_format(formats.description, pieces);
@@ -229,7 +234,8 @@ end
 $$;
 revoke execute on function public.site_details, public.youtube_details from public, anon, authenticated;
 
--- As in youtube.sql, with the formats of the Bookmark's owner.
+-- As in youtube.sql, with the formats of the Bookmark's owner. What an app read of the page comes first only when the rule
+-- matched nothing, not when the user's formats are empty.
 create or replace function public.fill_details() returns void
 language plpgsql as $$
 declare
@@ -289,8 +295,7 @@ begin
 			select * into s from public.site_details(x.owner_id, x.url, case when not x.details_api then x.content end);
 			if not x.details_api then
 				select * into p from public.page_details(x.url, x.content_type, x.content);
-				-- True when all its columns are null
-				if s is null then
+				if s.matched is not true then
 					perform public.use_page_text(x.id);
 				end if;
 			end if;

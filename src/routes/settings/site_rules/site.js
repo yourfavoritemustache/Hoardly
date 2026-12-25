@@ -111,7 +111,7 @@ export default function SettingsSiteRule() {
 						<SubLabel>{t.s('siteRuleNoteInfo')}</SubLabel>
 
 						<Buttons>
-							<Button variant='outline' disabled={loading || !rule.changed} onClick={onReset}>
+							<Button variant='outline' disabled={loading || !(rule.changed || edited)} onClick={onReset}>
 								{t.s('siteRuleReset')}
 							</Button>
 							<Button

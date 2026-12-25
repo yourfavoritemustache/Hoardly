@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(27);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -63,6 +63,12 @@ select is(
 	'each with its formats, the shipped ones at first, and its pieces'
 );
 
+select is(
+	(select array_agg(r.site order by r.site) from public.site_rules() r, public.site_formats(r.site) f
+		where public.clean_format(r.site, f.title) = f.title and public.clean_format(r.site, f.description) = f.description),
+	array['facebook', 'github', 'instagram', 'linkedin', 'youtube'], 'every Site''s shipped formats hold only its own pieces'
+);
+
 -- Saving
 select api.save_site_rule('github', E'  {username}:\n{repo} ', 'Repo of {username}');
 select is(pg_temp.formats('github'), array['{username}: {repo}', 'Repo of {username}', 'true'], 'saved formats are kept, on one line');
@@ -83,7 +89,7 @@ select is(pg_temp.formats('github'), array['{username}: {repo}', 'Repo of {usern
 -- The preview
 select is(
 	api.preview_site_rule('github', ' {repo} ({username})', 'Code'),
-	'{"title": "Bread recipes (jane-doe)", "description": "Recipes for fresh bread"}',
+	'{"title": "Bread recipes (jane-doe)", "description": "Recipes for fresh bread - jane-doe/bread-recipes"}',
 	'the preview fills the formats from the example; one with no piece gives the page''s own text'
 );
 select throws_ok($$select api.preview_site_rule('github', '{foo}', '')$$, '22023', null, 'it refuses an unknown piece too');
@@ -105,6 +111,14 @@ select api.update_bookmark(b.id, jsonb_build_object('title', b.url, 'description
 select is(
 	pg_temp.fetched('https://github.com/jane/before', pg_temp.repo('before')),
 	array['jane: Before', 'Repo of jane', 'About it'], 'until it is reparsed'
+);
+
+-- Formats that come out empty: the page's own text, also when an app sent what it read and the post has no Note
+select api.save_site_rule('github', '', '');
+select api.save_bookmarks('[{"url": "https://github.com/jane/bare", "page_title": "Read title", "page_description": "Read words"}]');
+select is(
+	pg_temp.fetched('https://github.com/jane/bare', pg_temp.page('https://github.com/jane/bare', 'GitHub - jane/bare', 'Contribute to bare')),
+	array['GitHub - jane/bare', 'Contribute to bare', ''], 'empty formats give the page''s own text, from every app'
 );
 
 -- YouTube, through its Data API
