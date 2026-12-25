@@ -1,5 +1,5 @@
-// The pages whose title, description and Note the server writes by a Site rule. Same URLs as site_page in
-// supabase/migrations: a short link (lnkd.in, fb.watch, facebook.com/share) counts whatever it leads to.
+// The pages whose title, description and Note the server writes by a Site rule. Same URLs as site_page and
+// youtube_video in supabase/migrations: a short link (lnkd.in, fb.watch, facebook.com/share) counts whatever it leads to.
 const SITES = [
 	{ host: /(^|\.)(instagram\.com|instagr\.am)$/, path: /^\/([^/?]+\/)?(p|reel|reels|tv)\/(?!audio\/)[^/?]/ },
 	{
@@ -13,6 +13,8 @@ const SITES = [
 		host: /^(www\.)?github\.com$/,
 		path: /^\/(?!(apps|codespaces|collections|customer-stories|enterprise|features|login|marketplace|notifications|orgs|organizations|pulls|issues|resources|search|security|settings|site|solutions|sponsors|stars|topics|trending|users)\/)[^/?]+\/[^/?]+\/?(\?|$)/,
 	},
+	{ host: /^((www|m)\.)?youtube\.com$/, path: /^\/(shorts\/|watch\/?\?(.*&)?v=)[\w-]{11}([/?&]|$)/ },
+	{ host: /^(www\.)?youtu\.be$/, path: /^\/[\w-]{11}([/?&]|$)/ },
 ]
 
 export const hasSiteRule = (link) => {

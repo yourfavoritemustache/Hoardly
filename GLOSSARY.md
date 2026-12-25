@@ -21,7 +21,7 @@ A free-form label on a Bookmark that cuts across Collections.
 _Avoid_: Label, keyword
 
 **Note**:
-The user's own text attached to a Bookmark. A Site rule starts an empty one with the post's text; one that has text only the user changes.
+The user's own text attached to a Bookmark. A Site rule starts an empty one with the post's text (YouTube's leaves it empty); one that has text only the user changes.
 _Avoid_: Comment, description, excerpt
 
 **Site**:
@@ -29,7 +29,7 @@ A website Bookmarks come from, whatever address leads to it: `lnkd.in` and `link
 _Avoid_: Domain, source, platform
 
 **Site rule**:
-How the Bookmarks of one Site's posts (or repos) get their title, description and Note: named pieces found in the page, arranged by a title and a description format.
+How the Bookmarks of one Site's posts (or repos) get their title, description and Note: named pieces found in the page (for YouTube, in its API's answer), arranged by a title and a description format.
 _Avoid_: Template, parser, extractor
 
 **Unsorted**:

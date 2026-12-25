@@ -17,6 +17,10 @@ describe('draftLoad', () => {
 		'https://lnkd.in/abc',
 		'https://github.com/a/b',
 		'https://github.com/a/b/?tab=readme-ov-file#top',
+		'https://www.youtube.com/watch?v=Q86qzJ1K1Ss',
+		'https://m.youtube.com/watch?app=desktop&v=Q86qzJ1K1Ss&t=1s',
+		'https://youtu.be/Q86qzJ1K1Ss?si=abc',
+		'https://www.youtube.com/shorts/Q86qzJ1K1Ss',
 	])('sends the title and description an app read from %s apart from typed ones', (link) => {
 		expect(prefilled(link)).toEqual({ link, cover: 'C', collectionId: 2, pageTitle: 'T', pageExcerpt: 'E' })
 	})
@@ -31,6 +35,9 @@ describe('draftLoad', () => {
 		'https://github.com/topics/ai',
 		'https://github.com/pulls/assigned',
 		'https://notgithub.com/a/b',
+		'https://www.youtube.com/@stanfordonline',
+		'https://www.youtube.com/playlist?list=PL123',
+		'https://www.youtube.com/watch?v=short',
 		'https://example.com/?u=https://github.com/a/b',
 	])('keeps them for %s', (link) => {
 		expect(prefilled(link)).toMatchObject({ title: 'T', excerpt: 'E' })
