@@ -1,6 +1,6 @@
-import { useSyncExternalStore } from 'react'
 import { createMMKV } from 'react-native-mmkv'
 import Api from 'data/modules/api'
+import useLive from './useLive'
 import { getBookmark, isDownloaded, putBookmark, removeBookmark } from './store'
 
 // Changes made without a network, oldest first, sent in order once it is back; last write wins on the server.
@@ -13,7 +13,7 @@ const write = (key, value) => (storage.set(key, JSON.stringify(value)), listener
 const listeners = new Set()
 const subscribe = (listener) => (listeners.add(listener), () => listeners.delete(listener))
 export const pendingCount = () => read('changes').length
-export const usePending = () => useSyncExternalStore(subscribe, pendingCount)
+export const usePending = () => useLive(subscribe, pendingCount)
 
 // Bookmark endpoints only: saves, edits, moves, Tags, Trash and restores, one or selected, and accesses. Not
 // raindrop/file: the shared file may be gone by the time the network is back.

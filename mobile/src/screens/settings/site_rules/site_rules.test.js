@@ -86,8 +86,9 @@ it('puts a tapped piece at the cursor, at the end of a format never focused', as
 	expect(screen.getByLabelText('Description').props.value).toBe('{username}{username}')
 
 	await fireEvent.changeText(title, 'A  B')
-	await fireEvent(title, 'focus')
+	// Android reports where the tap put the cursor before the focus
 	await fireEvent(title, 'selectionChange', { nativeEvent: { selection: { start: 2, end: 2 } } })
+	await fireEvent(title, 'focus')
 	await fireEvent.press(inTitle)
 	expect(screen.getByLabelText('Title').props.value).toBe('A {username} B')
 	expect(screen.getByLabelText('Title').props.selection).toEqual({ start: 12, end: 12 })
@@ -95,6 +96,26 @@ it('puts a tapped piece at the cursor, at the end of a format never focused', as
 	// A second one follows the first
 	await fireEvent.press(screen.getAllByText('{repo}')[0])
 	expect(screen.getByLabelText('Title').props.value).toBe('A {username}{repo} B')
+})
+
+it('puts a piece at the start when the first tap leaves the cursor there', async () => {
+	// Android reports no cursor move then: it was at the start already
+	await fireEvent(await openGitHub(), 'focus')
+	await fireEvent.press(screen.getAllByText('{username}')[0])
+	expect(screen.getByLabelText('Title').props.value).toBe('{username}{repo}')
+})
+
+it('forgets the cursor of the replaced text after a reset', async () => {
+	const title = await openGitHub()
+	await fireEvent.changeText(title, 'Repo {repo}')
+	await fireEvent(title, 'selectionChange', { nativeEvent: { selection: { start: 3, end: 3 } } })
+	await fireEvent(title, 'focus')
+
+	await fireEvent.press(screen.getByText('Reset to default'))
+	await waitFor(() => expect(screen.getByLabelText('Title').props.value).toBe('{repo}'))
+	await fireEvent.press(screen.getAllByText('{username}')[0])
+
+	expect(screen.getByLabelText('Title').props.value).toBe('{repo}{username}')
 })
 
 it('updates the preview while typing', async () => {

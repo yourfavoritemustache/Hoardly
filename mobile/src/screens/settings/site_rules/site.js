@@ -24,12 +24,15 @@ function SettingsSiteRule({ route: { params } }) {
 	const [description, setDescription] = useState('')
 	const [preview, setPreview] = useState(null)
 	const [loading, setLoading] = useState(false)
+	// Counts the answers shown: the fields start anew on each, as a cursor in the text it replaced means nothing
+	const [shown, setShown] = useState(0)
 
 	const show = ({ items }) => {
 		const found = items.find((r) => r.site == site)
 		setRule(found)
 		setTitle(found.title)
 		setDescription(found.description)
+		setShown((n) => n + 1)
 	}
 	useEffect(() => {
 		Api._get('siterules').then(show, setFailed)
@@ -78,8 +81,16 @@ function SettingsSiteRule({ route: { params } }) {
 
 	return (
 		<ScrollForm>
-			<Format label={t.s('title')} value={title} pieces={rule.pieces} disabled={loading} onChange={setTitle} />
 			<Format
+				key={`title ${shown}`}
+				label={t.s('title')}
+				value={title}
+				pieces={rule.pieces}
+				disabled={loading}
+				onChange={setTitle}
+			/>
+			<Format
+				key={`description ${shown}`}
 				label={t.s('description')}
 				value={description}
 				pieces={rule.pieces}

@@ -13,15 +13,16 @@ const maxLength = 500
 export default function SiteRuleFormat({ label, value, pieces, disabled, onChange }) {
 	// The field's cursor, or null for one never focused: pieces go to its end
 	const cursor = useRef(null)
-	const focused = useRef(false)
 	// Moves the cursor after a piece is put in, until the field reports where it is
 	const [selection, setSelection] = useState()
 	const unknown = unknownPiece(value, pieces)
 
 	const onSelectionChange = ({ nativeEvent }) => {
-		if (focused.current) cursor.current = nativeEvent.selection
+		cursor.current = nativeEvent.selection
 		setSelection(undefined)
 	}
+	// Android reports the cursor only once it leaves the start, before the focus or after it
+	const onFocus = () => (cursor.current ??= { start: 0, end: 0 })
 
 	const onPiece = (piece) => {
 		const { start, end } = cursor.current || { start: value.length, end: value.length }
@@ -47,7 +48,7 @@ export default function SiteRuleFormat({ label, value, pieces, disabled, onChang
 					value={value}
 					selection={selection}
 					returnKeyType='done'
-					onFocus={() => (focused.current = true)}
+					onFocus={onFocus}
 					onSelectionChange={onSelectionChange}
 					onChangeText={onChange}
 				/>

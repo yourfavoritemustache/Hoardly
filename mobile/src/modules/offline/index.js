@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
 import Api from 'data/modules/api'
+import useLive from './useLive'
 import {
 	getBookmark,
 	allBookmarks,
@@ -42,17 +42,8 @@ export function setOffline(value) {
 	listeners.forEach((listener) => listener())
 }
 const subscribe = (listener) => (listeners.add(listener), () => listeners.delete(listener))
-// Not useSyncExternalStore: a change while the screen is frozen, under others in the stack, makes it render forever
-export function useOffline() {
-	const [value, setValue] = useState(offline)
-	useEffect(() => {
-		const update = () => setValue(offline)
-		// It may have changed since the first render
-		update()
-		return subscribe(update)
-	}, [])
-	return value
-}
+const isOffline = () => offline
+export const useOffline = () => useLive(subscribe, isOffline)
 
 export const removeDownloads = clear
 
