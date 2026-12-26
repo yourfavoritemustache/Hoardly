@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Release 1.5.0 (tag `v1.5.0`, 2026-12-26)
+
+Hoardly 1.5.0 holds: Site rules: Instagram, Facebook, LinkedIn and GitHub (#172) (#177); Site rules: YouTube, through its Data API (#173) (#180); Site rules: edit the formats in Settings, web (#174) (#181); Site rules: edit the formats in Settings, Android (#175) (#182); Edit view: one date format (#179) (#185).
+
 ## One date format in the edit view (#179, 2026-12-26)
 
 A Bookmark's edit view shows Saved, Last accessed and the Issue log dates in one format, date and time, in the device's time zone: "Dec 25, 2026, 11:26 AM" in English, "25 dic 2026, 11:26" in Italian (Android has no comma before the time in Italian). Before, Last accessed was always `2026-12-25 11:26`, and Android's Saved had no time once older than yesterday. "Never accessed" and "Times accessed" don't change. The format follows the language chosen in the app, where web followed the browser's and Android the phone's; web keeps the browser's 12 or 24 hour clock, and its regional order when it is in the app's language. Reminder dates, on both apps, and the token dates in Android's Settings use the same format. Android's other short dates, such as those in the lists, follow the app's language too. No migration. Vitest and Jest date tests and the Jest edit test extended; not run on the emulator or a phone.
