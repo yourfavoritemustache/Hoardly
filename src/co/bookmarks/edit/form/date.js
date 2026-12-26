@@ -3,10 +3,10 @@ import t from '~t'
 
 import { SubLabel } from '~co/common/form'
 import Icon from '~co/common/icon'
-import { ShortDateTime } from '~modules/format/date'
+import { ShortDateTime, shortDateTime } from '~modules/format/date'
 import { accessLines } from '~data/helpers/access'
 
-// The saved time, the last access (in the device's time zone) and how many, then the issue log, newest first
+// The saved time, the last access and how many, then the Issue log, newest first; every date in one format
 export default function BookmarkEditFormDate({ item: { created, issues = [], lastAccess, accessCount } }) {
 	if (!created) return null
 
@@ -17,7 +17,7 @@ export default function BookmarkEditFormDate({ item: { created, issues = [], las
 				{t.s('saved')} <ShortDateTime date={created} />
 			</SubLabel>
 
-			{accessLines(t, { lastAccess, accessCount }).map((line) => (
+			{accessLines(t, { lastAccess, accessCount }, shortDateTime).map((line) => (
 				<Fragment key={line}>
 					<div />
 					<SubLabel>{line}</SubLabel>

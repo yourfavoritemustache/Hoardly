@@ -5,7 +5,7 @@ import { isYesterday } from 'date-fns/isYesterday'
 import { format } from 'date-fns/format'
 import { formatRelative } from 'date-fns/formatRelative'
 import { parseDate } from './parse'
-import { locale } from './locale'
+import { getLocale } from './locale'
 
 export const shortDate = (original) => {
 	let d
@@ -14,11 +14,11 @@ export const shortDate = (original) => {
 	} catch (e) {}
 
 	try {
-		if (isToday(d) || isYesterday(d)) return formatRelative(d, Date.now(), { locale })
+		if (isToday(d) || isYesterday(d)) return formatRelative(d, Date.now(), { locale: getLocale() })
 	} catch (e) {}
 
 	try {
-		return format(d, 'PP', { locale })
+		return format(d, 'PP', { locale: getLocale() })
 	} catch (e) {}
 
 	return ''
@@ -31,7 +31,7 @@ export const shortDateTime = (original) => {
 	} catch (e) {}
 
 	try {
-		return format(d, 'P p', { locale })
+		return format(d, 'PPp', { locale: getLocale() })
 	} catch (e) {}
 
 	return ''

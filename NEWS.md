@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## One date format in the edit view (#179, 2026-12-26)
+
+A Bookmark's edit view shows Saved, Last accessed and the Issue log dates in one format, date and time, in the device's time zone: "Dec 25, 2026, 11:26 AM" in English, "25 dic 2026, 11:26" in Italian (Android has no comma before the time in Italian). Before, Last accessed was always `2026-12-25 11:26`, and Android's Saved had no time once older than yesterday. "Never accessed" and "Times accessed" don't change. The format follows the language chosen in the app, where web followed the browser's and Android the phone's; web keeps the browser's 12 or 24 hour clock, and its regional order when it is in the app's language. Reminder dates, on both apps, and the token dates in Android's Settings use the same format. Android's other short dates, such as those in the lists, follow the app's language too. No migration. Vitest and Jest date tests and the Jest edit test extended; not run on the emulator or a phone.
+
 ## Site rules: edit the formats in Settings, Android (#175, 2026-12-25)
 
 Android: Settings has the web's "Site rules" screen, with the same Sites and the same saved formats, so a change made in one app shows in the other the next time its screen opens. Each Site opens its title and description formats: type text, tap a piece such as `{name}` to put it at the cursor (at the end of a format not touched yet), see the preview from the fixed example, save, or "Reset to default". An unknown piece (`{foo}`) can't be saved, with the web's message. Changes are not queued offline: without a connection the screen says the change wasn't saved, and why, and keeps what was typed while it stays open. English and Italian. Also fixed: losing the connection while the home screen was under two or more others could make the app render forever (seen in Jest); the count of offline changes in Settings, built the same way, is changed too. No migration. New Jest test `site_rules.test.js`; not run on the emulator or a phone.
