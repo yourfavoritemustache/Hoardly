@@ -1,5 +1,3 @@
-import { format } from 'date-fns'
-
 // The search suggestions for accessed:, in order: the value after accessed: (also its count's key in
 // api.bookmark_filters) and the translation key of its title
 export const accessedSuggestions = [
@@ -11,9 +9,9 @@ export const accessedSuggestions = [
 
 export const accessedTitle = (value) => accessedSuggestions.find((s) => s.value == value)?.title
 
-// The edit view's two lines: "Last accessed yyyy-mm-dd hh:mm" in the device's time zone, or "Never accessed", and
-// "Times accessed N"
-export const accessLines = (t, { lastAccess, accessCount = 0 }) => [
-	lastAccess ? `${t.s('lastAccessed')} ${format(new Date(lastAccess), 'yyyy-MM-dd HH:mm')}` : t.s('neverAccessed'),
+// The edit view's two lines: "Last accessed" and its date, or "Never accessed", and "Times accessed N". Each app gives
+// its own formatDate, the one it shows the saved date with
+export const accessLines = (t, { lastAccess, accessCount = 0 }, formatDate) => [
+	lastAccess ? `${t.s('lastAccessed')} ${formatDate(lastAccess)}` : t.s('neverAccessed'),
 	`${t.s('timesAccessed')} ${accessCount}`,
 ]

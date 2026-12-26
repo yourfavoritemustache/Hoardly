@@ -3,7 +3,6 @@ import Clipboard from '@react-native-clipboard/clipboard'
 import Share from 'react-native-share'
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-import { format } from 'date-fns'
 import NavigationContainer from 'co/navigation/container'
 import Stack from 'co/navigation/stack'
 import { Bootstrap } from '../../../index'
@@ -72,14 +71,16 @@ it('opens a Bookmark with its reminder, without Pro, highlights or AI suggestion
 	expect(screen.queryByText('Highlights')).toBeNull()
 })
 
+// 2026-12-09, at an hour and minute of the phone's time zone
+const at = (hours, minutes) => new Date(2026, 11, 9, hours, minutes).toISOString()
+
 it('shows when it was last accessed and how many times, and counts its opening as one', async () => {
 	const accesses = []
 	data.record_access = ({ id }) => (accesses.push(id), null)
-	data.get_bookmark = [{ ...data.get_bookmark[0], accessed_at: '2026-12-09T08:05:00+00:00', access_count: 3 }]
+	data.get_bookmark = [{ ...data.get_bookmark[0], accessed_at: at(8, 5), access_count: 3 }]
 	await renderEdit()
 
-	const local = format(new Date('2026-12-09T08:05:00+00:00'), 'yyyy-MM-dd HH:mm')
-	expect(await screen.findByText(`Last accessed ${local}`)).toBeTruthy()
+	expect(await screen.findByText('Last accessed Dec 9, 2026, 8:05 AM')).toBeTruthy()
 	expect(screen.getByText('Times accessed 3')).toBeTruthy()
 	// Recorded before the Bookmark loaded, so the counts shown include this opening
 	expect(accesses).toEqual([7])
@@ -256,18 +257,21 @@ describe('Refresh', () => {
 	})
 })
 
-it('shows the Issue log', async () => {
+it('shows the Issue log, its dates in the format of the saved date', async () => {
+	data.get_bookmark[0].created_at = at(10, 0)
 	data.get_bookmark[0].issues = [
 		{
 			reason: 'Page answered 503 (server error)',
-			retry_at: '2026-12-08T10:05:00+00:00',
-			created_at: '2026-12-08T10:01:00+00:00',
+			retry_at: at(10, 5),
+			created_at: at(10, 1),
 		},
 	]
 	await renderEdit()
 
-	expect(await screen.findByText(/Page answered 503 \(server error\)/)).toBeTruthy()
-	expect(screen.getByText(/retrying/)).toBeTruthy()
+	expect(
+		await screen.findByText('Page answered 503 (server error) · Dec 9, 2026, 10:01 AM, retrying Dec 9, 2026, 10:05 AM'),
+	).toBeTruthy()
+	expect(screen.getByText('Saved Dec 9, 2026, 10:00 AM')).toBeTruthy()
 })
 
 it('marks a Duplicate and opens the original', async () => {
