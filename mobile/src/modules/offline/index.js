@@ -1,5 +1,5 @@
-import { useSyncExternalStore } from 'react'
 import Api from 'data/modules/api'
+import useLive from './useLive'
 import {
 	getBookmark,
 	allBookmarks,
@@ -42,7 +42,8 @@ export function setOffline(value) {
 	listeners.forEach((listener) => listener())
 }
 const subscribe = (listener) => (listeners.add(listener), () => listeners.delete(listener))
-export const useOffline = () => useSyncExternalStore(subscribe, () => offline)
+const isOffline = () => offline
+export const useOffline = () => useLive(subscribe, isOffline)
 
 export const removeDownloads = clear
 

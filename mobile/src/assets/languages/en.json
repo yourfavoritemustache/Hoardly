@@ -513,5 +513,13 @@
 	"review": "Review",
 	"reviewAgain": "Review again",
 	"keep": "Keep",
-	"undoDelete": "Undo delete"
+	"undoDelete": "Undo delete",
+	"siteRules": "Site rules",
+	"siteRulesInfo": "How Bookmarks from these Sites get their title and description. Changes apply to new Bookmarks, and to an existing one when you refresh all its fields.",
+	"siteRuleChanged": "Changed",
+	"siteRuleUnknownPiece": "Can't be saved: this Site has no piece {1}. Its pieces: {0}",
+	"siteRuleEmptyInfo": "An empty format, or one with no piece, gives the page's own title or description.",
+	"siteRuleNoteInfo": "The Note can't be changed here: it is always the post's own text (on GitHub the About, on YouTube empty).",
+	"siteRuleReset": "Reset to default",
+	"siteRuleNotSaved": "The change wasn't saved"
 }

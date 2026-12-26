@@ -37,6 +37,12 @@ function SettingsMenu(props) {
 					label={t.s('viewsAndSorts')}
 					onPress={() => props.navigation.navigate('settings/defaults')}
 				/>
+				<Goto
+					icon='text'
+					color='asphalt'
+					label={t.s('siteRules')}
+					onPress={() => props.navigation.navigate('settings/site_rules')}
+				/>
 				<ShareExtension {...props} />
 				<Offline {...props} />
 				<Import {...props} />

@@ -114,6 +114,12 @@ function Routes({ logged }) {
 					<Stack.Screen name='settings/account' component={Settings.Account} options={Settings.Account.options} />
 					<Stack.Screen name='settings/tokens' component={Settings.Tokens} options={Settings.Tokens.options} />
 					<Stack.Screen name='settings/defaults' component={Settings.Defaults} options={Settings.Defaults.options} />
+					<Stack.Screen
+						name='settings/site_rules'
+						component={Settings.SiteRules}
+						options={Settings.SiteRules.options}
+					/>
+					<Stack.Screen name='settings/site_rule' component={Settings.SiteRule} options={Settings.SiteRule.options} />
 				</Stack.Group>
 			) : (
 				<Stack.Group>{authScreens()}</Stack.Group>
