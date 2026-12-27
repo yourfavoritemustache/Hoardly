@@ -7,9 +7,9 @@ import { shortDateTime } from 'modules/format/date'
 import { askToNotify } from 'modules/reminders'
 import Goto from 'co/goto'
 
-export default function BookmarkEditActionReminder({ item: { reminder }, onChange }) {
-	// With no Reminder set, a tap lists the web's presets (computed then, so they keep the time of day)
-	const [presets, setPresets] = useState(null)
+export default function BookmarkEditActionReminder({ item: { reminder }, expanded = false, onChange }) {
+	// With no Reminder set, a tap, or `expanded`, lists the web's presets (computed then, so they keep the time of day)
+	const [presets, setPresets] = useState(() => (expanded ? reminderPresets(new Date()) : null))
 	const date = reminder?.date
 
 	const onSetDate = (date) => onChange({ reminder: { date } })

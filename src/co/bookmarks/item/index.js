@@ -17,6 +17,7 @@ import { Error } from '~co/overlay/dialog'
 
 import View from './view'
 import Contextmenu from './contextmenu'
+import { ReminderPresets, ReminderDate } from './reminderMenu'
 
 class BookmarkItem extends React.Component {
 	static defaultProps = {
@@ -35,7 +36,7 @@ class BookmarkItem extends React.Component {
 	}
 
 	state = {
-		menu: false,
+		menu: false, //actions, reminderPresets, reminderDate
 	}
 
 	handlers = {
@@ -89,6 +90,13 @@ class BookmarkItem extends React.Component {
 
 		onImportantClick: () => this.props.actions.oneImportant(this.props.item._id),
 
+		onReminderClick: () => this.setState({ menu: this.props.item.reminder?.date ? 'reminderDate' : 'reminderPresets' }),
+
+		onReminderDateClick: () => this.setState({ menu: 'reminderDate' }),
+
+		onReminderChange: (date) =>
+			this.props.actions.oneUpdate(this.props.item._id, { reminder: { date } }, undefined, Error),
+
 		onRemoveClick: () => this.props.actions.oneRemove(this.props.item._id),
 
 		onCopyLinkClick: () => copyText(this.props.item.link),
@@ -100,10 +108,8 @@ class BookmarkItem extends React.Component {
 		onContextMenu: (e) => {
 			e.preventDefault()
 			e.target.focus()
-			this.setState({ menu: true })
+			this.setState({ menu: 'actions' })
 		},
-
-		onContextMenuClose: () => this.setState({ menu: false }),
 
 		onKeyUp: (e) => {
 			switch (e.keyCode) {
@@ -119,14 +125,30 @@ class BookmarkItem extends React.Component {
 		},
 	}
 
+	// A menu closes itself after a click on any of its items, which may have opened another menu: that one stays
+	close = (name) => () => this.setState(({ menu }) => (menu == name ? { menu: false } : null))
+
+	closeActions = this.close('actions')
+	closeReminderPresets = this.close('reminderPresets')
+	closeReminderDate = this.close('reminderDate')
+
 	render() {
+		const { menu } = this.state
 		const { item, ...props } = this.props
 
 		return (
 			<>
 				<View {...item} {...props} {...this.handlers} />
 
-				{this.state.menu ? <Contextmenu {...item} {...props} {...this.handlers} /> : null}
+				{menu == 'actions' ? (
+					<Contextmenu {...item} {...props} {...this.handlers} onContextMenuClose={this.closeActions} />
+				) : null}
+
+				{menu == 'reminderPresets' ? <ReminderPresets {...this.handlers} onClose={this.closeReminderPresets} /> : null}
+
+				{menu == 'reminderDate' ? (
+					<ReminderDate reminder={item.reminder} {...this.handlers} onClose={this.closeReminderDate} />
+				) : null}
 			</>
 		)
 	}
