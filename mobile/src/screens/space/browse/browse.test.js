@@ -281,6 +281,63 @@ describe('select mode', () => {
 	})
 })
 
+describe('Reminder from the swipe actions', () => {
+	const patches = []
+	beforeEach(() => {
+		patches.length = 0
+		data.get_bookmark = ({ id }) => bookmarks.filter((b) => b.id == id)
+		data.update_bookmark = ({ id, patch }) => {
+			patches.push([id, patch])
+			bookmarks = bookmarks.map((b) => (b.id == id ? { ...b, ...patch } : b))
+			return bookmarks.filter((b) => b.id == id)
+		}
+	})
+
+	const openReminder = async () => {
+		fireEvent.press(await screen.findByText('Projects'))
+		await screen.findByText('First page')
+		fireEvent.press(screen.getAllByLabelText('Add reminder')[0])
+	}
+
+	it('sets a preset and returns to the list', async () => {
+		await openReminder()
+		fireEvent.press(await screen.findByText('Tonight'))
+
+		await waitFor(() => expect(patches).toEqual([[11, { remind_at: expect.any(Date) }]]))
+		expect(patches[0][1].remind_at.getHours()).toBe(21)
+		await waitFor(() => expect(screen.queryByText('Tonight')).toBeNull())
+		expect(screen.getByText('First page')).toBeTruthy()
+	})
+
+	it('shows the Reminder already set, and clears it', async () => {
+		bookmarks[0].remind_at = '2099-12-20T09:00:00+00:00'
+		await openReminder()
+		fireEvent.press(await screen.findByLabelText('Clear reminder'))
+
+		await waitFor(() => expect(patches).toEqual([[11, { remind_at: null }]]))
+		await waitFor(() => expect(screen.queryByText('Reminders')).toBeNull())
+	})
+
+	it('says why a Reminder was not saved', async () => {
+		data.update_bookmark = () => {
+			throw new Error('Not today')
+		}
+		const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {})
+		await openReminder()
+		fireEvent.press(await screen.findByText('Tonight'))
+
+		await waitFor(() => expect(alert).toHaveBeenCalledWith('Error', 'Not today'))
+	})
+
+	it('is not offered in Trash', async () => {
+		fireEvent.press(await screen.findByText('Trash'))
+		await screen.findByText('Old page')
+
+		expect(screen.getByLabelText('Select')).toBeTruthy()
+		expect(screen.queryByLabelText('Add reminder')).toBeNull()
+	})
+})
+
 it('deletes a Bookmark forever from Trash', async () => {
 	fireEvent.press(await screen.findByText('Trash'))
 	await screen.findByText('Old page')

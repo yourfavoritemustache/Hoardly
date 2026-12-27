@@ -59,6 +59,7 @@ function Routes({ logged }) {
 					<Stack.Screen name='bookmark/add' component={Bookmark.Add} options={Bookmark.Add.options} />
 					<Stack.Screen name='bookmark/cover' component={Bookmark.Cover} options={Bookmark.Cover.options} />
 					<Stack.Screen name='bookmark/path' component={Bookmark.Path} options={Bookmark.Path.options} />
+					<Stack.Screen name='bookmark/reminder' component={Bookmark.Reminder} options={Bookmark.Reminder.options} />
 					<Stack.Screen name='bookmark/tags' component={Bookmark.Tags} options={Bookmark.Tags.options} />
 
 					{/* Bookmarks */}

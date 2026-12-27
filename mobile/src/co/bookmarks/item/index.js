@@ -47,6 +47,8 @@ function BookmarkItemContainer({ bookmarkId, spaceId, navigation, ...etc }) {
 
 	const onMove = () => navigation.navigate('bookmark/path', { _id: item._id })
 
+	const onReminder = () => navigation.navigate('bookmark/reminder', { _id: item._id })
+
 	const onEdit = () => navigation.navigate('bookmark/edit', { _id: item._id, spaceId })
 
 	return (
@@ -61,6 +63,7 @@ function BookmarkItemContainer({ bookmarkId, spaceId, navigation, ...etc }) {
 			onSelect={onSelect}
 			onImportant={onImportant}
 			onMove={onMove}
+			onReminder={onReminder}
 			onShare={onShare}
 			onDownload={onDownload}
 			onRemove={onRemove}

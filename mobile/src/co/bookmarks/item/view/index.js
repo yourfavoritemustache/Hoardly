@@ -12,15 +12,29 @@ const flexOne = { flex: 1 }
 export default function BookmarkView({ view, onItemPress, viewHide = [], highlight = {}, ...props }) {
 	const etc = { ...props, viewHide, highlight }
 
-	const leftActions = () => (
+	const leftActions = () => [
 		<Button
+			key='select'
 			icon='checkbox-multiple'
 			background='color.yellow'
 			color='black'
 			accessibilityLabel={t.s('select')}
 			onPress={etc.onSelect}
-		/>
-	)
+		/>,
+
+		// A Bookmark in Trash can't be edited
+		...(etc.item.collectionId != -99
+			? [
+					<Button
+						key='reminder'
+						icon='notification-4'
+						background='color.reminder'
+						accessibilityLabel={t.s('addReminder')}
+						onPress={etc.onReminder}
+					/>,
+				]
+			: []),
+	]
 
 	const rightActions = () => [
 		<Button
