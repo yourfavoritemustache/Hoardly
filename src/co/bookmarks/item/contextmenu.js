@@ -7,6 +7,8 @@ export default function BookmarksItemContextmenu({
 	_id,
 	link,
 	important,
+	reminder,
+	collectionId,
 	access,
 	reparse,
 	fileType,
@@ -15,6 +17,7 @@ export default function BookmarksItemContextmenu({
 	onCopyLinkClick,
 	onSelectClick,
 	onImportantClick,
+	onReminderClick,
 	onReparseClick,
 	onAccess,
 }) {
@@ -45,6 +48,11 @@ export default function BookmarksItemContextmenu({
 						<MenuItem onClick={onImportantClick}>
 							{important ? t.s('removeFromFavorites') : t.s('addToFavorites')}
 						</MenuItem>
+
+						{/* A Bookmark in Trash can't be edited */}
+						{collectionId != -99 ? (
+							<MenuItem onClick={onReminderClick}>{t.s(reminder?.date ? 'reminders' : 'addReminder')}</MenuItem>
+						) : null}
 
 						{!reparse ? <MenuItem onClick={onReparseClick}>{t.s('refreshPreview')}</MenuItem> : null}
 
