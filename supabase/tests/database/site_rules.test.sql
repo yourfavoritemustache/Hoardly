@@ -104,8 +104,8 @@ select is(
 select is(
 	pg_temp.saved('https://www.facebook.com/share/p/GGG/', pg_temp.page(
 		'https://www.facebook.com/login/', 'Log in to Facebook', 'Log in to see posts')),
-	array['Log in to Facebook', 'Log in to see posts', ''],
-	'a login page in place of the post gives the generic result and no Note'
+	array['https://www.facebook.com/share/p/GGG/', '', ''],
+	'a login page in place of the post gives nothing: the title stays the URL'
 );
 select is(
 	pg_temp.saved('https://www.facebook.com/some.page', pg_temp.page('https://www.facebook.com/some.page', 'Some Page', 'About us')),
