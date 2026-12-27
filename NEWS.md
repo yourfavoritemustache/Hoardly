@@ -6,7 +6,7 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ## Add a Reminder from the swipe actions, Android (#184, 2026-12-27)
 
-Android: swiping a Bookmark to the right in a list shows "Add reminder" next to Select, in a Collection, All bookmarks, Unsorted and search. It opens a screen with the edit view's choices: Tonight, Tomorrow, This weekend, Next week, In 1 month or a custom date. Picking one saves it and goes back to the list; a failed save says why. A Bookmark that already has a Reminder shows its date there, to change or clear. Not offered in Trash, nor in the Cards and Moodboard views, which have no swipe actions. English and Italian. No migration. Jest browse test extended; not run on the emulator or a phone.
+Android: swiping a Bookmark to the right in a list shows "Add reminder" next to Select, in a Collection, All bookmarks, Unsorted and search. It opens a screen with the edit view's choices: Tonight, Tomorrow, This weekend (on weekdays), Next week, In 1 month or a custom date. Picking one saves it and goes back to the list; a failed save says why. A Bookmark that already has a Reminder shows its date there, to change or clear. Not offered in Trash, nor in the Cards and Moodboard views, which have no swipe actions. English and Italian. No migration. Jest browse test extended; not run on the emulator or a phone.
 
 ## Facebook posts behind the login page (#183, 2026-12-27)
 

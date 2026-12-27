@@ -285,7 +285,6 @@ describe('Reminder from the swipe actions', () => {
 	const patches = []
 	beforeEach(() => {
 		patches.length = 0
-		data.get_bookmark = ({ id }) => bookmarks.filter((b) => b.id == id)
 		data.update_bookmark = ({ id, patch }) => {
 			patches.push([id, patch])
 			bookmarks = bookmarks.map((b) => (b.id == id ? { ...b, ...patch } : b))
@@ -315,7 +314,31 @@ describe('Reminder from the swipe actions', () => {
 		fireEvent.press(await screen.findByLabelText('Clear reminder'))
 
 		await waitFor(() => expect(patches).toEqual([[11, { remind_at: null }]]))
-		await waitFor(() => expect(screen.queryByText('Reminders')).toBeNull())
+		await waitFor(() => expect(screen.queryByText('Tomorrow')).toBeNull())
+		expect(screen.queryByLabelText('Clear reminder')).toBeNull()
+	})
+
+	it('leaves a move still saving alone', async () => {
+		// The move's answer never comes
+		const update = data.update_bookmark
+		data.update_bookmark = (args) => {
+			if (!('collection_id' in args.patch)) return update(args)
+			patches.push([args.id, args.patch])
+			return new Promise(() => {})
+		}
+		fireEvent.press(await screen.findByText('Projects'))
+		await screen.findByText('First page')
+		fireEvent.press(screen.getAllByLabelText('Move')[0])
+		await waitFor(() => expect(screen.queryByText('First page')).toBeNull())
+		fireEvent.press(screen.getByText('Drafts'))
+		await screen.findByText('First page')
+
+		fireEvent.press(screen.getAllByLabelText('Add reminder')[0])
+		fireEvent.press(await screen.findByText('Tonight'))
+
+		await waitFor(() => expect(patches).toHaveLength(2))
+		expect(patches[0]).toEqual([11, { collection_id: 2 }])
+		expect(patches[1]).toEqual([11, { remind_at: expect.any(Date) }])
 	})
 
 	it('says why a Reminder was not saved', async () => {
