@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(27);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'a@test.local');
 set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"}';
@@ -98,6 +98,11 @@ select is((pg_temp.texts(pg_temp.link('loop')))[1], pg_temp.link('loop'), 'and g
 
 -- A failed embed starts over from the page
 select pg_temp.answered(pg_temp.link('down'), '', 503);
+select results_eq(
+	$$select i.reason from public.bookmark_issues i where i.bookmark_id = (pg_temp.bm(pg_temp.link('down'))).id$$,
+	$$values ('Facebook''s embed answered 503 (server error)')$$,
+	'the Issue log says that the embed failed, not the page'
+);
 update public.bookmarks set details_retry_at = now() where url = pg_temp.link('down');
 select public.fill_details();
 select is(pg_temp.asked(pg_temp.link('down')), pg_temp.link('down'), 'after a server error the retry asks for the page');
@@ -142,6 +147,14 @@ select is(
 );
 select pg_temp.answered('https://www.facebook.com/share/p/SHELL/', '<title>Facebook</title>');
 select is((pg_temp.texts('https://www.facebook.com/share/p/SHELL/'))[1], 'https://www.facebook.com/share/p/SHELL/', 'a page called only "Facebook" in place of a post gives no title');
+
+-- Facebook's own Page is called "Facebook" too
+select api.save_bookmarks('[{"url": "https://www.facebook.com/share/p/OWN/"}]');
+select pg_temp.answered('https://www.facebook.com/share/p/OWN/', pg_temp.login('https%3A%2F%2Fwww.facebook.com%2Ffacebook%2Fposts%2F7'));
+select pg_temp.answered('https://www.facebook.com/share/p/OWN/',
+	replace(pg_temp.embed('/facebook/posts/7?ref=embed_post', 'https://cdn.test/7.jpg', '<p>News</p>'), 'Jane &amp; Co', 'Facebook'));
+select is(pg_temp.texts('https://www.facebook.com/share/p/OWN/'), array['@facebook', '@facebook', 'News'], 'a post by Facebook''s own Page gets the rule');
+select is((pg_temp.bm('https://www.facebook.com/share/p/OWN/')).cover_url, 'https://cdn.test/7.jpg', 'and its photo');
 
 select * from finish();
 rollback;

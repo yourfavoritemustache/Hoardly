@@ -1,6 +1,6 @@
 -- Login pages. Facebook answers Supabase with its login page in place of most posts by people and Pages, public ones
 -- too; the page names the post, and Facebook's embed of the post (plugins/post.php) gives its author, text and photo.
--- A login page's own title and description are never a Bookmark's.
+-- A login page in place of another page never gives a Bookmark its title and description.
 
 -- The request in flight (details_request) asks for Facebook's embed of the post, not the page
 alter table public.bookmarks add column details_embed boolean not null default false;
@@ -99,7 +99,7 @@ declare
 	-- The HTML to read the details from
 	page text;
 	embed_url text;
-	-- Whether the answer is a login page, or the embed of a post that asks for one
+	-- Whether the answer is a login page in place of the page, or an embed that holds no post
 	login boolean;
 	-- Whether the answer is of a type Hoardly can read
 	readable boolean;
@@ -113,6 +113,7 @@ begin
 		from public.bookmarks b join net._http_response r on r.id = b.details_request
 		where b.needs_details
 	loop
+		source := case when x.details_api then 'YouTube''s API' when x.details_embed then 'Facebook''s embed' else 'Page' end;
 		if x.timed_out or x.status_code is null or x.status_code = 429 or x.status_code >= 500 then
 			update public.bookmarks b set
 				details_request = null,
@@ -122,7 +123,6 @@ begin
 				details_retry_at = now() + (array['5 minutes', '1 hour', '24 hours']::interval[])[b.details_attempts + 1]
 			where b.id = x.id
 			returning b.details_retry_at into retry;
-			source := case when x.details_api then 'YouTube''s API' else 'Page' end;
 			reason := case
 				when x.timed_out then 'Timed out after 20 s'
 				when x.status_code is null then 'Network error: ' || coalesce(x.error_msg, 'no answer')
@@ -172,8 +172,8 @@ begin
 			select * into s from public.site_details(x.owner_id, x.url, case when not x.details_api then page end);
 			if not x.details_api then
 				select * into p from public.page_details(x.url, x.content_type, coalesce(page, x.content));
-				-- Facebook also answers with an empty page that has only the Site's name
-				if login or (p.title = 'Facebook' and (public.site_page(x.url)).site = 'facebook') then
+				-- In place of a post, Facebook also answers with an empty page that has only the Site's name
+				if login or (s.matched is not true and p.title = 'Facebook' and (public.site_page(x.url)).site = 'facebook') then
 					p.title := null;
 					p.description := null;
 					p.cover_url := null;
@@ -202,7 +202,8 @@ begin
 				perform public.log_issue(x.id, 'Page read, but no image found for the cover');
 			end if;
 		else
-			perform public.log_issue(x.id, format('Page answered %s', x.status_code) || case
+			perform public.log_issue(x.id, format('%s answered %s', source, x.status_code) || case
+				when x.details_embed then ''
 				when x.status_code in (404, 410) then ' (dead link)'
 				when x.status_code in (401, 403) then ' (blocked)'
 				else ''
