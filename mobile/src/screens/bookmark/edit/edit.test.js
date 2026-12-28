@@ -117,6 +117,25 @@ it('shows the cover, not the placeholder, when a Bookmark has one', async () => 
 	expect(screen.queryByLabelText('No cover')).toBeNull()
 })
 
+it('scrolls a Note taller than its field, and leaves the drag to the page for a shorter one', async () => {
+	data.get_bookmark = [{ ...data.get_bookmark[0], note: 'A long note' }]
+	await renderEdit()
+	await screen.findByDisplayValue('A long note')
+
+	// What the phone reports once the text is laid out
+	const layOut = (height) =>
+		fireEvent(screen.getByDisplayValue('A long note'), 'contentSizeChange', {
+			nativeEvent: { contentSize: { width: 300, height } },
+		})
+	const note = () => screen.getByDisplayValue('A long note').props
+
+	await layOut(400)
+	expect(note()).toMatchObject({ disallowInterruption: true, shouldCancelWhenOutside: false })
+
+	await layOut(60)
+	expect(note()).toMatchObject({ disallowInterruption: false, shouldCancelWhenOutside: true })
+})
+
 it('saves an edited title and Tags through the adapter', async () => {
 	const patches = []
 	data.update_bookmark = ({ patch }) => {

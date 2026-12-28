@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Scroll a long Note in the edit view, Android (#189, 2026-12-28)
+
+Android: dragging on a Note too long for its field scrolls the Note; before, the page took the drag and scrolled instead. The drag keeps going when the finger leaves the field. To scroll the page, drag outside the Note. A Note that fits its field scrolls the page, as before. No migration. Jest edit test extended; not run on the emulator or a phone.
+
 ## Add a Reminder from a list: swipe on Android, right-click on web (#184, 2026-12-27)
 
 Android: swiping a Bookmark to the right in a list shows "Add reminder" next to Select, in a Collection, All bookmarks, Unsorted and search. It opens a screen with the edit view's choices: Tonight, Tomorrow, This weekend (on weekdays), Next week, In 1 month or a custom date. Picking one saves it and goes back to the list; a failed save says why. A Bookmark that already has a Reminder shows its date there, to change or clear. Not offered in Trash, nor in the Cards and Moodboard views, which have no swipe actions.
