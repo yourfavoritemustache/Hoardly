@@ -1,4 +1,4 @@
-import { Alert, DeviceEventEmitter } from 'react-native'
+import { Alert, DeviceEventEmitter, Linking } from 'react-native'
 import { State } from 'react-native-gesture-handler'
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils'
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native'
@@ -8,16 +8,25 @@ import { renderApp } from '../../test/render'
 jest.mock('data/modules/supabase', () => require('../../test/supabase').client)
 
 // The page itself is native: a stand-in that shows its address and keeps the props the card gives it
+const mockPage = { goBack: jest.fn(), reload: jest.fn(), injectJavaScript: jest.fn() }
 jest.mock('react-native-webview', () => {
+	const { useImperativeHandle } = require('react')
 	const { Text } = require('react-native')
 	return {
-		WebView: (props) => (
-			<Text testID='page' {...props}>
-				{props.source.uri}
-			</Text>
-		),
+		WebView: ({ ref, ...props }) => {
+			useImperativeHandle(ref, () => mockPage)
+			return (
+				<Text testID='page' {...props}>
+					{props.source.uri}
+				</Text>
+			)
+		},
 	}
 })
+// Jest runs as iOS, whose BackHandler does nothing
+jest.mock('react-native/Libraries/Utilities/BackHandler', () =>
+	jest.requireActual('react-native/Libraries/Utilities/BackHandler.android'),
+)
 
 const first = 'https://example.com/11'
 const second = 'https://example.com/12'
@@ -57,6 +66,7 @@ afterEach(() => {
 	for (const fn in data) if (!(fn in original)) delete data[fn]
 	Object.assign(data, original)
 	jest.restoreAllMocks()
+	jest.clearAllMocks()
 	client.rpc = online
 })
 
@@ -231,12 +241,67 @@ it('starts over with a new order after the last Bookmark', async () => {
 	expect(listed).toHaveLength(2)
 })
 
-it('opens the Bookmark shown, an access', async () => {
+const openMenu = async () => {
 	await start()
 	await screen.findByText(first)
 	await fireEvent.press(screen.getByLabelText('Open'))
+}
 
+it('opens the Bookmark shown in the default app from the menu, an access', async () => {
+	jest.spyOn(Linking, 'openURL').mockResolvedValue(true)
+	await openMenu()
+	expect(accessed).toEqual([])
+	await fireEvent.press(screen.getByLabelText('Open in browser'))
+
+	await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(first))
 	await waitFor(() => expect(accessed).toEqual([11]))
+	expect(screen.queryByLabelText('Open in browser')).toBeNull()
+})
+
+it('opens the edit view from the menu', async () => {
+	await openMenu()
+	await fireEvent.press(screen.getByLabelText('Edit'))
+
+	expect(await screen.findByDisplayValue('First page')).toBeTruthy()
+})
+
+it('switches the reader view from the menu', async () => {
+	await openMenu()
+	expect(screen.getByLabelText('Reader view').props.accessibilityState).toMatchObject({ selected: false })
+	await fireEvent.press(screen.getByLabelText('Reader view'))
+	expect(mockPage.injectJavaScript).toHaveBeenCalledTimes(1)
+	await fireEvent.press(screen.getByLabelText('Open'))
+
+	expect(screen.getByLabelText('Reader view').props.accessibilityState).toMatchObject({ selected: true })
+})
+
+it('closes the menu by the button, a tap outside, the back gesture and the next card', async () => {
+	const closed = () => expect(screen.queryByLabelText('Edit')).toBeNull()
+	const open = () => fireEvent.press(screen.getByLabelText('Open'))
+	await openMenu()
+	await open()
+	closed()
+	await open()
+	await fireEvent.press(screen.getByLabelText('Close'))
+	closed()
+	await open()
+	await act(() => DeviceEventEmitter.emit('hardwareBackPress'))
+	closed()
+	expect(screen.getByText(first)).toBeTruthy()
+	await open()
+	await fireEvent.press(screen.getByLabelText('Keep'))
+	await screen.findByText(second)
+	closed()
+})
+
+it('has no reader view in the menu of a file', async () => {
+	rows = [bookmarkRow({ id: 14, title: 'report.pdf', url: null, type: 'document', file_path: 'u1/report' })]
+	await start()
+	await screen.findByText('report.pdf')
+	await fireEvent.press(screen.getByLabelText('Open'))
+
+	expect(screen.getByLabelText('Edit')).toBeTruthy()
+	expect(screen.queryByLabelText('Reader view')).toBeNull()
 })
 
 it('says so when there is nothing to review', async () => {
@@ -294,6 +359,7 @@ it('goes back within the page by gesture, and leaves from the header', async () 
 	const page = await screen.findByTestId('page')
 	await fireEvent(page, 'loadProgress', { nativeEvent: { canGoBack: true, progress: 1 } })
 	await act(() => DeviceEventEmitter.emit('hardwareBackPress'))
+	expect(mockPage.goBack).toHaveBeenCalledTimes(1)
 	expect(screen.getByTestId('page')).toBeTruthy()
 	await fireEvent(page, 'headerBackButtonClicked')
 

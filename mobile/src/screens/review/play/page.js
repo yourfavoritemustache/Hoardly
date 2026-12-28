@@ -1,5 +1,4 @@
 import WebView from 'screens/browser/internal/webview'
-import { opensInReader } from 'screens/browser/internal/reader'
 
 // Pages a WebView shows, not files nor links to documents, which it would download
 export const hasPage = ({ link, type, fileType }) => !fileType && type != 'document' && /^https?:/i.test(link)
@@ -9,11 +8,11 @@ const originWhitelist = ['*']
 const onShouldStartLoadWithRequest = ({ url }) => /^(https?|about|data|blob):/i.test(url)
 
 // A Bookmark's page inside its card
-export default function ReviewPage({ item, navigation, onError }) {
+export default function ReviewPage({ item, reader, navigation, onError }) {
 	return (
 		<WebView
 			bookmark={item}
-			reader={opensInReader(item)}
+			reader={reader}
 			navigation={navigation}
 			headerBackLeaves
 			// When on, the WebView claims every touch and the card's swipe is cancelled

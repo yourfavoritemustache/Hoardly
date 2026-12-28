@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useWindowDimensions } from 'react-native'
 import {
 	useSharedValue,
@@ -14,7 +13,7 @@ import t from 't'
 
 import Cover from 'co/bookmarks/item/view/cover'
 import CardInfo from './info'
-import Page, { hasPage } from './page'
+import Page from './page'
 import { CardView, Stamp, StampText } from './style'
 
 // A swipe decides past this share of the screen's width, or when quick enough (points per second)
@@ -28,14 +27,20 @@ const edges = [
 	{ bottom: 0, height: edge },
 ]
 
-// One Bookmark's card, with its page loaded inside. Only the top one loads it, so nothing plays out of sight. A Bookmark
-// with no page to show (a file), or whose page fails to load, shows its cover and details; a tap there opens it.
-// The top card follows the finger sideways, over a page only from its top or bottom edge; let go far or fast enough it flies out and tells `onDecide` whether to keep
-// it (right) or not (left), else it springs back.
-export default function ReviewCard({ item, top = false, navigation, onDecide, onOpen }) {
-	const [failed, setFailed] = useState(false)
-	const showsPage = hasPage(item) && !failed
-
+// One Bookmark's card, with its page loaded inside if `showsPage`. Only the top one loads it, so nothing plays out of
+// sight. Without, it shows its cover and details; a tap there opens it.
+// The top card follows the finger sideways, over a page only from its top or bottom edge; let go far or fast enough it
+// flies out and tells `onDecide` whether to keep it (right) or not (left), else it springs back.
+export default function ReviewCard({
+	item,
+	showsPage,
+	reader,
+	top = false,
+	navigation,
+	onPageError,
+	onDecide,
+	onOpen,
+}) {
 	const { width, height } = useWindowDimensions()
 	const x = useSharedValue(0)
 	const far = width * decidingShare
@@ -97,7 +102,7 @@ export default function ReviewCard({ item, top = false, navigation, onDecide, on
 				importantForAccessibility={top ? 'auto' : 'no-hide-descendants'}
 			>
 				{showsPage ? (
-					top && <Page item={item} navigation={navigation} onError={() => setFailed(true)} />
+					top && <Page item={item} reader={reader} navigation={navigation} onError={onPageError} />
 				) : (
 					<>
 						{item.cover ? <Cover src={item.cover} height={Math.round(Math.min(240, height * 0.35))} /> : null}
