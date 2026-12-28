@@ -6,9 +6,9 @@ import Toggle from 'co/form/toggle'
 import Header from 'co/navigation/header'
 import RandomSource from 'co/bookmarks/random/source'
 
-// What to review: any Bookmarks or only never accessed ones, and where from
+// What to review: only never accessed Bookmarks or any, and where from
 function ReviewOptions({ navigation }) {
-	const [neverAccessed, setNeverAccessed] = useState(false)
+	const [neverAccessed, setNeverAccessed] = useState(true)
 	const [collectionId, setCollectionId] = useState(0)
 
 	const onStart = () => navigation.navigate('review/play', { collectionId, neverAccessed })

@@ -72,19 +72,19 @@ const swipe = (x, end = State.END) =>
 		]),
 	)
 
-it('reviews every Bookmark by default, accessed or not', async () => {
+it('reviews the never accessed Bookmarks of every Collection by default', async () => {
 	await start()
 
 	expect(await screen.findByText(first)).toBeTruthy()
-	expect(listed).toMatchObject([{ space: 'all', search: '', sort: 'random' }])
+	expect(listed).toMatchObject([{ space: 'all', search: 'accessed:never', sort: 'random' }])
 	expect(accessed).toEqual([])
 })
 
-it('reviews only never accessed Bookmarks, when chosen', async () => {
-	await fireEvent(screen.getByLabelText('Never accessed'), 'valueChange', true)
+it('reviews accessed Bookmarks too, when the switch is off', async () => {
+	await fireEvent(screen.getByLabelText('Never accessed'), 'valueChange', false)
 	await start()
 
-	await waitFor(() => expect(listed).toMatchObject([{ space: 'all', search: 'accessed:never', sort: 'random' }]))
+	await waitFor(() => expect(listed).toMatchObject([{ space: 'all', search: '', sort: 'random' }]))
 })
 
 it('reviews one Collection and its nested ones, when chosen', async () => {
@@ -93,14 +93,14 @@ it('reviews one Collection and its nested ones, when chosen', async () => {
 	await screen.findByText(/Drafts/)
 	await start()
 
-	await waitFor(() => expect(listed).toMatchObject([{ space: '2+', search: '' }]))
+	await waitFor(() => expect(listed).toMatchObject([{ space: '2+', search: 'accessed:never' }]))
 })
 
 it('reviews Unsorted when chosen', async () => {
 	await fireEvent.press(screen.getAllByText('Unsorted').at(-1))
 	await start()
 
-	await waitFor(() => expect(listed).toMatchObject([{ space: 'unsorted', search: '', sort: 'random' }]))
+	await waitFor(() => expect(listed).toMatchObject([{ space: 'unsorted', search: 'accessed:never', sort: 'random' }]))
 })
 
 it('sends a Bookmark swiped left to Trash and shows the next', async () => {
