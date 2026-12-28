@@ -61,10 +61,10 @@ afterEach(() => {
 })
 
 const start = () => fireEvent.press(screen.getByLabelText('Start'))
-// The finger moves the top card by `x` and lets go
-const swipe = (x, end = State.END) =>
+// The finger moves the top card by `x` and lets go; over a page from its top (0) or bottom (1) edge
+const swipe = (x, end = State.END, part = 0) =>
 	act(() =>
-		fireGestureHandler(getByGestureTestId('review-card'), [
+		fireGestureHandler(getByGestureTestId(`review-card-${part}`), [
 			{ state: State.BEGAN, translationX: 0, velocityX: 0 },
 			{ state: State.ACTIVE, translationX: x / 2, velocityX: 0 },
 			{ translationX: x, velocityX: 0 },
@@ -299,4 +299,28 @@ it('goes back within the page by gesture, and leaves from the header', async () 
 
 	expect(await screen.findByLabelText('Start')).toBeTruthy()
 	await waitFor(() => expect(screen.queryByTestId('page')).toBeNull())
+})
+
+it('moves the card only from its top and bottom edges over a page, to leave carousels alone', async () => {
+	await start()
+	await screen.findByText(first)
+
+	const parts = [0, 1].map((part) => getByGestureTestId(`review-card-${part}`).config.hitSlop)
+	expect(parts).toEqual([
+		{ top: 0, height: 95 },
+		{ bottom: 0, height: 95 },
+	])
+	await swipe(-600, State.END, 1)
+	expect(await screen.findByText(second)).toBeTruthy()
+	await waitFor(() => expect(removed).toEqual([11]))
+})
+
+it('moves the card from anywhere over the details', async () => {
+	await start()
+	await fireEvent(await screen.findByTestId('page'), 'error', { nativeEvent: { url: first, description: 'boom' } })
+	await screen.findByText('First page')
+
+	expect(getByGestureTestId('review-card-0').config.hitSlop).toBeUndefined()
+	await swipe(600)
+	expect(await screen.findByText(second)).toBeTruthy()
 })
