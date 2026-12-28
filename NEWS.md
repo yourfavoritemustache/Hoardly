@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Release 2.0.0 (tag `v2.0.0`, 2026-12-28)
+
+Hoardly 2.0.0 holds: Page details about a second after a save (#188) (#191); Android: remove Shuffle; Review shows the page and has a "Never accessed" switch (#193).
+
 ## Shuffle removed, Review shows the page and has a "Never accessed" switch, Android (#193, 2026-12-28)
 
 Android: the shuffle button on the home screen and its screens are gone; Review, next to it, shows random Bookmarks too. A Review card now has the Bookmark's page loaded inside, in place of its cover, title, Note or excerpt, Tags, Collection, site and date. Dragging up and down scrolls the page, swiping sideways moves the card only when it starts in the top or bottom 1.5 cm of the card, so the page's own carousels work, and taps go to the page; the open button now opens a small bar over the card: reader view, open in the phone's default app (an Access), and edit. A tap outside, the back gesture or the button closes it. Only the card on top loads its page. Uploaded files, links to documents and pages that can't be reached still show the details, and a tap there opens them. Articles and books show in reader view, media starts on a tap, and a page can't open other apps on its own. The back gesture goes back within the page first; the header's arrow leaves Review. Review's first screen gets Shuffle's "Never accessed" switch, on by default: only never accessed Bookmarks come up; off, all do, as before. Seeing a card is still no Access, so a Bookmark kept without opening it can come up again. Accesses recorded by Shuffle stay. The server keeps the `random` sort, which Review uses, so installed apps that still have Shuffle keep working. No migration. The Jest tests of the parts Shuffle shared with Review (Unsorted, no network, try again) moved to `review.test.js`, extended for the page in the card; not run on the emulator or a phone.
