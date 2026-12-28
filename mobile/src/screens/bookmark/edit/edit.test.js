@@ -117,6 +117,26 @@ it('shows the cover, not the placeholder, when a Bookmark has one', async () => 
 	expect(screen.queryByLabelText('No cover')).toBeNull()
 })
 
+it('scrolls a long Note in its own area, not with the page', async () => {
+	data.get_bookmark = [{ ...data.get_bookmark[0], note: 'A long note' }]
+	await renderEdit()
+
+	const scrollOf = (element) => {
+		while (element && element.type != 'RCTScrollView') element = element.parent
+		return element
+	}
+	const note = await screen.findByDisplayValue('A long note')
+	const area = scrollOf(note)
+	const page = scrollOf(screen.getByDisplayValue('Example'))
+
+	expect(area).not.toBe(page)
+	expect(scrollOf(area.parent)).toBe(page)
+	expect(area).toHaveStyle({ maxHeight: 168 })
+	// The field itself is as tall as its text, so the area has something to scroll
+	expect(note.props.maxHeight).toBeUndefined()
+	expect(area.props.nestedScrollEnabled).toBe(false)
+})
+
 it('saves an edited title and Tags through the adapter', async () => {
 	const patches = []
 	data.update_bookmark = ({ patch }) => {
