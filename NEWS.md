@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Release 1.5.0 (tag `v1.5.0`, 2026-12-28)
+
+Hoardly 1.5.0 holds: Site rules: Instagram, Facebook, LinkedIn and GitHub (#172) (#177); Site rules: YouTube, through its Data API (#173) (#180); Site rules: edit the formats in Settings, web (#174) (#181); Site rules: edit the formats in Settings, Android (#175) (#182); Edit view: one date format (#179) (#185); Facebook posts behind the login page (#183) (#186); Add a Reminder from a list: swipe on Android, right-click on web (#184) (#187); Scroll a long Note in the edit view, Android (#189) (#190).
+
 ## Scroll a long Note in the edit view, Android (#189, 2026-12-28)
 
 Android: dragging on a Note too long for its field scrolls only the Note, with momentum and a scrollbar; before, the page took the drag and scrolled instead. The page stays still even when the Note reaches its top or bottom: drag outside the Note to scroll it. A Note that fits its field scrolls the page, as before. No migration. Jest edit test extended; not run on the emulator or a phone.
