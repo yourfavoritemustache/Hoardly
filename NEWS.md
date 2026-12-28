@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Page details about a second after a save (#188, 2026-12-28)
+
+A new Bookmark gets its page's title, description and cover about 1 to 2 seconds after it is saved, when the page answers fast, from any app; it took up to a minute and more. The same goes for "Refresh preview" and "Refresh image". Pages answered in a fraction of a second, but Hoardly read their answers once a minute, and the apps asked for the result every 10 s. The answers are read every second, and web and Android ask every second for the first 30 s, then every 10 s, up to 3 minutes as before. A slow page still has 20 s to answer (each of the two, for a Facebook post read through its embed), and failed ones are retried at the same times (5 minutes, 1 hour, 24 hours). The faster reading works for every app once the migration is applied; the faster asking comes with the next Android and extension versions. The nightly cleanup of the job history keeps only the last hour of this job's runs, a week of the others'. New migration `20261228090000_fill_details_seconds` (reschedules two jobs, changes no table). pgTAP `details.test.sql`, run on a local Postgres with Supabase's parts stubbed, the Vitest polling test and two Jest tests extended; not run on the emulator or a phone.
+
 ## Release 1.5.0 (tag `v1.5.0`, 2026-12-28)
 
 Hoardly 1.5.0 holds: Site rules: Instagram, Facebook, LinkedIn and GitHub (#172) (#177); Site rules: YouTube, through its Data API (#173) (#180); Site rules: edit the formats in Settings, web (#174) (#181); Site rules: edit the formats in Settings, Android (#175) (#182); Edit view: one date format (#179) (#185); Facebook posts behind the login page (#183) (#186); Add a Reminder from a list: swipe on Android, right-click on web (#184) (#187); Scroll a long Note in the edit view, Android (#189) (#190).

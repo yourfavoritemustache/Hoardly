@@ -63,14 +63,23 @@ describe('waiting for page details', () => {
 			type: SPACE_NEXTPAGE_SUCCESS,
 			items: [{ _id: 10, reparse: true, issues: [{ reason: 'Timed out', retry_at: later(2) }] }],
 		})
-		await vi.advanceTimersByTimeAsync(10000)
+		await vi.advanceTimersByTimeAsync(1000)
 		task.cancel()
 		expect(Api.get.mock.calls).toEqual([['raindrop/7'], ['raindrop/10']])
 	})
 
-	it('gives up after 3 minutes', async () => {
+	it('asks every second while the page may still answer, then every 10 s, and gives up after 3 minutes', async () => {
 		const waiting = { _id: 7, reparse: true, issues: [] }
-		await run(waiting, Array(30).fill(waiting))
-		expect(Api.get).toHaveBeenCalledTimes(18)
+		const start = Date.now()
+		const asked = []
+		Api.get.mockReset()
+		Api.get.mockImplementation(async () => (asked.push((Date.now() - start) / 1000), { item: waiting }))
+		const task = runSaga({ dispatch: () => {}, getState: () => ({ bookmarks: { drafts: {} } }) }, poll, waiting)
+		await vi.runAllTimersAsync()
+		await task.toPromise()
+		expect(asked).toEqual([
+			1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 40,
+			50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180,
+		])
 	})
 })

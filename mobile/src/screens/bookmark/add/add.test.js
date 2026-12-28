@@ -69,7 +69,7 @@ it('shows the page details once the server has them, without reopening', async (
 	await waitFor(() => expect(saved).toHaveLength(1))
 
 	data.get_bookmark = [bookmarkRow({ id: 9, title: 'Fetched title', url: 'http://example.com/new' })]
-	await act(() => jest.advanceTimersByTimeAsync(10000))
+	await act(() => jest.advanceTimersByTimeAsync(1000))
 
 	expect(await screen.findByDisplayValue('Fetched title')).toBeTruthy()
 })

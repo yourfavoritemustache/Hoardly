@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(32);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -231,7 +231,22 @@ reset role;
 select is((pg_temp.bm('https://a.test/bare')).needs_details, false, 'another owner''s refresh changes nothing');
 
 -- The job and its privileges
-select is((select schedule from cron.job where jobname = 'fill-details'), '* * * * *', 'fill_details runs every minute');
+insert into cron.job_run_details (jobid, runid, status, end_time)
+	select j.jobid, -row_number() over (), r.status, now() - r.age
+	from cron.job j, (values
+		('succeeded', interval '2 hours'), ('succeeded', interval '1 minute'), ('failed', interval '2 hours'), ('failed', interval '8 days')
+	) r (status, age)
+	where j.jobname in ('fill-details', 'send-reminders');
+do $$ begin execute (select command from cron.job where jobname = 'clean-cron-history'); end $$;
+select results_eq(
+	$$select j.jobname, r.status, now() - r.end_time from cron.job_run_details r join cron.job j using (jobid)
+		where r.runid < 0 order by 1, 2, 3$$,
+	$$values ('fill-details', 'succeeded', interval '1 minute'),
+		('send-reminders', 'failed', interval '2 hours'), ('send-reminders', 'succeeded', interval '1 minute'),
+		('send-reminders', 'succeeded', interval '2 hours')$$,
+	'cron history keeps a week, but only an hour of the runs of fill_details'
+);
+select is((select schedule from cron.job where jobname = 'fill-details'), '1 second', 'fill_details runs every second');
 select ok(
 	not has_function_privilege('authenticated', 'public.fill_details()', 'execute'),
 	'the signed-in role cannot run the job'
