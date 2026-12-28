@@ -13,14 +13,17 @@ import { EmptyView, EmptyTitle, EmptyViewSpace } from 'co/style/empty'
 import useRandomBookmarks from 'co/bookmarks/random/useRandomBookmarks'
 import { Wrap, Toolbar } from 'screens/browser/internal/style'
 import * as browser from 'screens/browser'
+import { opensInReader } from 'screens/browser/internal/reader'
 import Card from './card'
+import Menu from './menu'
+import { hasPage } from './page'
 import { Deck } from './style'
 
 // The header covers the top
 const edges = ['left', 'right', 'bottom']
 
-// Random Bookmarks as a deck of cards: one swiped left goes to Trash, one swiped right is kept as it is. Seeing a card
-// is no access; opening its Bookmark is.
+// Random Bookmarks as a deck of cards, each with its page: one swiped left goes to Trash, one swiped right is kept as it
+// is. Seeing a card is no access; opening its Bookmark is.
 function ReviewPlay({ route: { params }, navigation }) {
 	const dispatch = useDispatch()
 	const store = useStore()
@@ -64,6 +67,12 @@ function ReviewPlay({ route: { params }, navigation }) {
 			),
 		)
 	}
+
+	// About the card on top, by its Bookmark's id, so they end with it: its page failed to load, its menu is open, its
+	// reader view was switched from what its type gives
+	const [failedId, setFailedId] = useState()
+	const [menuId, setMenuId] = useState()
+	const [readerSwitchedId, setReaderSwitchedId] = useState()
 
 	const last = deleted.at(-1)
 	const onUndo = () => {
@@ -127,14 +136,37 @@ function ReviewPlay({ route: { params }, navigation }) {
 				? message(t.s('randomEnd'), t.s('reviewAgain'))
 				: message(t.s('noBookmarks'), t.s('tryAgain'))
 
-		const onOpen = () => browser.auto({ navigation, bookmark: current })
+		const { _id } = current
+		const showsPage = hasPage(current) && failedId != _id
+		const readerSwitched = readerSwitchedId == _id
+		const reader = opensInReader(current) != readerSwitched
+		const menuOpen = menuId == _id
 
 		return (
 			<>
 				<Deck>
 					{/* The next one waits under the current; its key makes it the same card once on top */}
-					{next ? <Card key={next._id} item={next} /> : null}
-					<Card key={current._id} item={current} top onDecide={(keep) => decide(current._id, keep)} onOpen={onOpen} />
+					{next ? <Card key={next._id} item={next} showsPage={hasPage(next)} /> : null}
+					<Card
+						key={_id}
+						item={current}
+						showsPage={showsPage}
+						reader={reader}
+						top
+						navigation={navigation}
+						onPageError={() => setFailedId(_id)}
+						onDecide={(keep) => decide(_id, keep)}
+						onOpen={() => browser.auto({ navigation, bookmark: current })}
+					/>
+					{menuOpen ? (
+						<Menu
+							item={current}
+							reader={reader}
+							navigation={navigation}
+							onReader={showsPage ? () => setReaderSwitchedId(readerSwitched ? undefined : _id) : undefined}
+							onClose={() => setMenuId()}
+						/>
+					) : null}
 				</Deck>
 
 				<Toolbar>
@@ -143,15 +175,15 @@ function ReviewPlay({ route: { params }, navigation }) {
 						icon='delete-bin'
 						color='danger'
 						accessibilityLabel={t.s('remove')}
-						onPress={() => decide(current._id, false)}
+						onPress={() => decide(_id, false)}
 					/>
-					<Button icon='external-link' accessibilityLabel={t.s('open')} onPress={onOpen} />
 					<Button
-						icon='check'
-						color='green'
-						accessibilityLabel={t.s('keep')}
-						onPress={() => decide(current._id, true)}
+						icon='external-link'
+						accessibilityLabel={t.s('open')}
+						accessibilityState={{ expanded: menuOpen }}
+						onPress={() => setMenuId(menuOpen ? undefined : _id)}
 					/>
+					<Button icon='check' color='green' accessibilityLabel={t.s('keep')} onPress={() => decide(_id, true)} />
 				</Toolbar>
 			</>
 		)
@@ -164,6 +196,7 @@ ReviewPlay.propTypes = {
 	route: PropTypes.shape({
 		params: PropTypes.shape({
 			collectionId: PropTypes.number, //0 for all, -1 for Unsorted; a Collection takes its nested ones in
+			neverAccessed: PropTypes.bool,
 		}),
 	}),
 }

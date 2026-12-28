@@ -7,6 +7,29 @@ export const Deck = styled.View`
 	overflow: hidden;
 `
 
+// Takes the taps outside the menu
+export const Backdrop = styled.Pressable`
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	right: 0;
+`
+
+export const MenuBar = styled.View`
+	position: absolute;
+	bottom: ${({ theme }) => theme.padding.small}px;
+	align-self: center;
+	flex-direction: row;
+	gap: ${({ theme }) => theme.padding.medium}px;
+	padding: ${({ theme }) => theme.padding.small}px ${({ theme }) => theme.padding.medium}px;
+	border-radius: ${({ theme }) => theme.padding.medium}px;
+	border-width: ${StyleSheet.hairlineWidth}px;
+	border-color: ${({ theme }) => theme.color.border};
+	background: ${({ theme }) => theme.background.regular};
+	elevation: 5;
+`
+
 export const CardView = styled(Animated.View)`
 	position: absolute;
 	top: ${({ theme }) => theme.padding.medium}px;
