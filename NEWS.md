@@ -4,9 +4,9 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
-## Shuffle removed, Android (#193, 2026-12-28)
+## Shuffle removed, Review takes never accessed only, Android (#193, 2026-12-28)
 
-Android: the shuffle button on the home screen and its screens are gone; Review, next to it, shows random Bookmarks too. What only Shuffle did goes with it: picking never accessed Bookmarks only, and pages open full screen one under the other. Accesses it recorded stay. The server keeps the `random` sort, which Review uses, so installed apps that still have Shuffle keep working. No migration. The Jest tests of the parts Shuffle shared with Review (Unsorted, no network, try again) moved to `review.test.js`; not run on the emulator or a phone.
+Android: the shuffle button on the home screen and its screens are gone; Review, next to it, shows random Bookmarks too. Pages open full screen one under the other go with it. Review's first screen gets Shuffle's "Never accessed" switch, off by default: on, only never accessed Bookmarks come up. Seeing a card is still no Access, so a Bookmark kept without opening it can come up again. Accesses recorded by Shuffle stay. The server keeps the `random` sort, which Review uses, so installed apps that still have Shuffle keep working. No migration. The Jest tests of the parts Shuffle shared with Review (Unsorted, no network, try again) moved to `review.test.js`; not run on the emulator or a phone.
 
 ## Page details about a second after a save (#188, 2026-12-28)
 

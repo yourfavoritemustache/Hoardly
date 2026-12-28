@@ -66,6 +66,13 @@ it('reviews every Bookmark by default, accessed or not', async () => {
 	expect(accessed).toEqual([])
 })
 
+it('reviews only never accessed Bookmarks, when chosen', async () => {
+	await fireEvent(screen.getByLabelText('Never accessed'), 'valueChange', true)
+	await start()
+
+	await waitFor(() => expect(listed).toMatchObject([{ space: 'all', search: 'accessed:never', sort: 'random' }]))
+})
+
 it('reviews one Collection and its nested ones, when chosen', async () => {
 	await fireEvent.press(screen.getByText('Select collection'))
 	await fireEvent.press(await screen.findByText('Drafts'))

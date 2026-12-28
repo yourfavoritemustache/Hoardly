@@ -164,6 +164,7 @@ ReviewPlay.propTypes = {
 	route: PropTypes.shape({
 		params: PropTypes.shape({
 			collectionId: PropTypes.number, //0 for all, -1 for Unsorted; a Collection takes its nested ones in
+			neverAccessed: PropTypes.bool,
 		}),
 	}),
 }

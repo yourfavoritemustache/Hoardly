@@ -8,7 +8,7 @@ const perPage = 200
 
 // Bookmarks in random order, from everywhere (0), Unsorted (-1), or one Collection with its nested ones. `items` is
 // undefined while loading; a Bookmark removed meanwhile leaves it.
-export default function useRandomBookmarks({ collectionId }) {
+export default function useRandomBookmarks({ collectionId, neverAccessed = false }) {
 	const dispatch = useDispatch()
 
 	const [ids, setIds] = useState()
@@ -17,7 +17,8 @@ export default function useRandomBookmarks({ collectionId }) {
 
 	useEffect(() => {
 		let stale = false
-		Api._get(`raindrops/${collectionId}?sort=random&nested=true&perpage=${perPage}`).then(
+		const search = neverAccessed ? '&search=accessed:never' : ''
+		Api._get(`raindrops/${collectionId}?sort=random&nested=true&perpage=${perPage}${search}`).then(
 			({ items, offline }) => {
 				if (stale) return
 				// Answered from the downloads: not in random order
@@ -29,7 +30,7 @@ export default function useRandomBookmarks({ collectionId }) {
 			() => stale || setFailed(true),
 		)
 		return () => (stale = true)
-	}, [dispatch, collectionId, round])
+	}, [dispatch, collectionId, neverAccessed, round])
 
 	const again = () => {
 		setIds()
