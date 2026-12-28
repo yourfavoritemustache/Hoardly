@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(38);
 
 insert into auth.users (id, email) values
 	('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -230,10 +230,70 @@ select is_empty($$select from api.refresh_bookmark((select id from bare))$$, 'an
 reset role;
 select is((pg_temp.bm('https://a.test/bare')).needs_details, false, 'another owner''s refresh changes nothing');
 
+-- get_bookmark reads the answer itself, without waiting for the job
+set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"}';
+set local role authenticated;
+select api.save_bookmarks('[
+	{"url": "https://a.test/asked"}, {"url": "https://a.test/other"}, {"url": "https://a.test/down"}, {"url": "https://a.test/breaks"}
+]');
+reset role;
+create temp table asked as select id, url from public.bookmarks where url ~ '/(asked|other|down|breaks)$';
+grant select on asked to authenticated;
+set local role authenticated;
+select results_eq(
+	$$select title, needs_details from api.get_bookmark((select id from asked where url like '%/asked'))$$,
+	$$values ('https://a.test/asked', true)$$,
+	'get_bookmark answers a Bookmark whose page has not answered as it is, waiting'
+);
+reset role;
+select pg_temp.answer('https://a.test/asked', 200, (select html from page));
+select pg_temp.answer('https://a.test/other', 200, (select html from page));
+select pg_temp.answer('https://a.test/down', 503);
+select pg_temp.answer('https://a.test/breaks', 200, (select html from page));
+
+set local role authenticated;
+set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000b"}';
+select api.get_bookmark((select id from asked where url like '%/asked'));
+select public.read_details((select id from asked where url like '%/asked'));
+reset role;
+select is((pg_temp.bm('https://a.test/asked')).needs_details, true, 'another owner cannot have the answer read');
+
+set local role authenticated;
+set local "request.jwt.claims" = '{"sub": "00000000-0000-0000-0000-00000000000a"}';
+select results_eq(
+	$$select title, cover_url, needs_details from api.get_bookmark((select id from asked where url like '%/asked'))$$,
+	$$values ('It''s the title', 'https://a.test/img/cover.png', false)$$,
+	'get_bookmark gives the details as soon as the page has answered'
+);
+select results_eq(
+	$$select needs_details, issues -> 0 ->> 'reason' from api.get_bookmark((select id from asked where url like '%/down'))$$,
+	$$values (true, 'Page answered 503 (server error)')$$,
+	'get_bookmark gives the Issue log entry of a failed fetch, its retry to come'
+);
+reset role;
+select is((pg_temp.bm('https://a.test/other')).needs_details, true, 'get_bookmark reads the answer of its own Bookmark only');
+
+-- A page that breaks the reading
+create or replace function public.page_details(
+	url text, content_type text, html text,
+	out title text, out description text, out cover_url text, out favicon_url text, out type text, out images text[]
+) language plpgsql immutable as $$ begin raise 'broken'; end $$;
+set local role authenticated;
+select results_eq(
+	$$select title, needs_details from api.get_bookmark((select id from asked where url like '%/breaks'))$$,
+	$$values ('https://a.test/breaks', true)$$,
+	'a Bookmark still opens when its page cannot be read'
+);
+reset role;
+
 -- The job and its privileges
+select ok(
+	not has_function_privilege('anon', 'public.read_details(bigint)', 'execute'),
+	'read_details needs a signed-in user'
+);
 select is((select schedule from cron.job where jobname = 'fill-details'), '* * * * *', 'fill_details runs every minute');
 select ok(
-	not has_function_privilege('authenticated', 'public.fill_details()', 'execute'),
+	not has_function_privilege('authenticated', 'public.fill_details(bigint)', 'execute'),
 	'the signed-in role cannot run the job'
 );
 

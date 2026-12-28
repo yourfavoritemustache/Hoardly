@@ -16,7 +16,7 @@ it('shows the page details of a Bookmark saved from the share sheet once the ser
 
 	fireEvent.press(await screen.findByText('Projects'))
 	await screen.findByText('example.com/a')
-	await act(() => jest.advanceTimersByTimeAsync(10000))
+	await act(() => jest.advanceTimersByTimeAsync(500))
 
 	expect(await screen.findByText('Fetched title')).toBeTruthy()
 })
