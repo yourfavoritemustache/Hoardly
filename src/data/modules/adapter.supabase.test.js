@@ -96,7 +96,7 @@ describe.skipIf(!url || !key || !serviceKey)('bookmarks against local Supabase',
 })
 
 describe.skipIf(!url || !key || !serviceKey)('page details against local Supabase', () => {
-	// Real fetch and the job that reads its answer: needs the internet
+	// Real fetch, its answer read when asked for: needs the internet
 	it('fills a new Bookmark from its page within seconds', async () => {
 		const email = `details-${Date.now()}@test.local`
 		const password = 'secret-password'
