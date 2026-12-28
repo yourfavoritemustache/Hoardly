@@ -4,6 +4,10 @@ A per-commit log of what changed on `main`, newest first. Each entry lists its p
 
 ---
 
+## Shuffle removed, Android (2026-12-28)
+
+Android: the shuffle button on the home screen and its screens are gone; Review, next to it, shows random Bookmarks too. What only Shuffle did goes with it: picking never accessed Bookmarks only, and pages open full screen one under the other. Accesses it recorded stay. The server keeps the `random` sort, which Review uses, so installed apps that still have Shuffle keep working. No migration. The Jest tests of the parts Shuffle shared with Review (Unsorted, no network, try again) moved to `review.test.js`; not run on the emulator or a phone.
+
 ## Page details about a second after a save (#188, 2026-12-28)
 
 A new Bookmark gets its page's title, description and cover about a second after it is saved, when the page answers fast; it took up to a minute and more. The same goes for "Refresh preview" and "Refresh image". Pages answered in a fraction of a second, but Hoardly read their answers once a minute, and the apps asked for the result every 10 s. The server reads the answer when an app asks for the Bookmark (`api.get_bookmark`), and web and Android ask every 0.5 s for 5 s, every second up to 30 s, then every 10 s, up to 3 minutes as before. The job still runs once a minute, for retries and for Bookmarks no app is asking for, such as one saved from the share sheet with Hoardly closed. A slow page still has 20 s to answer (each of the two, for a Facebook post read through its embed), and failed ones are retried at the same times (5 minutes, 1 hour, 24 hours). An installed Android app or extension shows the details within about 10 s once the migration is applied, and in about a second from its next version. A page that breaks the reading still lets its Bookmark open. New migration `20261228115712_read_details` (functions only), applied to the hosted project. pgTAP `details.test.sql`, run on a local Postgres with Supabase's parts stubbed, the Vitest polling test and two Jest tests extended; not run on the emulator or a phone.

@@ -8,7 +8,7 @@ const perPage = 200
 
 // Bookmarks in random order, from everywhere (0), Unsorted (-1), or one Collection with its nested ones. `items` is
 // undefined while loading; a Bookmark removed meanwhile leaves it.
-export default function useRandomBookmarks({ collectionId, neverAccessed = false }) {
+export default function useRandomBookmarks({ collectionId }) {
 	const dispatch = useDispatch()
 
 	const [ids, setIds] = useState()
@@ -17,11 +17,10 @@ export default function useRandomBookmarks({ collectionId, neverAccessed = false
 
 	useEffect(() => {
 		let stale = false
-		const search = neverAccessed ? '&search=accessed:never' : ''
-		Api._get(`raindrops/${collectionId}?sort=random&nested=true&perpage=${perPage}${search}`).then(
+		Api._get(`raindrops/${collectionId}?sort=random&nested=true&perpage=${perPage}`).then(
 			({ items, offline }) => {
 				if (stale) return
-				// Answered from the downloads: not in random order, and Shuffle's pages can't load
+				// Answered from the downloads: not in random order
 				if (offline) return setFailed(true)
 				// In the store, so an edit or a removal made on another screen shows here
 				for (const item of items) dispatch({ type: BOOKMARK_LOAD_SUCCESS, _id: item._id, item })
@@ -30,7 +29,7 @@ export default function useRandomBookmarks({ collectionId, neverAccessed = false
 			() => stale || setFailed(true),
 		)
 		return () => (stale = true)
-	}, [dispatch, collectionId, neverAccessed, round])
+	}, [dispatch, collectionId, round])
 
 	const again = () => {
 		setIds()

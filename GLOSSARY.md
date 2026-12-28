@@ -53,12 +53,8 @@ Problems Hoardly hit while working on a Bookmark (such as a dead link or a page 
 _Avoid_: Error log, broken link, warnings
 
 **Access**:
-One opening of a Bookmark: its link, its edit view once it is saved, or its turn in a Shuffle. Saving it is no Access. Each Bookmark keeps the time of its last Access and how many there were.
+One opening of a Bookmark: its link, or its edit view once it is saved. Saving it is no Access. Each Bookmark keeps the time of its last Access and how many there were.
 _Avoid_: Visit, view, open, hit
-
-**Shuffle**:
-Random Bookmarks shown one after the other, each with its page open if it has one. Taken from all Bookmarks, Unsorted, or one Collection and those nested in it, only never accessed ones unless told otherwise.
-_Avoid_: Random mode, reels, feed
 
 **Review**:
 Random Bookmarks shown one at a time as cards, each sent to Trash or kept as it is. Taken from all Bookmarks, Unsorted, or one Collection and those nested in it. Seeing a card is no Access.

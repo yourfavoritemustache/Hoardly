@@ -2,12 +2,13 @@ import { Alert } from 'react-native'
 import { State } from 'react-native-gesture-handler'
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils'
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native'
-import { account, bookmarkRow, data } from '../../test/supabase'
+import { account, bookmarkRow, client, data } from '../../test/supabase'
 import { renderApp } from '../../test/render'
 
 jest.mock('data/modules/supabase', () => require('../../test/supabase').client)
 
 const original = { ...data }
+const online = client.rpc
 let rows, listed, removed, restored, accessed
 beforeEach(async () => {
 	account.level = 'aal1'
@@ -42,6 +43,7 @@ afterEach(() => {
 	for (const fn in data) if (!(fn in original)) delete data[fn]
 	Object.assign(data, original)
 	jest.restoreAllMocks()
+	client.rpc = online
 })
 
 const start = () => fireEvent.press(screen.getByLabelText('Start'))
@@ -71,6 +73,13 @@ it('reviews one Collection and its nested ones, when chosen', async () => {
 	await start()
 
 	await waitFor(() => expect(listed).toMatchObject([{ space: '2+', search: '' }]))
+})
+
+it('reviews Unsorted when chosen', async () => {
+	await fireEvent.press(screen.getAllByText('Unsorted').at(-1))
+	await start()
+
+	await waitFor(() => expect(listed).toMatchObject([{ space: 'unsorted', search: '', sort: 'random' }]))
 })
 
 it('sends a Bookmark swiped left to Trash and shows the next', async () => {
@@ -214,4 +223,21 @@ it('says so when there is nothing to review', async () => {
 	await start()
 
 	expect(await screen.findByText('No bookmarks')).toBeTruthy()
+})
+
+it('needs the server: downloaded Bookmarks are not reviewed', async () => {
+	client.rpc = async () => ({ data: null, error: { message: 'Network request failed', code: '' }, status: 0 })
+	await start()
+
+	expect(await screen.findByText('Error, please try again!')).toBeTruthy()
+})
+
+it('offers to try again when the server gives no answer', async () => {
+	client.rpc = async () => ({ data: null, error: { message: 'boom', code: '' }, status: 500 })
+	await start()
+	const retry = await screen.findByText('Try again')
+	client.rpc = online
+	await act(() => fireEvent.press(retry))
+
+	expect(await screen.findByText('First page')).toBeTruthy()
 })

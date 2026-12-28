@@ -18,7 +18,6 @@ import * as Group from 'screens/group'
 import * as Tag from 'screens/tag'
 import * as Settings from 'screens/settings'
 import Report from 'screens/report'
-import * as Shuffle from 'screens/shuffle'
 import * as Review from 'screens/review'
 
 //deep links
@@ -88,10 +87,6 @@ function Routes({ logged }) {
 
 					{/* Report a problem */}
 					<Stack.Screen name='report' component={Report} options={Report.options} />
-
-					{/* Shuffle */}
-					<Stack.Screen name='shuffle' component={Shuffle.Options} options={Shuffle.Options.options} />
-					<Stack.Screen name='shuffle/play' component={Shuffle.Play} options={Shuffle.Play.options} />
 
 					{/* Review */}
 					<Stack.Screen name='review' component={Review.Options} options={Review.Options.options} />
