@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useWindowDimensions } from 'react-native'
 import {
 	useSharedValue,
@@ -13,15 +14,21 @@ import t from 't'
 
 import Cover from 'co/bookmarks/item/view/cover'
 import CardInfo from './info'
+import Page, { hasPage } from './page'
 import { CardView, Stamp, StampText } from './style'
 
 // A swipe decides past this share of the screen's width, or when quick enough (points per second)
 const decidingShare = 0.3
 const flickVelocity = 800
 
-// One Bookmark's card. The top one follows the finger; let go far or fast enough it flies out and tells `onDecide`
-// whether to keep it (right) or not (left), else it springs back. A tap opens the Bookmark.
-export default function ReviewCard({ item, top = false, onDecide, onOpen }) {
+// One Bookmark's card, with its page loaded inside. Only the top one loads it, so nothing plays out of sight. A Bookmark
+// with no page to show (a file), or whose page fails to load, shows its cover and details; a tap there opens it.
+// The top card follows the finger sideways; let go far or fast enough it flies out and tells `onDecide` whether to keep
+// it (right) or not (left), else it springs back.
+export default function ReviewCard({ item, top = false, navigation, onDecide, onOpen }) {
+	const [failed, setFailed] = useState(false)
+	const showsPage = hasPage(item) && !failed
+
 	const { width, height } = useWindowDimensions()
 	const x = useSharedValue(0)
 	const far = width * decidingShare
@@ -30,6 +37,8 @@ export default function ReviewCard({ item, top = false, onDecide, onOpen }) {
 		.withTestId(top ? 'review-card' : 'review-card-next')
 		.enabled(top)
 		.activeOffsetX([-10, 10])
+		// Up and down scrolls the page
+		.failOffsetY([-10, 10])
 		.onUpdate((e) => {
 			x.set(e.translationX)
 		})
@@ -53,7 +62,7 @@ export default function ReviewCard({ item, top = false, onDecide, onOpen }) {
 		})
 
 	const tap = Gesture.Tap()
-		.enabled(top)
+		.enabled(top && !showsPage)
 		.onEnd((e, success) => {
 			if (success) scheduleOnRN(onOpen)
 		})
@@ -75,13 +84,25 @@ export default function ReviewCard({ item, top = false, onDecide, onOpen }) {
 				pointerEvents={top ? 'auto' : 'none'}
 				importantForAccessibility={top ? 'auto' : 'no-hide-descendants'}
 			>
-				{item.cover ? <Cover src={item.cover} height={Math.round(Math.min(240, height * 0.35))} /> : null}
-				<CardInfo item={item} />
+				{showsPage ? (
+					top && <Page item={item} navigation={navigation} onError={() => setFailed(true)} />
+				) : (
+					<>
+						{item.cover ? <Cover src={item.cover} height={Math.round(Math.min(240, height * 0.35))} /> : null}
+						<CardInfo item={item} />
+					</>
+				)}
 
-				<Stamp left color='green' style={keepStyle} importantForAccessibility='no-hide-descendants'>
+				<Stamp
+					left
+					color='green'
+					style={keepStyle}
+					pointerEvents='none'
+					importantForAccessibility='no-hide-descendants'
+				>
 					<StampText color='green'>{t.s('keep')}</StampText>
 				</Stamp>
-				<Stamp color='danger' style={removeStyle} importantForAccessibility='no-hide-descendants'>
+				<Stamp color='danger' style={removeStyle} pointerEvents='none' importantForAccessibility='no-hide-descendants'>
 					<StampText color='danger'>{t.s('remove')}</StampText>
 				</Stamp>
 			</CardView>

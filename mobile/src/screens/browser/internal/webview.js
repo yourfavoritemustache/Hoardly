@@ -9,7 +9,15 @@ import useError from './useError'
 
 const transparentStyle = { backgroundColor: 'transparent' }
 
-export default function OpenInternalWebView({ bookmark: { link }, reader, navigation }) {
+// Going back first goes through the page's own history. With `headerBackLeaves` only the back gesture does: the header's
+// arrow, a POP, always leaves the screen.
+export default function OpenInternalWebView({
+	bookmark: { link },
+	reader,
+	navigation,
+	headerBackLeaves = false,
+	...etc
+}) {
 	const ref = useRef(null)
 	const { dark } = useTheme()
 
@@ -34,11 +42,11 @@ export default function OpenInternalWebView({ bookmark: { link }, reader, naviga
 	useEffect(
 		() =>
 			navigation.addListener('beforeRemove', (e) => {
-				if (!canGoBack) return
+				if (!canGoBack || (headerBackLeaves && e.data.action.type == 'POP')) return
 				e.preventDefault()
 				ref.current?.goBack()
 			}),
-		[navigation, canGoBack],
+		[navigation, canGoBack, headerBackLeaves],
 	)
 
 	//progress
@@ -80,6 +88,8 @@ export default function OpenInternalWebView({ bookmark: { link }, reader, naviga
 			allowsFullscreenVideo
 			allowsInlineMediaPlayback
 			mediaPlaybackRequiresUserAction={false}
+
+			{...etc}
 		/>
 	)
 }

@@ -19,8 +19,8 @@ import { Deck } from './style'
 // The header covers the top
 const edges = ['left', 'right', 'bottom']
 
-// Random Bookmarks as a deck of cards: one swiped left goes to Trash, one swiped right is kept as it is. Seeing a card
-// is no access; opening its Bookmark is.
+// Random Bookmarks as a deck of cards, each with its page: one swiped left goes to Trash, one swiped right is kept as it
+// is. Seeing a card is no access; opening its Bookmark from the button is.
 function ReviewPlay({ route: { params }, navigation }) {
 	const dispatch = useDispatch()
 	const store = useStore()
@@ -134,7 +134,14 @@ function ReviewPlay({ route: { params }, navigation }) {
 				<Deck>
 					{/* The next one waits under the current; its key makes it the same card once on top */}
 					{next ? <Card key={next._id} item={next} /> : null}
-					<Card key={current._id} item={current} top onDecide={(keep) => decide(current._id, keep)} onOpen={onOpen} />
+					<Card
+						key={current._id}
+						item={current}
+						top
+						navigation={navigation}
+						onDecide={(keep) => decide(current._id, keep)}
+						onOpen={onOpen}
+					/>
 				</Deck>
 
 				<Toolbar>

@@ -57,7 +57,7 @@ One opening of a Bookmark: its link, or its edit view once it is saved. Saving i
 _Avoid_: Visit, view, open, hit
 
 **Review**:
-Random Bookmarks shown one at a time as cards, each sent to Trash or kept as it is. Taken from all Bookmarks, Unsorted, or one Collection and those nested in it, only never accessed ones if chosen. Seeing a card is no Access.
+Random Bookmarks shown one at a time as cards, each with its page loaded inside if it has one, and sent to Trash or kept as it is. Taken from all Bookmarks, Unsorted, or one Collection and those nested in it, only never accessed ones if chosen. Seeing a card is no Access.
 _Avoid_: Tinder mode, triage, cleanup
 
 **Personal token**:
